@@ -8,25 +8,16 @@ namespace SchoolAccount.Collect.Api.Endpoints.Status.GetStatuses;
 public record GetStatusesRequest
 {
     [Required]
-    [FromBody]
-    public string Id { get; init; }
+    public GetStatusesRequestBody Body { get; init; }
 
     [Required]
-    [FromBody]
-    [EmailAddress]
-    public string Email { get; init; }
-
-    [Required]
-    [FromBody]
-    public List<Organisation> Organisations { get; init; }
-
     [FromRoute]
     public string ServiceId { get; init; }
 
     public GetStatusesQuery ToQuery()
     {
-        var orgDetails = Organisations
-            .Select(x => new OrgDetails
+        var orgDetails = Body
+            .Organisations.Select(x => new OrgDetails
             {
                 Id = x.Id,
                 Name = x.Name,
