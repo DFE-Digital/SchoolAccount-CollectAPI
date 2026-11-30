@@ -19,6 +19,7 @@ public class GetCensusActionsHandler(ICensusReturnStatusReader returnStatusReade
 
         int? status = await returnStatusReader.GetReturnStatusCode(
             firstOrganisation.Laestab,
+            query.Request.CensusId,
             cancellationToken
         );
         CensusActionsResponse response = StubbedCensusResponse.Create(status);

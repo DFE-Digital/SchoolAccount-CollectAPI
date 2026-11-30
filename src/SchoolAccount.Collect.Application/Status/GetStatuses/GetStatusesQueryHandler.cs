@@ -21,6 +21,7 @@ public sealed class GetStatusesQueryHandler(ICensusReturnStatusReader returnStat
 
         CensusReturn censusReturn = await returnStatusReader.GetCensusReturnStatuses(
             laestabs,
+            getStatusesQuery.Request.ServiceId,
             cancellationToken
         );
         var responseBuilder = new StatusResponseBuilder(censusReturn);

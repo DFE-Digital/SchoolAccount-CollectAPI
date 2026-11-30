@@ -8,47 +8,50 @@ using SchoolAccount.Collect.Application.Configuration;
 namespace SchoolAccount.Collect.Infrastructure.Census;
 
 public class CensusReturnStatusReader(
-    IOptionsSnapshot<CensusSettings> settings,
+    IOptionsSnapshot<ServicesSettings> settings,
     ILogger<CensusReturnStatusReader> logger
 ) : ICensusReturnStatusReader
 {
-    private readonly CensusSettings _settings = settings.Value;
+    private readonly ServicesSettings _settings = settings.Value;
 
-    public async Task<int?> GetReturnStatusCode(string laestab, CancellationToken cancellationToken)
+    public async Task<int?> GetReturnStatusCode(
+        string laestab,
+        string serviceId,
+        CancellationToken cancellationToken
+    )
     {
-        if (_settings.UseDatabase)
-        {
-            await using var connection = new SqlConnection(_settings.ConnectionString);
-            string sql =
-                "SELECT ReturnStatusCode FROM CollectStateLedger.dbo.CollectReturnStatus WHERE LAEStab = @laestab AND Collection = @collection ORDER BY UpdatedAt DESC";
+        Service service = _settings.Services.First(s => s.Id == serviceId);
+        await using var connection = new SqlConnection(service.ConnectionString);
+        string sql =
+            "SELECT ReturnStatusCode FROM CollectStateLedger.dbo.CollectReturnStatus WHERE LAEStab = @laestab AND Collection = @collection ORDER BY UpdatedAt DESC";
 
-            logger.ExecutingReturnStatusQuery(_settings.CurrentOpenCensus, sql);
+        logger.ExecutingReturnStatusQuery(service.Id, sql);
 
-            int? returnStatusCode = await connection.ExecuteScalarAsync<int?>(
-                new CommandDefinition(
-                    sql,
-                    new { LAEStab = laestab, Collection = _settings.CurrentOpenCensus },
-                    cancellationToken: cancellationToken
-                )
-            );
+        int? returnStatusCode = await connection.ExecuteScalarAsync<int?>(
+            new CommandDefinition(
+                sql,
+                new { LAEStab = laestab, Collection = serviceId },
+                cancellationToken: cancellationToken
+            )
+        );
 
-            logger.CompletedReturnStatusQuery(returnStatusCode);
+        logger.CompletedReturnStatusQuery(returnStatusCode);
 
-            return returnStatusCode;
-        }
-
-        return null;
+        return returnStatusCode;
     }
 
     public async Task<CensusReturn> GetCensusReturnStatuses(
         List<string> laestabs,
+        string serviceId,
         CancellationToken cancellationToken
     )
     {
+        Service service = _settings.Services.First(s => s.Id == serviceId);
+
         var censusReturn = new CensusReturn
         {
-            CollectionName = _settings.CurrentOpenCensusDisplayName,
-            CollectionId = _settings.CurrentOpenCensus,
+            CollectionName = service.DisplayName,
+            CollectionId = service.Id,
         };
 
         if (laestabs.Count == 0)
@@ -56,11 +59,9 @@ public class CensusReturnStatusReader(
             return censusReturn;
         }
 
-        if (_settings.UseDatabase)
-        {
-            await using var connection = new SqlConnection(_settings.ConnectionString);
-            string sql =
-                @"
+        await using var connection = new SqlConnection(service.ConnectionString);
+        string sql =
+            @"
                 SELECT ReturnStatusCode, Errors, Queries, UpdatedAt, LAEStab
                 FROM (
                     SELECT ReturnStatusCode, Errors, Queries, UpdatedAt, LAEStab,ROW_NUMBER() OVER 
@@ -72,22 +73,14 @@ public class CensusReturnStatusReader(
                     ) ranked
                 WHERE rn = 1;";
 
-            var queryParams = new { Laestabs = laestabs, Collection = _settings.CurrentOpenCensus };
+        var queryParams = new { Laestabs = laestabs, Collection = serviceId };
 
-            logger.ExecutingCensusReturnStatusQuery(
-                laestabs.Count,
-                _settings.CurrentOpenCensus,
-                sql
-            );
+        logger.ExecutingCensusReturnStatusQuery(laestabs.Count, service.Id, sql);
 
-            IEnumerable<StatusRow> result = await connection.QueryAsync<StatusRow>(
-                sql,
-                queryParams
-            );
-            censusReturn.StatusRows = result.ToList();
+        IEnumerable<StatusRow> result = await connection.QueryAsync<StatusRow>(sql, queryParams);
+        censusReturn.StatusRows = result.ToList();
 
-            logger.CompletedCensusReturnStatusQuery(censusReturn.StatusRows.Count);
-        }
+        logger.CompletedCensusReturnStatusQuery(censusReturn.StatusRows.Count);
 
         return censusReturn;
     }
