@@ -14,11 +14,11 @@ public static class DependencyInjection
         IConfiguration configuration
     )
     {
-        services.AddSingleton<IValidateOptions<CensusSettings>, CensusSettingsValidator>();
+        services.AddSingleton<IValidateOptions<ServicesSettings>, ServicesSettingsValidator>();
 
         services
-            .AddOptions<CensusSettings>()
-            .Bind(configuration.GetSection(CensusSettings.SectionName))
+            .AddOptions<ServicesSettings>()
+            .Bind(configuration.GetSection(ServicesSettings.SectionName))
             .ValidateOnStart();
 
         services.Scan(scan =>
