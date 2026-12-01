@@ -18,17 +18,21 @@ public class GetCensusActionsEndpointTests : IClassFixture<WebApplicationFactory
 
     private readonly HttpClient _client;
 
-    private readonly IQueryHandler<GetCensusActionsQuery, CensusActionsResponse> _handler =
-        Substitute.For<IQueryHandler<GetCensusActionsQuery, CensusActionsResponse>>();
+    private readonly IQueryHandler<
+        GetCensusActionsQuery,
+        CensusActionsAndGuidanceResponse
+    > _handler = Substitute.For<
+        IQueryHandler<GetCensusActionsQuery, CensusActionsAndGuidanceResponse>
+    >();
 
     public GetCensusActionsEndpointTests(WebApplicationFactory<Program> factory)
     {
         _client = factory
             .WithWebHostBuilder(builder =>
                 builder.ConfigureTestServices(services =>
-                    services.AddScoped<IQueryHandler<GetCensusActionsQuery, CensusActionsResponse>>(
-                        _ => _handler
-                    )
+                    services.AddScoped<
+                        IQueryHandler<GetCensusActionsQuery, CensusActionsAndGuidanceResponse>
+                    >(_ => _handler)
                 )
             )
             .CreateClient();
@@ -40,7 +44,7 @@ public class GetCensusActionsEndpointTests : IClassFixture<WebApplicationFactory
         // Arrange
         User user = ValidUser();
 
-        CensusActionsResponse stubbedCensusResponse = StubbedCensusResponse.Create();
+        CensusActionsAndGuidanceResponse stubbedCensusResponse = StubbedCensusResponse.Create();
 
         _handler
             .Handle(Arg.Any<GetCensusActionsQuery>(), Arg.Any<CancellationToken>())
@@ -56,8 +60,10 @@ public class GetCensusActionsEndpointTests : IClassFixture<WebApplicationFactory
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        CensusActionsResponse result =
-            await response.Content.ReadFromJsonAsync<CensusActionsResponse>(CancellationToken.None);
+        CensusActionsAndGuidanceResponse result =
+            await response.Content.ReadFromJsonAsync<CensusActionsAndGuidanceResponse>(
+                CancellationToken.None
+            );
 
         result.ShouldNotBeNull();
         result.Title.ShouldBe(stubbedCensusResponse.Title);

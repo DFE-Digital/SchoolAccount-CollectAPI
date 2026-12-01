@@ -6,11 +6,9 @@ public class CensusSettingsValidator : IValidateOptions<CensusSettings>
 {
     public ValidateOptionsResult Validate(string? name, CensusSettings options)
     {
-        if (options.UseDatabase && string.IsNullOrWhiteSpace(options.ConnectionString))
+        if (string.IsNullOrWhiteSpace(options.ConnectionString))
         {
-            return ValidateOptionsResult.Fail(
-                "The connection string must be provided when using the database."
-            );
+            return ValidateOptionsResult.Fail("The connection string must be provided.");
         }
 
         return ValidateOptionsResult.Success;

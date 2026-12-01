@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Mvc;
 using SchoolAccount.Collect.Application.Shared;
 using SchoolAccount.Collect.Application.Status.GetStatuses;
 
@@ -8,16 +7,19 @@ namespace SchoolAccount.Collect.Api.Endpoints.Status.GetStatuses;
 public record GetStatusesRequest
 {
     [Required]
-    public GetStatusesRequestBody Body { get; init; }
+    public string Id { get; init; }
 
     [Required]
-    [FromRoute]
-    public string ServiceId { get; init; }
+    [EmailAddress]
+    public string Email { get; init; }
+
+    [Required]
+    public List<Organisation> Organisations { get; init; }
 
     public GetStatusesQuery ToQuery()
     {
-        var orgDetails = Body
-            .Organisations.Select(x => new OrgDetails
+        var orgDetails = Organisations
+            .Select(x => new OrgDetails
             {
                 Id = x.Id,
                 Name = x.Name,
@@ -28,11 +30,7 @@ public record GetStatusesRequest
             })
             .ToList();
 
-        var requestModel = new GetStatusesRequestModel
-        {
-            OrgDetails = orgDetails,
-            ServiceId = ServiceId,
-        };
+        var requestModel = new GetStatusesRequestModel { OrgDetails = orgDetails };
 
         return new GetStatusesQuery(requestModel);
     }

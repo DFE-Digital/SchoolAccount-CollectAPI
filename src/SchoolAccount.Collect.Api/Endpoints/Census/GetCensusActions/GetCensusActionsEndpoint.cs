@@ -14,13 +14,13 @@ public class GetCensusActionsEndpoint : IEndpoint
                 "census/{censusId}",
                 async (
                     [AsParameters] GetCensusActionsRequest request,
-                    IQueryHandler<GetCensusActionsQuery, CensusActionsResponse> handler,
+                    IQueryHandler<GetCensusActionsQuery, CensusActionsAndGuidanceResponse> handler,
                     CancellationToken cancellationToken
                 ) =>
                 {
                     GetCensusActionsQuery query = request.ToQuery();
 
-                    Result<CensusActionsResponse> result = await handler.Handle(
+                    Result<CensusActionsAndGuidanceResponse> result = await handler.Handle(
                         query,
                         cancellationToken
                     );
@@ -31,7 +31,7 @@ public class GetCensusActionsEndpoint : IEndpoint
             .WithName("GetCensusActionDetails")
             .WithSummary("Get details of a census action")
             .WithDescription("Retrieves the details of a census action")
-            .Produces<CensusActionsResponse>()
+            .Produces<CensusActionsAndGuidanceResponse>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status500InternalServerError)
             .WithTags(Tags.Status);

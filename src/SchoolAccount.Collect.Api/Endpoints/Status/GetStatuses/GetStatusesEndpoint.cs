@@ -14,9 +14,9 @@ internal sealed class GetStatusesEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost(
-                "status/{serviceId}",
+                "status",
                 async (
-                    [AsParameters] GetStatusesRequest request,
+                    [FromBody] GetStatusesRequest request,
                     IQueryHandler<GetStatusesQuery, StatusResponse> handler,
                     CancellationToken cancellationToken
                 ) =>

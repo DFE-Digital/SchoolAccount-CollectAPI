@@ -23,10 +23,13 @@ public class GetCensusActionsHandlerTests
 
         var handler = new GetCensusActionsHandler(_returnStatusReader);
 
-        CensusActionsResponse censusResponse = StubbedCensusResponse.Create();
+        CensusActionsAndGuidanceResponse censusResponse = StubbedCensusResponse.Create();
 
         // Act
-        Result<CensusActionsResponse> result = await handler.Handle(query, CancellationToken.None);
+        Result<CensusActionsAndGuidanceResponse> result = await handler.Handle(
+            query,
+            CancellationToken.None
+        );
 
         // Assert
         result.IsSuccess.ShouldBeTrue();
@@ -55,7 +58,10 @@ public class GetCensusActionsHandlerTests
         var handler = new GetCensusActionsHandler(_returnStatusReader);
 
         // Act
-        Result<CensusActionsResponse> result = await handler.Handle(query, CancellationToken.None);
+        Result<CensusActionsAndGuidanceResponse> result = await handler.Handle(
+            query,
+            CancellationToken.None
+        );
 
         // Assert
         result.IsSuccess.ShouldBeTrue();

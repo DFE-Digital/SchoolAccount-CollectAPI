@@ -15,8 +15,13 @@ public static class DependencyInjection
     )
     {
         services.AddSingleton<IValidateOptions<ServicesSettings>, ServicesSettingsValidator>();
+        services.AddSingleton<IValidateOptions<CensusSettings>, CensusSettingsValidator>();
 
         services.AddOptions<ServicesSettings>().Bind(configuration).ValidateOnStart();
+        services
+            .AddOptions<CensusSettings>()
+            .Bind(configuration.GetSection(CensusSettings.SectionName))
+            .ValidateOnStart();
 
         services.Scan(scan =>
             scan.FromAssembliesOf(typeof(DependencyInjection))
