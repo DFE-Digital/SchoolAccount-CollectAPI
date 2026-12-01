@@ -4,7 +4,7 @@ public class ServicesSettings
 {
     public const string SectionName = "Services";
 
-    public List<Service> Services { get; init; }
+    public IReadOnlyList<Service> Services { get; init; }
 }
 
 public class Service

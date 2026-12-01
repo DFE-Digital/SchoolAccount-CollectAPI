@@ -16,10 +16,7 @@ public static class DependencyInjection
     {
         services.AddSingleton<IValidateOptions<ServicesSettings>, ServicesSettingsValidator>();
 
-        services
-            .AddOptions<ServicesSettings>()
-            .Bind(configuration.GetSection(ServicesSettings.SectionName))
-            .ValidateOnStart();
+        services.AddOptions<ServicesSettings>().Bind(configuration).ValidateOnStart();
 
         services.Scan(scan =>
             scan.FromAssembliesOf(typeof(DependencyInjection))
