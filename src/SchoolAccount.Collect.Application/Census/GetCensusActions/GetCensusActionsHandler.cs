@@ -1,13 +1,18 @@
+using Microsoft.Extensions.Options;
 using SchoolAccount.Collect.Application.Abstractions.Messaging;
+using SchoolAccount.Collect.Application.Configuration;
 using SchoolAccount.Collect.Application.Shared;
-using SchoolAccount.Collect.Application.Status.GetStatuses;
 using SchoolAccount.Collect.SharedKernel;
 
 namespace SchoolAccount.Collect.Application.Census.GetCensusActions;
 
-public class GetCensusActionsHandler(ICensusReturnStatusReader returnStatusReader)
-    : IQueryHandler<GetCensusActionsQuery, CensusActionsResponse>
+public class GetCensusActionsHandler(
+    ICensusReturnStatusReader returnStatusReader,
+    IOptionsSnapshot<ServicesSettings> settings
+) : IQueryHandler<GetCensusActionsQuery, CensusActionsResponse>
 {
+    private readonly ServicesSettings _settings = settings.Value;
+
     public async Task<Result<CensusActionsResponse>> Handle(
         GetCensusActionsQuery query,
         CancellationToken cancellationToken
@@ -22,7 +27,11 @@ public class GetCensusActionsHandler(ICensusReturnStatusReader returnStatusReade
             query.Request.CensusId,
             cancellationToken
         );
-        CensusActionsResponse response = StubbedCensusResponse.Create(status);
+        string guidanceUrl = _settings
+            .Services.First(s => s.Id == query.Request.CensusId)
+            .GuidanceUrl;
+
+        CensusActionsResponse response = StubbedCensusResponse.Create(guidanceUrl, status);
 
         return await Task.FromResult(Result.Success(response));
     }
