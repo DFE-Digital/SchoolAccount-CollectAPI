@@ -10,7 +10,7 @@ namespace SchoolAccount.Collect.Application.UnitTests.Status.GetStatusesByServic
 public class GetStatusesByServiceQueryHandlerTests
 {
     [Fact]
-    public async Task Handler_takes_a_getstatusrequestmodel_and_returns_a_statusresponse()
+    public async Task Correct_organisations_are_returned_from_valid_input()
     {
         // Arrange
         var requestModel = new GetStatusesByServiceRequestModel

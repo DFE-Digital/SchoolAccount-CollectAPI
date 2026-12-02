@@ -48,7 +48,7 @@ public class GetStatusesByServiceRequestTests
     }
 
     [Fact]
-    public void Query_is_created_correctly_with_valid_academy_request()
+    public void Query_is_created_correctly_with_valid_single_school_request()
     {
         // Arrange
         var request = new GetStatusesByServiceRequest
