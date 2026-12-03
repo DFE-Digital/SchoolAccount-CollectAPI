@@ -1,13 +1,13 @@
 namespace SchoolAccount.Collect.Application.Configuration;
 
-public class ServicesSettings
+public class CollectionsSettings
 {
-    public const string SectionName = "Services";
+    public const string SectionName = "Collections";
 
-    public IReadOnlyList<Service> Services { get; init; }
+    public IReadOnlyList<Collection> Collections { get; init; }
 }
 
-public class Service
+public class Collection
 {
     public string Id { get; init; }
     public string DisplayName { get; init; }

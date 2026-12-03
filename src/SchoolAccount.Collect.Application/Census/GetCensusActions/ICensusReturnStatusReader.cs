@@ -11,7 +11,7 @@ public interface ICensusReturnStatusReader
 
     Task<CensusReturn> GetCensusReturnStatuses(
         List<string> laestabs,
-        string serviceId,
+        string collectionId,
         CancellationToken cancellationToken
     );
 }

@@ -104,7 +104,7 @@ Content-Type: application/json
   ]
 }
 
-### Get status by service for school with Single School
+### Get status by collection for school with Single School
 POST {{API_HostAddress}}/status/{{Database_Collection}}
 Accept: application/json
 Content-Type: application/json
@@ -131,7 +131,7 @@ Content-Type: application/json
   ]
 }
 
-### Get status by service for trust
+### Get status by collection for trust
 POST {{API_HostAddress}}/status/{{Database_Collection}}
 Accept: application/json
 Content-Type: application/json
@@ -152,14 +152,14 @@ Content-Type: application/json
   ]
 }
 
-### Validation error for GetStatusByService with empty body
+### Validation error for GetStatusByCollection with empty body
 POST {{API_HostAddress}}/status/{{Database_Collection}}
 Accept: application/json
 Content-Type: application/json
 
 {}
 
-### Validation error for GetStatusByService with empty trust fields
+### Validation error for GetStatusByCollection with empty trust fields
 POST {{API_HostAddress}}/status/{{Database_Collection}}
 Accept: application/json
 Content-Type: application/json
@@ -180,7 +180,7 @@ Content-Type: application/json
   ]
 }
 
-### Validation errors for GetStatusByService with empty single school fields
+### Validation errors for GetStatusByCollection with empty single school fields
 POST {{API_HostAddress}}/status/{{Database_Collection}}
 Accept: application/json
 Content-Type: application/json

@@ -16,7 +16,7 @@ public static class DependencyInjection
     {
         services.AddSingleton<IValidateOptions<CensusSettings>, CensusSettingsValidator>();
 
-        services.AddOptions<ServicesSettings>().Bind(configuration);
+        services.AddOptions<CollectionsSettings>().Bind(configuration);
         services
             .AddOptions<CensusSettings>()
             .Bind(configuration.GetSection(CensusSettings.SectionName))

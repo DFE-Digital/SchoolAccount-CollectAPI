@@ -1,18 +1,18 @@
-using SchoolAccount.Collect.Api.Endpoints.Status.GetStatusesByService;
-using SchoolAccount.Collect.Application.Status.GetStatusesByService;
+using SchoolAccount.Collect.Api.Endpoints.Status.GetStatusesByCollection;
+using SchoolAccount.Collect.Application.Status.GetStatusesByCollection;
 using Shouldly;
 
-namespace SchoolAccount.Collect.Api.UnitTests.Endpoints.Status.GetStatusesByService;
+namespace SchoolAccount.Collect.Api.UnitTests.Endpoints.Status.GetStatusesByCollection;
 
-public class GetStatusesByServiceRequestTests
+public class GetStatusesByCollectionRequestTests
 {
     [Fact]
     public void Query_is_created_correctly_with_valid_trust_school_request()
     {
         // Arrange
-        var request = new GetStatusesByServiceRequest
+        var request = new GetStatusesByCollectionRequest
         {
-            Body = new GetStatusesByServiceRequestBody
+            Body = new GetStatusesByCollectionRequestBody
             {
                 Id = "test-id",
                 Email = "test.user@email.com",
@@ -31,11 +31,11 @@ public class GetStatusesByServiceRequestTests
                     },
                 },
             },
-            ServiceId = "test-service-id",
+            CollectionId = "test-collection-id",
         };
 
         // Act
-        GetStatusesByServiceQuery query = request.ToQuery();
+        GetStatusesByCollectionQuery query = request.ToQuery();
 
         // Assert
         query.Request.OrgDetails[0].Id.ShouldBe(request.Body.Organisations[0].Id);
@@ -44,16 +44,16 @@ public class GetStatusesByServiceRequestTests
         query.Request.OrgDetails[0].Ukprn.ShouldBe(request.Body.Organisations[0].Ukprn);
         query.Request.OrgDetails[0].LocalAuthorityCode.ShouldBeNull();
         query.Request.OrgDetails[0].EstablishmentNumber.ShouldBeNull();
-        query.Request.ServiceId.ShouldBe(request.ServiceId);
+        query.Request.CollectionId.ShouldBe(request.CollectionId);
     }
 
     [Fact]
     public void Query_is_created_correctly_with_valid_single_school_request()
     {
         // Arrange
-        var request = new GetStatusesByServiceRequest
+        var request = new GetStatusesByCollectionRequest
         {
-            Body = new GetStatusesByServiceRequestBody
+            Body = new GetStatusesByCollectionRequestBody
             {
                 Id = "test-id",
                 Email = "test.user@email.com",
@@ -79,11 +79,11 @@ public class GetStatusesByServiceRequestTests
                     },
                 },
             },
-            ServiceId = "test-service-id",
+            CollectionId = "test-collection-id",
         };
 
         // Act
-        GetStatusesByServiceQuery query = request.ToQuery();
+        GetStatusesByCollectionQuery query = request.ToQuery();
 
         // Assert
         query.Request.OrgDetails[0].Id.ShouldBe(request.Body.Organisations[0].Id);
@@ -96,6 +96,6 @@ public class GetStatusesByServiceRequestTests
         query
             .Request.OrgDetails[0]
             .EstablishmentNumber.ShouldBe(request.Body.Organisations[0].EstablishmentNumber);
-        query.Request.ServiceId.ShouldBe(request.ServiceId);
+        query.Request.CollectionId.ShouldBe(request.CollectionId);
     }
 }

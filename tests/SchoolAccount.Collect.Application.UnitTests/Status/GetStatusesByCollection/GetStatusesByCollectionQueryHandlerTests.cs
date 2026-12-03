@@ -3,15 +3,15 @@ using NSubstitute;
 using SchoolAccount.Collect.Application.Census.GetCensusActions;
 using SchoolAccount.Collect.Application.Configuration;
 using SchoolAccount.Collect.Application.Shared;
-using SchoolAccount.Collect.Application.Status.GetStatusesByService;
+using SchoolAccount.Collect.Application.Status.GetStatusesByCollection;
 using SchoolAccount.Collect.SharedKernel;
 using Shouldly;
 
-namespace SchoolAccount.Collect.Application.UnitTests.Status.GetStatusesByService;
+namespace SchoolAccount.Collect.Application.UnitTests.Status.GetStatusesByCollection;
 
-public class GetStatusesByServiceQueryHandlerTests
+public class GetStatusesByCollectionQueryHandlerTests
 {
-    private const string _serviceId = "test-service-id";
+    private const string _collectionId = "test-collection-id";
 
     private readonly ICensusReturnStatusReader _mockReturnStatusReader =
         Substitute.For<ICensusReturnStatusReader>();
@@ -20,12 +20,12 @@ public class GetStatusesByServiceQueryHandlerTests
     public async Task Correct_organisations_are_returned_from_valid_input()
     {
         // Arrange
-        GetStatusesByServiceQuery query = CreateQuery(_serviceId);
+        GetStatusesByCollectionQuery query = CreateQuery(_collectionId);
 
         _mockReturnStatusReader
             .GetCensusReturnStatuses(
                 Arg.Any<List<string>>(),
-                _serviceId,
+                _collectionId,
                 Arg.Any<CancellationToken>()
             )
             .Returns(
@@ -41,7 +41,9 @@ public class GetStatusesByServiceQueryHandlerTests
                     }
                 )
             );
-        GetStatusesByServiceQueryHandler handler = CreateHandler(new Service { Id = _serviceId });
+        GetStatusesByCollectionQueryHandler handler = CreateHandler(
+            new Collection { Id = _collectionId }
+        );
 
         // Act
         Result<StatusResponse> result = await handler.Handle(query, CancellationToken.None);
@@ -63,13 +65,13 @@ public class GetStatusesByServiceQueryHandlerTests
     [InlineData("", null)]
     [InlineData("not-a-url", null)]
     [InlineData(null, null)]
-    public async Task Actions_include_the_guidance_url_of_the_requested_service(
+    public async Task Actions_include_the_guidance_url_of_the_requested_collection(
         string? configuredGuidance,
         string? expectedGuidance
     )
     {
         // Arrange
-        var requestModel = new GetStatusesByServiceRequestModel
+        var requestModel = new GetStatusesByCollectionRequestModel
         {
             OrgDetails = new List<OrgDetails>
             {
@@ -83,13 +85,13 @@ public class GetStatusesByServiceQueryHandlerTests
                     EstablishmentNumber = "4567",
                 },
             },
-            ServiceId = _serviceId,
+            CollectionId = _collectionId,
         };
 
         _mockReturnStatusReader
             .GetCensusReturnStatuses(
                 Arg.Any<List<string>>(),
-                _serviceId,
+                _collectionId,
                 Arg.Any<CancellationToken>()
             )
             .Returns(
@@ -97,22 +99,22 @@ public class GetStatusesByServiceQueryHandlerTests
                     new CensusReturn
                     {
                         CollectionName = "test-collection-name",
-                        CollectionId = _serviceId,
+                        CollectionId = _collectionId,
                     }
                 )
             );
-        GetStatusesByServiceQueryHandler handler = CreateHandler(
-            new Service
+        GetStatusesByCollectionQueryHandler handler = CreateHandler(
+            new Collection
             {
-                Id = "other-service-id",
+                Id = "other-collection-id",
                 GuidanceUrl = "https://example.test/other.json",
             },
-            new Service { Id = _serviceId, GuidanceUrl = configuredGuidance! }
+            new Collection { Id = _collectionId, GuidanceUrl = configuredGuidance! }
         );
 
         // Act
         Result<StatusResponse> result = await handler.Handle(
-            new GetStatusesByServiceQuery(requestModel),
+            new GetStatusesByCollectionQuery(requestModel),
             CancellationToken.None
         );
 
@@ -123,11 +125,13 @@ public class GetStatusesByServiceQueryHandlerTests
     }
 
     [Fact]
-    public async Task Unknown_service_returns_not_found_without_querying_the_database()
+    public async Task Unknown_collection_returns_not_found_without_querying_the_database()
     {
         // Arrange
-        GetStatusesByServiceQuery query = CreateQuery("unknown-service-id");
-        GetStatusesByServiceQueryHandler handler = CreateHandler(new Service { Id = _serviceId });
+        GetStatusesByCollectionQuery query = CreateQuery("unknown-collection-id");
+        GetStatusesByCollectionQueryHandler handler = CreateHandler(
+            new Collection { Id = _collectionId }
+        );
 
         // Act
         Result<StatusResponse> result = await handler.Handle(query, CancellationToken.None);
@@ -135,7 +139,7 @@ public class GetStatusesByServiceQueryHandlerTests
         // Assert
         result.IsFailure.ShouldBeTrue();
         result.Error.Type.ShouldBe(ErrorType.NotFound);
-        result.Error.Code.ShouldBe("Services.NotFound");
+        result.Error.Code.ShouldBe("Collections.NotFound");
         await _mockReturnStatusReader
             .DidNotReceive()
             .GetCensusReturnStatuses(
@@ -146,15 +150,15 @@ public class GetStatusesByServiceQueryHandlerTests
     }
 
     [Fact]
-    public async Task Missing_services_configuration_returns_not_found()
+    public async Task Missing_collections_configuration_returns_not_found()
     {
         // Arrange
-        GetStatusesByServiceQuery query = CreateQuery(_serviceId);
-        IOptionsSnapshot<ServicesSettings> settings = Substitute.For<
-            IOptionsSnapshot<ServicesSettings>
+        GetStatusesByCollectionQuery query = CreateQuery(_collectionId);
+        IOptionsSnapshot<CollectionsSettings> settings = Substitute.For<
+            IOptionsSnapshot<CollectionsSettings>
         >();
-        settings.Value.Returns(new ServicesSettings());
-        var handler = new GetStatusesByServiceQueryHandler(_mockReturnStatusReader, settings);
+        settings.Value.Returns(new CollectionsSettings());
+        var handler = new GetStatusesByCollectionQueryHandler(_mockReturnStatusReader, settings);
 
         // Act
         Result<StatusResponse> result = await handler.Handle(query, CancellationToken.None);
@@ -164,19 +168,19 @@ public class GetStatusesByServiceQueryHandlerTests
         result.Error.Type.ShouldBe(ErrorType.NotFound);
     }
 
-    private GetStatusesByServiceQueryHandler CreateHandler(params Service[] services)
+    private GetStatusesByCollectionQueryHandler CreateHandler(params Collection[] collections)
     {
-        IOptionsSnapshot<ServicesSettings> settings = Substitute.For<
-            IOptionsSnapshot<ServicesSettings>
+        IOptionsSnapshot<CollectionsSettings> settings = Substitute.For<
+            IOptionsSnapshot<CollectionsSettings>
         >();
-        settings.Value.Returns(new ServicesSettings { Services = services });
+        settings.Value.Returns(new CollectionsSettings { Collections = collections });
 
-        return new GetStatusesByServiceQueryHandler(_mockReturnStatusReader, settings);
+        return new GetStatusesByCollectionQueryHandler(_mockReturnStatusReader, settings);
     }
 
-    private static GetStatusesByServiceQuery CreateQuery(string serviceId)
+    private static GetStatusesByCollectionQuery CreateQuery(string collectionId)
     {
-        var requestModel = new GetStatusesByServiceRequestModel
+        var requestModel = new GetStatusesByCollectionRequestModel
         {
             OrgDetails = new List<OrgDetails>
             {
@@ -188,9 +192,9 @@ public class GetStatusesByServiceQueryHandlerTests
                     Ukprn = "test-ukprn",
                 },
             },
-            ServiceId = serviceId,
+            CollectionId = collectionId,
         };
 
-        return new GetStatusesByServiceQuery(requestModel);
+        return new GetStatusesByCollectionQuery(requestModel);
     }
 }

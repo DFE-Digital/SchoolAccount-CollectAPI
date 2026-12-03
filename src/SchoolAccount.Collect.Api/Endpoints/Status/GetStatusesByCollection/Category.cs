@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace SchoolAccount.Collect.Api.Endpoints.Status.GetStatusesByService;
+namespace SchoolAccount.Collect.Api.Endpoints.Status.GetStatusesByCollection;
 
 public record Category
 {

@@ -1,9 +1,9 @@
 using SchoolAccount.Collect.Application.Census.GetCensusActions;
 using SchoolAccount.Collect.Application.Shared;
-using SchoolAccount.Collect.Application.Status.GetStatusesByService;
+using SchoolAccount.Collect.Application.Status.GetStatusesByCollection;
 using Shouldly;
 
-namespace SchoolAccount.Collect.Application.UnitTests.Status.GetStatusesByService;
+namespace SchoolAccount.Collect.Application.UnitTests.Status.GetStatusesByCollection;
 
 public class StatusResponseBuilderTests
 {
@@ -56,7 +56,7 @@ public class StatusResponseBuilderTests
         responseDetail.Ukprn.ShouldBe(testSchoolDetails.Ukprn);
         responseDetail.Interesting.ShouldBeTrue();
         responseDetail.Actions.Count.ShouldBe(1);
-        Application.Status.GetStatusesByService.Action action = responseDetail.Actions[0];
+        Application.Status.GetStatusesByCollection.Action action = responseDetail.Actions[0];
         action.Name.ShouldBe(censusReturn.CollectionName);
         action.Id.ShouldBe(censusReturn.CollectionId);
         action.Status.Name.ShouldBe("Approved");
@@ -101,7 +101,7 @@ public class StatusResponseBuilderTests
         responseDetail.Ukprn.ShouldBe(testSchoolDetails.Ukprn);
         responseDetail.Interesting.ShouldBeTrue();
         responseDetail.Actions.Count.ShouldBe(1);
-        Application.Status.GetStatusesByService.Action action = responseDetail.Actions[0];
+        Application.Status.GetStatusesByCollection.Action action = responseDetail.Actions[0];
         action.Name.ShouldBe(censusReturn.CollectionName);
         action.Id.ShouldBe(censusReturn.CollectionId);
         action.Status.Name.ShouldBe("Unavailable");

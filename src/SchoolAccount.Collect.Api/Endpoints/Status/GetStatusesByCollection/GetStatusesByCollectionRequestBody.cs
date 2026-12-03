@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace SchoolAccount.Collect.Api.Endpoints.Status.GetStatusesByService;
+namespace SchoolAccount.Collect.Api.Endpoints.Status.GetStatusesByCollection;
 
-public class GetStatusesByServiceRequestBody
+public class GetStatusesByCollectionRequestBody
 {
     [Required]
     public string Id { get; init; }

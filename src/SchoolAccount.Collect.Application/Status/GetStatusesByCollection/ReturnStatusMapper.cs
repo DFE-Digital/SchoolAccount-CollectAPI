@@ -1,4 +1,4 @@
-namespace SchoolAccount.Collect.Application.Status.GetStatusesByService;
+namespace SchoolAccount.Collect.Application.Status.GetStatusesByCollection;
 
 public static class ReturnStatusMapper
 {

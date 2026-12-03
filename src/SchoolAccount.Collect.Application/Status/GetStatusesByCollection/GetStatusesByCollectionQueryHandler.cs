@@ -5,46 +5,51 @@ using SchoolAccount.Collect.Application.Census.GetCensusActions;
 using SchoolAccount.Collect.Application.Configuration;
 using SchoolAccount.Collect.SharedKernel;
 
-namespace SchoolAccount.Collect.Application.Status.GetStatusesByService;
+namespace SchoolAccount.Collect.Application.Status.GetStatusesByCollection;
 
 [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.AllConstructors)]
-public sealed class GetStatusesByServiceQueryHandler(
+public sealed class GetStatusesByCollectionQueryHandler(
     ICensusReturnStatusReader returnStatusReader,
-    IOptionsSnapshot<ServicesSettings> servicesSettings
-) : IQueryHandler<GetStatusesByServiceQuery, StatusResponse>
+    IOptionsSnapshot<CollectionsSettings> collectionsSettings
+) : IQueryHandler<GetStatusesByCollectionQuery, StatusResponse>
 {
     public async Task<Result<StatusResponse>> Handle(
-        GetStatusesByServiceQuery getStatusesByServiceQuery,
+        GetStatusesByCollectionQuery getStatusesByCollectionQuery,
         CancellationToken cancellationToken
     )
     {
-        string serviceId = getStatusesByServiceQuery.Request.ServiceId;
+        string collectionId = getStatusesByCollectionQuery.Request.CollectionId;
 
-        Service? service = servicesSettings.Value.Services?.FirstOrDefault(s => s.Id == serviceId);
+        Collection? collection = collectionsSettings.Value.Collections?.FirstOrDefault(s =>
+            s.Id == collectionId
+        );
 
-        if (service is null)
+        if (collection is null)
         {
             return Result.Failure<StatusResponse>(
-                Error.NotFound("Services.NotFound", $"The service '{serviceId}' was not found.")
+                Error.NotFound(
+                    "Collections.NotFound",
+                    $"The collection '{collectionId}' was not found."
+                )
             );
         }
 
-        var laestabs = getStatusesByServiceQuery
+        var laestabs = getStatusesByCollectionQuery
             .Request.OrgDetails.Select(x => x.LocalAuthorityCode + x.EstablishmentNumber)
             .Where(x => !string.IsNullOrEmpty(x))
             .ToList();
 
         CensusReturn censusReturn = await returnStatusReader.GetCensusReturnStatuses(
             laestabs,
-            serviceId,
+            collectionId,
             cancellationToken
         );
-        Uri? guidanceUrl = Uri.TryCreate(service.GuidanceUrl, UriKind.Absolute, out Uri? uri)
+        Uri? guidanceUrl = Uri.TryCreate(collection.GuidanceUrl, UriKind.Absolute, out Uri? uri)
             ? uri
             : null;
         var responseBuilder = new StatusResponseBuilder(censusReturn, guidanceUrl);
         StatusResponse response = responseBuilder.BuildResponse(
-            getStatusesByServiceQuery.Request.OrgDetails
+            getStatusesByCollectionQuery.Request.OrgDetails
         );
         return await Task.FromResult(Result.Success(response));
     }
