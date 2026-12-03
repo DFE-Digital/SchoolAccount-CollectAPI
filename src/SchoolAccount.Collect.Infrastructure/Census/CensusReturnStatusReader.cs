@@ -106,7 +106,7 @@ public class CensusReturnStatusReader(
             return censusReturn;
         }
 
-        await using var connection = new SqlConnection(service.ConnectionString);
+        await using var connection = new SqlConnection(_censusSettings.ConnectionString);
         string sql =
             @"
                 SELECT ReturnStatusCode, Errors, Queries, UpdatedAt, LAEStab

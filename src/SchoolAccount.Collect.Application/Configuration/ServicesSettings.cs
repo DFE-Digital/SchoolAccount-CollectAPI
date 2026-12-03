@@ -10,7 +10,6 @@ public class ServicesSettings
 public class Service
 {
     public string Id { get; init; }
-    public string ConnectionString { get; init; }
     public string DisplayName { get; init; }
     public string GuidanceUrl { get; init; }
 }
