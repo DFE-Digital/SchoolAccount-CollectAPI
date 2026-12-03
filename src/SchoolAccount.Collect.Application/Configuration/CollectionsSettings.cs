@@ -4,7 +4,7 @@ public class CollectionsSettings
 {
     public const string SectionName = "Collections";
 
-    public IReadOnlyList<Collection> Collections { get; init; }
+    public IReadOnlyList<Collection> Collections { get; set; } = [];
 }
 
 public class Collection
