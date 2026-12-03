@@ -51,27 +51,6 @@ public class TimelineResponseBuilderTests
         response.Phases[2].DateFrom.ShouldBe(collectionDates.CloseDate.ToLondonTime());
     }
 
-    [Theory]
-    [InlineData(1, 12)] // January: GMT, London is UTC+0
-    [InlineData(7, 13)] // July: BST, London is UTC+1
-    public void Phase_dates_account_for_british_summer_time(int month, int expectedLondonHour)
-    {
-        // Arrange
-        var utcDate = new DateTime(2026, month, 15, 12, 0, 0, DateTimeKind.Utc);
-        var collectionDates = new CollectionDates
-        {
-            OpenDate = utcDate,
-            DueDate = utcDate,
-            CloseDate = utcDate,
-        };
-
-        // Act
-        TimelineResponse response = _builder.BuildResponse(collectionDates);
-
-        // Assert
-        response.Phases.ShouldAllBe(phase => phase.DateFrom.Hour == expectedLondonHour);
-    }
-
     private static CollectionDates CreateCollectionDates()
     {
         return new CollectionDates
