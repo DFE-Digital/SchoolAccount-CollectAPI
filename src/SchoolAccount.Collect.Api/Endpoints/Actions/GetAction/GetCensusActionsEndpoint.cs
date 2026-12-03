@@ -2,7 +2,6 @@ using SchoolAccount.Collect.Api.Extensions;
 using SchoolAccount.Collect.Api.Infrastructure;
 using SchoolAccount.Collect.Application.Abstractions.Messaging;
 using SchoolAccount.Collect.Application.Actions.GetAction;
-using SchoolAccount.Collect.Application.Census.GetCensusActions;
 using SchoolAccount.Collect.SharedKernel;
 
 namespace SchoolAccount.Collect.Api.Endpoints.Actions.GetAction;
