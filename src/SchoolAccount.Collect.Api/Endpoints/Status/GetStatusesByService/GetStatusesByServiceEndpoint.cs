@@ -32,6 +32,7 @@ internal sealed class GetStatusesByServiceEndpoint : IEndpoint
             .WithDescription("Retrieves the status of the service")
             .Produces<StatusResponse>()
             .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status500InternalServerError)
             .WithTags(Tags.Status);
     }

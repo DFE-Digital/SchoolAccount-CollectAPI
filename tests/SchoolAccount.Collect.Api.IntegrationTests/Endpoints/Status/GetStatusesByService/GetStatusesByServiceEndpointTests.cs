@@ -185,6 +185,55 @@ public class GetStatusesByServiceEndpointTests : IClassFixture<WebApplicationFac
     }
 
     [Fact]
+    public async Task Unknown_service_returns_not_found_problem()
+    {
+        // Arrange
+        var body = new GetStatusesByServiceRequestBody
+        {
+            Id = "test-user-id",
+            Email = "test.user@email.com",
+            Organisations = new List<Organisation>
+            {
+                new()
+                {
+                    Id = "test-organisation-id",
+                    Name = "test-organisation-name",
+                    Category = new Category
+                    {
+                        Id = "test-category-id",
+                        Name = "test-category-name",
+                    },
+                    Ukprn = "test-ukprn",
+                },
+            },
+        };
+
+        _handler
+            .Handle(Arg.Any<GetStatusesByServiceQuery>(), Arg.Any<CancellationToken>())
+            .Returns(
+                Result.Failure<StatusResponse>(
+                    Error.NotFound("Services.NotFound", "The service was not found.")
+                )
+            );
+
+        // Act
+        HttpResponseMessage response = await _client.PostAsJsonAsync(
+            "/status/unknown-service-id",
+            body,
+            CancellationToken.None
+        );
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+
+        ProblemDetails? problemDetails = await response.Content.ReadFromJsonAsync<ProblemDetails>(
+            CancellationToken.None
+        );
+        problemDetails.ShouldNotBeNull();
+        problemDetails.Title.ShouldBe("Services.NotFound");
+    }
+
+    [Fact]
     public async Task Null_organisation_returns_error_messages_for_all_missing_required_parameters()
     {
         // Arrange

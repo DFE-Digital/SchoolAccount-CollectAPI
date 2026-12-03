@@ -1,5 +1,7 @@
+using Microsoft.Extensions.Options;
 using NSubstitute;
 using SchoolAccount.Collect.Application.Census.GetCensusActions;
+using SchoolAccount.Collect.Application.Configuration;
 using SchoolAccount.Collect.Application.Shared;
 using SchoolAccount.Collect.Application.Status.GetStatusesByService;
 using SchoolAccount.Collect.SharedKernel;
@@ -9,31 +11,23 @@ namespace SchoolAccount.Collect.Application.UnitTests.Status.GetStatusesByServic
 
 public class GetStatusesByServiceQueryHandlerTests
 {
+    private const string _serviceId = "test-service-id";
+
+    private readonly ICensusReturnStatusReader _mockReturnStatusReader =
+        Substitute.For<ICensusReturnStatusReader>();
+
     [Fact]
     public async Task Correct_organisations_are_returned_from_valid_input()
     {
         // Arrange
-        var requestModel = new GetStatusesByServiceRequestModel
-        {
-            OrgDetails = new List<OrgDetails>
-            {
-                new()
-                {
-                    Id = "test-id",
-                    Name = "test-name",
-                    CategoryId = "test-category-id",
-                    Ukprn = "test-ukprn",
-                },
-            },
-            ServiceId = "test-service-id",
-        };
+        GetStatusesByServiceQuery query = CreateQuery(_serviceId);
 
-        var query = new GetStatusesByServiceQuery(requestModel);
-
-        ICensusReturnStatusReader mockReturnStatusReader =
-            Substitute.For<ICensusReturnStatusReader>();
-        mockReturnStatusReader
-            .GetCensusReturnStatuses(Arg.Any<List<string>>(), Arg.Any<CancellationToken>())
+        _mockReturnStatusReader
+            .GetCensusReturnStatuses(
+                Arg.Any<List<string>>(),
+                _serviceId,
+                Arg.Any<CancellationToken>()
+            )
             .Returns(
                 Task.FromResult(
                     new CensusReturn
@@ -47,7 +41,7 @@ public class GetStatusesByServiceQueryHandlerTests
                     }
                 )
             );
-        var handler = new GetStatusesByServiceQueryHandler(mockReturnStatusReader);
+        GetStatusesByServiceQueryHandler handler = CreateHandler(new Service { Id = _serviceId });
 
         // Act
         Result<StatusResponse> result = await handler.Handle(query, CancellationToken.None);
@@ -59,5 +53,77 @@ public class GetStatusesByServiceQueryHandlerTests
         result.Value.Details[0].CategoryId.ShouldBe("test-category-id");
         result.Value.Details[0].Ukprn.ShouldBe("test-ukprn");
         result.Value.Details[0].Interesting.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Unknown_service_returns_not_found_without_querying_the_database()
+    {
+        // Arrange
+        GetStatusesByServiceQuery query = CreateQuery("unknown-service-id");
+        GetStatusesByServiceQueryHandler handler = CreateHandler(new Service { Id = _serviceId });
+
+        // Act
+        Result<StatusResponse> result = await handler.Handle(query, CancellationToken.None);
+
+        // Assert
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Type.ShouldBe(ErrorType.NotFound);
+        result.Error.Code.ShouldBe("Services.NotFound");
+        await _mockReturnStatusReader
+            .DidNotReceive()
+            .GetCensusReturnStatuses(
+                Arg.Any<List<string>>(),
+                Arg.Any<string>(),
+                Arg.Any<CancellationToken>()
+            );
+    }
+
+    [Fact]
+    public async Task Missing_services_configuration_returns_not_found()
+    {
+        // Arrange
+        GetStatusesByServiceQuery query = CreateQuery(_serviceId);
+        IOptionsSnapshot<ServicesSettings> settings = Substitute.For<
+            IOptionsSnapshot<ServicesSettings>
+        >();
+        settings.Value.Returns(new ServicesSettings());
+        var handler = new GetStatusesByServiceQueryHandler(_mockReturnStatusReader, settings);
+
+        // Act
+        Result<StatusResponse> result = await handler.Handle(query, CancellationToken.None);
+
+        // Assert
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Type.ShouldBe(ErrorType.NotFound);
+    }
+
+    private GetStatusesByServiceQueryHandler CreateHandler(params Service[] services)
+    {
+        IOptionsSnapshot<ServicesSettings> settings = Substitute.For<
+            IOptionsSnapshot<ServicesSettings>
+        >();
+        settings.Value.Returns(new ServicesSettings { Services = services });
+
+        return new GetStatusesByServiceQueryHandler(_mockReturnStatusReader, settings);
+    }
+
+    private static GetStatusesByServiceQuery CreateQuery(string serviceId)
+    {
+        var requestModel = new GetStatusesByServiceRequestModel
+        {
+            OrgDetails = new List<OrgDetails>
+            {
+                new()
+                {
+                    Id = "test-id",
+                    Name = "test-name",
+                    CategoryId = "test-category-id",
+                    Ukprn = "test-ukprn",
+                },
+            },
+            ServiceId = serviceId,
+        };
+
+        return new GetStatusesByServiceQuery(requestModel);
     }
 }
