@@ -1,13 +1,14 @@
 using SchoolAccount.Collect.Application.Abstractions.Messaging;
 using SchoolAccount.Collect.Application.Shared;
+using SchoolAccount.Collect.Application.Status.GetStatuses;
 using SchoolAccount.Collect.SharedKernel;
 
 namespace SchoolAccount.Collect.Application.Census.GetCensusActions;
 
 public class GetCensusActionsHandler(ICensusReturnStatusReader returnStatusReader)
-    : IQueryHandler<GetCensusActionsQuery, CensusActionsAndGuidanceResponse>
+    : IQueryHandler<GetCensusActionsQuery, CensusActionsResponse>
 {
-    public async Task<Result<CensusActionsAndGuidanceResponse>> Handle(
+    public async Task<Result<CensusActionsResponse>> Handle(
         GetCensusActionsQuery query,
         CancellationToken cancellationToken
     )
@@ -20,8 +21,7 @@ public class GetCensusActionsHandler(ICensusReturnStatusReader returnStatusReade
             firstOrganisation.Laestab,
             cancellationToken
         );
-
-        CensusActionsAndGuidanceResponse response = StubbedCensusResponse.Create(status);
+        CensusActionsResponse response = StubbedCensusResponse.Create(status);
 
         return await Task.FromResult(Result.Success(response));
     }

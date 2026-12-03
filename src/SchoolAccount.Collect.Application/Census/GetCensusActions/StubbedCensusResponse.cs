@@ -6,9 +6,9 @@ namespace SchoolAccount.Collect.Application.Census.GetCensusActions;
 [SuppressMessage("Minor Code Smell", "S1075:URIs should not be hardcoded")]
 public static class StubbedCensusResponse
 {
-    public static CensusActionsAndGuidanceResponse Create(int? statusCode = null)
+    public static CensusActionsResponse Create(int? statusCode = null)
     {
-        return new CensusActionsAndGuidanceResponse
+        return new CensusActionsResponse
         {
             Title = "Autumn school census",
             Caption = "Complete your census return",
@@ -136,27 +136,6 @@ public static class StubbedCensusResponse
                         "DfE has accepted your data. You do not need to do anything else unless DfE contacts you.",
                 },
             ],
-        };
-    }
-
-    public static CensusActionsResponse Create(string guidance, int? statusCode = null)
-    {
-        return new CensusActionsResponse
-        {
-            Status = statusCode is null
-                ? new ActionStatus { Name = "unavailable", Label = "Unavailable" }
-                : new ActionStatus
-                {
-                    Name = ReturnStatusMapper.GetStatusName(statusCode.Value),
-                    Label = ReturnStatusMapper.GetStatusDescription(statusCode.Value),
-                },
-            LastUpdated = new LastUpdated { Date = new DateOnly(2026, 8, 26) },
-            ImportantDates =
-            [
-                new ImportantDate { Date = new DateOnly(2026, 10, 1), Label = "Census day" },
-                new ImportantDate { Date = new DateOnly(2026, 10, 28), Label = "Return due" },
-            ],
-            GuidanceUrl = guidance,
         };
     }
 }
