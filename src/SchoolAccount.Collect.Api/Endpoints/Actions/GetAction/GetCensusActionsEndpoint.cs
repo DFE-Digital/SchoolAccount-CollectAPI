@@ -10,7 +10,7 @@ public class GetActionEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPost(
+        app.MapGet(
                 "actions/{actionId}",
                 async (
                     [AsParameters] GetActionRequest request,
