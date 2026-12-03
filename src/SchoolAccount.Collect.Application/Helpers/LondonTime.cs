@@ -7,5 +7,5 @@ public static class LondonTime
     );
 
     public static DateTimeOffset ToLondonTime(this DateTime value) =>
-        TimeZoneInfo.ConvertTime(value, _zone);
+        TimeZoneInfo.ConvertTime(new DateTimeOffset(value), _zone);
 }
