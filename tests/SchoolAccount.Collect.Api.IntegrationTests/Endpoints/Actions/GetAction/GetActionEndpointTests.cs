@@ -1,4 +1,6 @@
 using System.Net;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -14,12 +16,17 @@ namespace SchoolAccount.Collect.Api.IntegrationTests.Endpoints.Actions.GetAction
 public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Program>>
 {
     private const string _actionId = "test-action-id";
-
+    private readonly CancellationToken _cancellationToken = TestContext.Current.CancellationToken;
     private readonly HttpClient _client;
 
     private readonly IQueryHandler<GetActionQuery, GetActionResponse> _handler = Substitute.For<
         IQueryHandler<GetActionQuery, GetActionResponse>
     >();
+
+    private static readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() },
+    };
 
     public GetActionEndpointTests(WebApplicationFactory<Program> factory)
     {
@@ -38,34 +45,26 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
     public async Task Action_endpoint_should_return_action_response_for_valid_action_id()
     {
         // Arrange
-        var stubbedActionResponse = new GetActionResponse
-        {
-            ActionName = _actionId,
-            Timeline = new TimelineResponse
+        GetActionResponse stubbedActionResponse = CreateActionResponse(
+            new PhaseResponse
             {
-                Phases =
-                [
-                    new PhaseResponse
-                    {
-                        Label = "Open",
-                        State = PhaseState.Open,
-                        DateFrom = new DateTimeOffset(2026, 1, 5, 9, 0, 0, TimeSpan.Zero),
-                    },
-                    new PhaseResponse
-                    {
-                        Label = "Due",
-                        State = PhaseState.Open,
-                        DateFrom = new DateTimeOffset(2026, 2, 10, 17, 0, 0, TimeSpan.Zero),
-                    },
-                    new PhaseResponse
-                    {
-                        Label = "Closed",
-                        State = PhaseState.Close,
-                        DateFrom = new DateTimeOffset(2026, 3, 20, 23, 59, 0, TimeSpan.Zero),
-                    },
-                ],
+                Label = "Open",
+                State = PhaseState.Open,
+                DateFrom = new DateTimeOffset(2026, 1, 5, 9, 0, 0, TimeSpan.Zero),
             },
-        };
+            new PhaseResponse
+            {
+                Label = "Due",
+                State = PhaseState.Open,
+                DateFrom = new DateTimeOffset(2026, 2, 10, 17, 0, 0, TimeSpan.Zero),
+            },
+            new PhaseResponse
+            {
+                Label = "Closed",
+                State = PhaseState.Close,
+                DateFrom = new DateTimeOffset(2026, 3, 20, 23, 59, 0, TimeSpan.Zero),
+            }
+        );
 
         _handler
             .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
@@ -74,14 +73,15 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
         // Act
         HttpResponseMessage response = await _client.GetAsync(
             $"/actions/{_actionId}",
-            CancellationToken.None
+            _cancellationToken
         );
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
         GetActionResponse? result = await response.Content.ReadFromJsonAsync<GetActionResponse>(
-            CancellationToken.None
+            _jsonOptions,
+            _cancellationToken
         );
 
         result.ShouldNotBeNull();
@@ -106,20 +106,17 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
         // Arrange
         _handler
             .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
-            .Returns(
-                Result.Success(
-                    new GetActionResponse
-                    {
-                        ActionName = _actionId,
-                        Timeline = new TimelineResponse { Phases = [] },
-                    }
-                )
-            );
+            .Returns(Result.Success(CreateActionResponse()));
 
         // Act
-        await _client.GetAsync($"/actions/{_actionId}", CancellationToken.None);
+        HttpResponseMessage response = await _client.GetAsync(
+            $"/actions/{_actionId}",
+            _cancellationToken
+        );
 
         // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+
         await _handler
             .Received(1)
             .Handle(
@@ -146,7 +143,7 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
         // Act
         HttpResponseMessage response = await _client.GetAsync(
             $"/actions/{_actionId}",
-            CancellationToken.None
+            _cancellationToken
         );
 
         // Assert
@@ -157,18 +154,13 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
     public async Task Action_endpoint_should_return_error_message_for_blank_action_id()
     {
         // Act
-        HttpResponseMessage response = await _client.GetAsync(
-            "/actions/%20",
-            CancellationToken.None
-        );
+        HttpResponseMessage response = await _client.GetAsync("/actions/%20", _cancellationToken);
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
         ValidationProblemDetails? validationProblemDetails =
-            await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(
-                CancellationToken.None
-            );
+            await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(_cancellationToken);
         validationProblemDetails.ShouldNotBeNull();
         validationProblemDetails.Title.ShouldBe("One or more validation errors occurred.");
 
@@ -182,4 +174,11 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
             .DidNotReceive()
             .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>());
     }
+
+    private static GetActionResponse CreateActionResponse(params PhaseResponse[] phases) =>
+        new()
+        {
+            ActionName = _actionId,
+            Timeline = new TimelineResponse { Phases = [.. phases] },
+        };
 }
