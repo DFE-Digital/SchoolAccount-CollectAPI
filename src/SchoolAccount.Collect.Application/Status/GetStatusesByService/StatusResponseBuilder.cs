@@ -3,7 +3,7 @@ using SchoolAccount.Collect.Application.Shared;
 
 namespace SchoolAccount.Collect.Application.Status.GetStatusesByService;
 
-public class StatusResponseBuilder(CensusReturn censusReturn)
+public class StatusResponseBuilder(CensusReturn censusReturn, Uri? guidanceUrl)
 {
     public StatusResponse BuildResponse(List<OrgDetails> orgDetails)
     {
@@ -46,6 +46,7 @@ public class StatusResponseBuilder(CensusReturn censusReturn)
                 Errors = statusRow?.Errors,
                 Queries = statusRow?.Queries,
                 UpdatedAt = statusRow?.UpdatedAt,
+                GuidanceUrl = guidanceUrl,
             },
         ];
     }

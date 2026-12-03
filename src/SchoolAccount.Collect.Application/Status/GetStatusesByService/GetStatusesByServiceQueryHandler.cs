@@ -20,10 +20,9 @@ public sealed class GetStatusesByServiceQueryHandler(
     {
         string serviceId = getStatusesByServiceQuery.Request.ServiceId;
 
-        bool serviceExists =
-            servicesSettings.Value.Services?.Any(service => service.Id == serviceId) is true;
+        Service? service = servicesSettings.Value.Services?.FirstOrDefault(s => s.Id == serviceId);
 
-        if (!serviceExists)
+        if (service is null)
         {
             return Result.Failure<StatusResponse>(
                 Error.NotFound("Services.NotFound", $"The service '{serviceId}' was not found.")
@@ -40,7 +39,10 @@ public sealed class GetStatusesByServiceQueryHandler(
             serviceId,
             cancellationToken
         );
-        var responseBuilder = new StatusResponseBuilder(censusReturn);
+        Uri? guidanceUrl = Uri.TryCreate(service.GuidanceUrl, UriKind.Absolute, out Uri? uri)
+            ? uri
+            : null;
+        var responseBuilder = new StatusResponseBuilder(censusReturn, guidanceUrl);
         StatusResponse response = responseBuilder.BuildResponse(
             getStatusesByServiceQuery.Request.OrgDetails
         );

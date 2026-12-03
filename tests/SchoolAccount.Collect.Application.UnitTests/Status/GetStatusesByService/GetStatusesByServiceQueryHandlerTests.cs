@@ -55,6 +55,73 @@ public class GetStatusesByServiceQueryHandlerTests
         result.Value.Details[0].Interesting.ShouldBeFalse();
     }
 
+    [Theory]
+    [InlineData(
+        "https://example.test/guidance/test.json",
+        "https://example.test/guidance/test.json"
+    )]
+    [InlineData("", null)]
+    [InlineData("not-a-url", null)]
+    [InlineData(null, null)]
+    public async Task Actions_include_the_guidance_url_of_the_requested_service(
+        string? configuredGuidance,
+        string? expectedGuidance
+    )
+    {
+        // Arrange
+        var requestModel = new GetStatusesByServiceRequestModel
+        {
+            OrgDetails = new List<OrgDetails>
+            {
+                new()
+                {
+                    Id = "test-id",
+                    Name = "test-name",
+                    CategoryId = "001",
+                    Ukprn = "test-ukprn",
+                    LocalAuthorityCode = "123",
+                    EstablishmentNumber = "4567",
+                },
+            },
+            ServiceId = _serviceId,
+        };
+
+        _mockReturnStatusReader
+            .GetCensusReturnStatuses(
+                Arg.Any<List<string>>(),
+                _serviceId,
+                Arg.Any<CancellationToken>()
+            )
+            .Returns(
+                Task.FromResult(
+                    new CensusReturn
+                    {
+                        CollectionName = "test-collection-name",
+                        CollectionId = _serviceId,
+                    }
+                )
+            );
+        GetStatusesByServiceQueryHandler handler = CreateHandler(
+            new Service
+            {
+                Id = "other-service-id",
+                GuidanceUrl = "https://example.test/other.json",
+            },
+            new Service { Id = _serviceId, GuidanceUrl = configuredGuidance! }
+        );
+
+        // Act
+        Result<StatusResponse> result = await handler.Handle(
+            new GetStatusesByServiceQuery(requestModel),
+            CancellationToken.None
+        );
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.Details[0].Actions.Count.ShouldBe(1);
+        result.Value.Details[0].Actions[0].GuidanceUrl?.ToString().ShouldBe(expectedGuidance);
+    }
+
     [Fact]
     public async Task Unknown_service_returns_not_found_without_querying_the_database()
     {

@@ -8,4 +8,5 @@ public class Action
     public int? Errors { get; init; }
     public int? Queries { get; init; }
     public DateTime? UpdatedAt { get; init; }
+    public Uri? GuidanceUrl { get; init; }
 }

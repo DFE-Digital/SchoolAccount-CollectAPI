@@ -7,6 +7,10 @@ namespace SchoolAccount.Collect.Application.UnitTests.Status.GetStatusesByServic
 
 public class StatusResponseBuilderTests
 {
+    private static readonly Uri _guidanceUrl = new(
+        "https://example.test/guidance/test-collection.json"
+    );
+
     [Fact]
     public void Populates_actions_from_census_return_for_a_school()
     {
@@ -28,7 +32,7 @@ public class StatusResponseBuilderTests
             ],
         };
 
-        var responseBuilder = new StatusResponseBuilder(censusReturn);
+        var responseBuilder = new StatusResponseBuilder(censusReturn, _guidanceUrl);
 
         // Act
         OrgDetails testSchoolDetails = new()
@@ -59,6 +63,7 @@ public class StatusResponseBuilderTests
         action.Errors.ShouldBe(1);
         action.Queries.ShouldBe(2);
         action.UpdatedAt.ShouldBe(new DateTime(2026, 10, 1, 9, 0, 0, DateTimeKind.Utc));
+        action.GuidanceUrl.ShouldBe(_guidanceUrl);
     }
 
     [Fact]
@@ -72,7 +77,7 @@ public class StatusResponseBuilderTests
             StatusRows = [],
         };
 
-        var responseBuilder = new StatusResponseBuilder(censusReturn);
+        var responseBuilder = new StatusResponseBuilder(censusReturn, _guidanceUrl);
 
         // Act
         OrgDetails testSchoolDetails = new()
@@ -103,6 +108,7 @@ public class StatusResponseBuilderTests
         action.Errors.ShouldBeNull();
         action.Queries.ShouldBeNull();
         action.UpdatedAt.ShouldBeNull();
+        action.GuidanceUrl.ShouldBe(_guidanceUrl);
     }
 
     [Fact]
@@ -116,7 +122,7 @@ public class StatusResponseBuilderTests
             StatusRows = [],
         };
 
-        var responseBuilder = new StatusResponseBuilder(censusReturn);
+        var responseBuilder = new StatusResponseBuilder(censusReturn, _guidanceUrl);
 
         // Act
         OrgDetails testTrustDetails = new()
@@ -152,7 +158,7 @@ public class StatusResponseBuilderTests
             StatusRows = [],
         };
 
-        var responseBuilder = new StatusResponseBuilder(censusReturn);
+        var responseBuilder = new StatusResponseBuilder(censusReturn, _guidanceUrl);
 
         // Act
         OrgDetails testTrustDetails = new()
