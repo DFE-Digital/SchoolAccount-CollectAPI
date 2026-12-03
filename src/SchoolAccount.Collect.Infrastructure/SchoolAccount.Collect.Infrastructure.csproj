@@ -13,8 +13,4 @@
   <ItemGroup>
     <InternalsVisibleTo Include="SchoolAccount.Collect.ArchitectureTests" />
   </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Actions\GetAction\" />
-  </ItemGroup>
 </Project>

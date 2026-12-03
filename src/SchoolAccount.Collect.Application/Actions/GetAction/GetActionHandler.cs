@@ -16,12 +16,12 @@ public class GetActionHandler(
     {
         string actionId = query.Request.ActionId;
 
-        CollectionDates? collectionDate = await collectionDatesReader.GetCollectionDates(
+        CollectionDates? collectionDates = await collectionDatesReader.GetCollectionDates(
             actionId,
             cancellationToken
         );
 
-        if (collectionDate is null)
+        if (collectionDates is null)
         {
             return Result.Failure<GetActionResponse>(
                 Error.NotFound(
@@ -34,7 +34,7 @@ public class GetActionHandler(
         var response = new GetActionResponse
         {
             ActionName = actionId,
-            Timeline = timelineResponseBuilder.BuildResponse(collectionDate),
+            Timeline = timelineResponseBuilder.BuildResponse(collectionDates),
         };
 
         return Result.Success(response);

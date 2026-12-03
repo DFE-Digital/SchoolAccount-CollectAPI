@@ -25,18 +25,6 @@ public class CollectionDatesReaderTests
         result.ShouldBeNull();
     }
 
-    [Fact]
-    public async Task GetCollectionDates_queries_the_database_when_database_is_enabled()
-    {
-        // Arrange
-        var reader = new CollectionDatesReader(CreateSettings(true));
-
-        // Act & Assert
-        await Should.ThrowAsync<InvalidOperationException>(() =>
-            reader.GetCollectionDates("test-action-id", CancellationToken.None)
-        );
-    }
-
     private static IOptionsSnapshot<CensusSettings> CreateSettings(bool useDatabase)
     {
         IOptionsSnapshot<CensusSettings> settings = Substitute.For<

@@ -3,6 +3,7 @@ using SchoolAccount.Collect.Api.Infrastructure;
 using SchoolAccount.Collect.Application.Abstractions.Messaging;
 using SchoolAccount.Collect.Application.Actions.GetAction;
 using SchoolAccount.Collect.SharedKernel;
+using static Microsoft.AspNetCore.Http.StatusCodes;
 
 namespace SchoolAccount.Collect.Api.Endpoints.Actions.GetAction;
 
@@ -33,7 +34,7 @@ public class GetActionEndpoint : IEndpoint
             .WithDescription("Retrieves the details of a Collect action")
             .Produces<GetActionResponse>()
             .ProducesValidationProblem()
-            .ProducesProblem(StatusCodes.Status500InternalServerError)
-            .WithTags(Tags.Status);
+            .ProducesProblem(Status404NotFound)
+            .WithTags(Tags.Action);
     }
 }
