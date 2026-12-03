@@ -58,6 +58,6 @@ public class GetActionRequestTests
         results = [];
         var context = new ValidationContext(model);
 
-        return Validator.TryValidateObject(model, context, results, validateAllProperties: true);
+        return Validator.TryValidateObject(model, context, results, true);
     }
 }

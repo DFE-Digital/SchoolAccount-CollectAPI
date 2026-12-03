@@ -16,17 +16,18 @@ namespace SchoolAccount.Collect.Api.IntegrationTests.Endpoints.Actions.GetAction
 public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Program>>
 {
     private const string _actionId = "test-action-id";
+
+    private static readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() },
+    };
+
     private readonly CancellationToken _cancellationToken = TestContext.Current.CancellationToken;
     private readonly HttpClient _client;
 
     private readonly IQueryHandler<GetActionQuery, GetActionResponse> _handler = Substitute.For<
         IQueryHandler<GetActionQuery, GetActionResponse>
     >();
-
-    private static readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web)
-    {
-        Converters = { new JsonStringEnumConverter() },
-    };
 
     public GetActionEndpointTests(WebApplicationFactory<Program> factory)
     {
@@ -175,10 +176,12 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
             .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>());
     }
 
-    private static GetActionResponse CreateActionResponse(params PhaseResponse[] phases) =>
-        new()
+    private static GetActionResponse CreateActionResponse(params PhaseResponse[] phases)
+    {
+        return new GetActionResponse
         {
             ActionName = _actionId,
             Timeline = new TimelineResponse { Phases = [.. phases] },
         };
+    }
 }

@@ -13,7 +13,7 @@ public class CollectionDatesReaderTests
     public async Task GetCollectionDates_returns_null_when_database_is_disabled()
     {
         // Arrange
-        var reader = new CollectionDatesReader(CreateSettings(useDatabase: false));
+        var reader = new CollectionDatesReader(CreateSettings(false));
 
         // Act
         CollectionDates? result = await reader.GetCollectionDates(
@@ -29,7 +29,7 @@ public class CollectionDatesReaderTests
     public async Task GetCollectionDates_queries_the_database_when_database_is_enabled()
     {
         // Arrange
-        var reader = new CollectionDatesReader(CreateSettings(useDatabase: true));
+        var reader = new CollectionDatesReader(CreateSettings(true));
 
         // Act & Assert
         await Should.ThrowAsync<InvalidOperationException>(() =>

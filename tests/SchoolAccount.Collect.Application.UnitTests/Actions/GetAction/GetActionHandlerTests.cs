@@ -111,11 +111,13 @@ public class GetActionHandlerTests
         return new GetActionQuery(requestModel);
     }
 
-    private static CollectionDates CreateCollectionDates() =>
-        new()
+    private static CollectionDates CreateCollectionDates()
+    {
+        return new CollectionDates
         {
             OpenDate = new DateTime(2026, 1, 5, 9, 0, 0, DateTimeKind.Utc),
             DueDate = new DateTime(2026, 2, 10, 17, 0, 0, DateTimeKind.Utc),
             CloseDate = new DateTime(2026, 3, 20, 23, 59, 0, DateTimeKind.Utc),
         };
+    }
 }

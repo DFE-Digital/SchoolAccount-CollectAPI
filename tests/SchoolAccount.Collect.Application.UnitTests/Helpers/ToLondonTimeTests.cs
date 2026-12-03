@@ -57,6 +57,12 @@ public class LondonTimeTests
         londonTime.Offset.ShouldBe(TimeSpan.FromHours(0));
     }
 
-    private static DateTime ParseUtc(string value) =>
-        DateTime.Parse(value, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal);
+    private static DateTime ParseUtc(string value)
+    {
+        return DateTime.Parse(
+            value,
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.AdjustToUniversal
+        );
+    }
 }
