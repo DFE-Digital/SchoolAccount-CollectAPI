@@ -1,0 +1,185 @@
+using System.Net;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using NSubstitute;
+using SchoolAccount.Collect.Application.Abstractions.Messaging;
+using SchoolAccount.Collect.Application.Actions.GetAction;
+using SchoolAccount.Collect.Application.Actions.GetAction.Timeline;
+using SchoolAccount.Collect.SharedKernel;
+using Shouldly;
+
+namespace SchoolAccount.Collect.Api.IntegrationTests.Endpoints.Actions.GetAction;
+
+public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Program>>
+{
+    private const string _actionId = "test-action-id";
+
+    private readonly HttpClient _client;
+
+    private readonly IQueryHandler<GetActionQuery, GetActionResponse> _handler = Substitute.For<
+        IQueryHandler<GetActionQuery, GetActionResponse>
+    >();
+
+    public GetActionEndpointTests(WebApplicationFactory<Program> factory)
+    {
+        _client = factory
+            .WithWebHostBuilder(builder =>
+                builder.ConfigureTestServices(services =>
+                    services.AddScoped<IQueryHandler<GetActionQuery, GetActionResponse>>(_ =>
+                        _handler
+                    )
+                )
+            )
+            .CreateClient();
+    }
+
+    [Fact]
+    public async Task Action_endpoint_should_return_action_response_for_valid_action_id()
+    {
+        // Arrange
+        var stubbedActionResponse = new GetActionResponse
+        {
+            ActionName = _actionId,
+            Timeline = new TimelineResponse
+            {
+                Phases =
+                [
+                    new PhaseResponse
+                    {
+                        Label = "Open",
+                        State = PhaseState.Open,
+                        DateFrom = new DateTimeOffset(2026, 1, 5, 9, 0, 0, TimeSpan.Zero),
+                    },
+                    new PhaseResponse
+                    {
+                        Label = "Due",
+                        State = PhaseState.Open,
+                        DateFrom = new DateTimeOffset(2026, 2, 10, 17, 0, 0, TimeSpan.Zero),
+                    },
+                    new PhaseResponse
+                    {
+                        Label = "Closed",
+                        State = PhaseState.Close,
+                        DateFrom = new DateTimeOffset(2026, 3, 20, 23, 59, 0, TimeSpan.Zero),
+                    },
+                ],
+            },
+        };
+
+        _handler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(Result.Success(stubbedActionResponse));
+
+        // Act
+        HttpResponseMessage response = await _client.GetAsync(
+            $"/actions/{_actionId}",
+            CancellationToken.None
+        );
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        GetActionResponse? result = await response.Content.ReadFromJsonAsync<GetActionResponse>(
+            CancellationToken.None
+        );
+
+        result.ShouldNotBeNull();
+        result.ActionName.ShouldBe(stubbedActionResponse.ActionName);
+
+        PhaseResponse[] phases = result.Timeline.Phases.ToArray();
+        PhaseResponse[] stubbedPhases = stubbedActionResponse.Timeline.Phases.ToArray();
+
+        phases.Length.ShouldBe(stubbedPhases.Length);
+
+        for (int i = 0; i < stubbedPhases.Length; i++)
+        {
+            phases[i].Label.ShouldBe(stubbedPhases[i].Label);
+            phases[i].State.ShouldBe(stubbedPhases[i].State);
+            phases[i].DateFrom.ShouldBe(stubbedPhases[i].DateFrom);
+        }
+    }
+
+    [Fact]
+    public async Task Action_endpoint_should_pass_action_id_from_route_to_handler()
+    {
+        // Arrange
+        _handler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(
+                Result.Success(
+                    new GetActionResponse
+                    {
+                        ActionName = _actionId,
+                        Timeline = new TimelineResponse { Phases = [] },
+                    }
+                )
+            );
+
+        // Act
+        await _client.GetAsync($"/actions/{_actionId}", CancellationToken.None);
+
+        // Assert
+        await _handler
+            .Received(1)
+            .Handle(
+                Arg.Is<GetActionQuery>(query => query.Request.ActionId == _actionId),
+                Arg.Any<CancellationToken>()
+            );
+    }
+
+    [Fact]
+    public async Task Action_endpoint_should_return_not_found_when_handler_cannot_find_action()
+    {
+        // Arrange
+        _handler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(
+                Result.Failure<GetActionResponse>(
+                    Error.NotFound(
+                        "GetAction",
+                        $"No collection dates were found for action: {_actionId}"
+                    )
+                )
+            );
+
+        // Act
+        HttpResponseMessage response = await _client.GetAsync(
+            $"/actions/{_actionId}",
+            CancellationToken.None
+        );
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Action_endpoint_should_return_error_message_for_blank_action_id()
+    {
+        // Act
+        HttpResponseMessage response = await _client.GetAsync(
+            "/actions/%20",
+            CancellationToken.None
+        );
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        ValidationProblemDetails? validationProblemDetails =
+            await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(
+                CancellationToken.None
+            );
+        validationProblemDetails.ShouldNotBeNull();
+        validationProblemDetails.Title.ShouldBe("One or more validation errors occurred.");
+
+        validationProblemDetails.Errors.Count.ShouldBe(1);
+        validationProblemDetails.Errors.ShouldContainKey("ActionId");
+        validationProblemDetails
+            .Errors["ActionId"]
+            .ShouldContain("The ActionId field is required.");
+
+        await _handler
+            .DidNotReceive()
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>());
+    }
+}
