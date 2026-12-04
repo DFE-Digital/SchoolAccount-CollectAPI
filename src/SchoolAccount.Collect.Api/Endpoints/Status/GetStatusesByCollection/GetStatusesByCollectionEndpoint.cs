@@ -13,7 +13,7 @@ internal sealed class GetStatusesByCollectionEndpoint : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost(
-                "status/{collectionId}",
+                "status/{actionId}",
                 async (
                     [AsParameters] GetStatusesByCollectionRequest request,
                     IQueryHandler<GetStatusesByCollectionQuery, StatusResponse> handler,

@@ -12,7 +12,7 @@ public record GetStatusesByCollectionRequest
     public GetStatusesByCollectionRequestBody Body { get; init; }
 
     [Required]
-    [FromRoute]
+    [FromRoute(Name = "actionId")]
     public string CollectionId { get; init; }
 
     public GetStatusesByCollectionQuery ToQuery()

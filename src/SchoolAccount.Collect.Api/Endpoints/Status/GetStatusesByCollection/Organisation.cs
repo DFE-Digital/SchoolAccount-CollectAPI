@@ -15,6 +15,8 @@ public record Organisation
 
     [Required]
     public string Ukprn { get; init; }
+
     public LocalAuthority? LocalAuthority { get; init; }
+
     public string? EstablishmentNumber { get; init; }
 }
