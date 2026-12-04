@@ -15,13 +15,8 @@ public static class DependencyInjection
     {
         services
             .AddOptions<ActionsSettings>()
-            .Configure(settings =>
-                settings.Actions =
-                    configuration
-                        .GetSection(ActionsSettings.SectionName)
-                        .Get<List<ActionDefinition>>()
-                    ?? []
-            );
+            .Bind(configuration.GetSection(ActionsSettings.SectionName));
+
         services
             .AddOptions<CensusSettings>()
             .Bind(configuration.GetSection(CensusSettings.SectionName))

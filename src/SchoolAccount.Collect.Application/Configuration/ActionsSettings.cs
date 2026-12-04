@@ -4,7 +4,7 @@ public class ActionsSettings
 {
     public const string SectionName = "Actions";
 
-    public IReadOnlyList<ActionDefinition> Actions { get; set; } = [];
+    public IReadOnlyList<ActionDefinition> Definitions { get; init; } = [];
 }
 
 public class ActionDefinition

@@ -92,7 +92,7 @@ public class CensusReturnStatusReaderTests
         IOptionsSnapshot<ActionsSettings> actionsSettings = Substitute.For<
             IOptionsSnapshot<ActionsSettings>
         >();
-        actionsSettings.Value.Returns(new ActionsSettings { Actions = actions });
+        actionsSettings.Value.Returns(new ActionsSettings { Definitions = actions });
 
         IOptionsSnapshot<CensusSettings> censusSettings = Substitute.For<
             IOptionsSnapshot<CensusSettings>

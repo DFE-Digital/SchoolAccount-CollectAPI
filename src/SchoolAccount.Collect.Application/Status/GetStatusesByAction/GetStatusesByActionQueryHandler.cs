@@ -20,7 +20,7 @@ public sealed class GetStatusesByActionQueryHandler(
     {
         string actionId = getStatusesByActionQuery.Request.ActionId;
 
-        ActionDefinition? action = actionsSettings.Value.Actions?.FirstOrDefault(s =>
+        ActionDefinition? action = actionsSettings.Value.Definitions.FirstOrDefault(s =>
             s.Id == actionId
         );
 

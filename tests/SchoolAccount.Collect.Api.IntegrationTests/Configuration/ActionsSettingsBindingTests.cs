@@ -18,9 +18,10 @@ public class ActionsSettingsBindingTests(WebApplicationFactory<Program> factory)
                     config.AddInMemoryCollection(
                         new Dictionary<string, string?>
                         {
-                            ["Actions:0:Id"] = "test-action-id",
-                            ["Actions:0:DisplayName"] = "Test Action",
-                            ["Actions:0:GuidanceUrl"] = "https://example.test/guidance.json",
+                            ["Actions:Definitions:0:Id"] = "test-action-id",
+                            ["Actions:Definitions:0:DisplayName"] = "Test Action",
+                            ["Actions:Definitions:0:GuidanceUrl"] =
+                                "https://example.test/guidance.json",
                         }
                     )
             )
@@ -32,8 +33,8 @@ public class ActionsSettingsBindingTests(WebApplicationFactory<Program> factory)
             .Value;
 
         // Assert
-        settings.Actions.Count.ShouldBe(1);
-        ActionDefinition action = settings.Actions[0];
+        settings.Definitions.Count.ShouldBe(1);
+        ActionDefinition action = settings.Definitions[0];
         action.Id.ShouldBe("test-action-id");
         action.DisplayName.ShouldBe("Test Action");
         action.GuidanceUrl.ShouldBe("https://example.test/guidance.json");

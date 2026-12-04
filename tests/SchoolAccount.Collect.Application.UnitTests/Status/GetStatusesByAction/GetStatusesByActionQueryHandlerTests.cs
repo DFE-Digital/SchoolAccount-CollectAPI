@@ -173,7 +173,7 @@ public class GetStatusesByActionQueryHandlerTests
         IOptionsSnapshot<ActionsSettings> settings = Substitute.For<
             IOptionsSnapshot<ActionsSettings>
         >();
-        settings.Value.Returns(new ActionsSettings { Actions = actions });
+        settings.Value.Returns(new ActionsSettings { Definitions = actions });
 
         return new GetStatusesByActionQueryHandler(_mockReturnStatusReader, settings);
     }

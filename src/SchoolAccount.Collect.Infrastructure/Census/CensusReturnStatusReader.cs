@@ -93,7 +93,7 @@ public class CensusReturnStatusReader(
         CancellationToken cancellationToken
     )
     {
-        ActionDefinition action = _actionsSettings.Actions.First(a => a.Id == actionId);
+        ActionDefinition action = _actionsSettings.Definitions.First(a => a.Id == actionId);
 
         var censusReturn = new CensusReturn
         {
