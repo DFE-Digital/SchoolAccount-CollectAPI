@@ -1,9 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
+using SchoolAccount.Collect.Application.Actions.GetStatusesByAction;
 using SchoolAccount.Collect.Application.Shared;
-using SchoolAccount.Collect.Application.Status.GetStatusesByAction;
 
-namespace SchoolAccount.Collect.Api.Endpoints.Status.GetStatusesByAction;
+namespace SchoolAccount.Collect.Api.Endpoints.Actions.GetStatusesByAction;
 
 public record GetStatusesByActionRequest
 {

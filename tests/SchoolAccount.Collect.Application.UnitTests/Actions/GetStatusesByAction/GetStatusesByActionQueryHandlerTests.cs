@@ -1,13 +1,13 @@
 using Microsoft.Extensions.Options;
 using NSubstitute;
+using SchoolAccount.Collect.Application.Actions.GetStatusesByAction;
 using SchoolAccount.Collect.Application.Census.GetCensusActions;
 using SchoolAccount.Collect.Application.Configuration;
 using SchoolAccount.Collect.Application.Shared;
-using SchoolAccount.Collect.Application.Status.GetStatusesByAction;
 using SchoolAccount.Collect.SharedKernel;
 using Shouldly;
 
-namespace SchoolAccount.Collect.Application.UnitTests.Status.GetStatusesByAction;
+namespace SchoolAccount.Collect.Application.UnitTests.Actions.GetStatusesByAction;
 
 public class GetStatusesByActionQueryHandlerTests
 {

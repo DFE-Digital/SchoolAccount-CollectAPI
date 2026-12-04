@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace SchoolAccount.Collect.Api.Endpoints.Status.GetStatusesByAction;
+namespace SchoolAccount.Collect.Api.Endpoints.Actions.GetStatusesByAction;
 
 public record Organisation
 {

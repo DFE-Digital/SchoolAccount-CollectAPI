@@ -2,10 +2,10 @@ using System.Diagnostics.CodeAnalysis;
 using SchoolAccount.Collect.Api.Extensions;
 using SchoolAccount.Collect.Api.Infrastructure;
 using SchoolAccount.Collect.Application.Abstractions.Messaging;
-using SchoolAccount.Collect.Application.Status.GetStatusesByAction;
+using SchoolAccount.Collect.Application.Actions.GetStatusesByAction;
 using SchoolAccount.Collect.SharedKernel;
 
-namespace SchoolAccount.Collect.Api.Endpoints.Status.GetStatusesByAction;
+namespace SchoolAccount.Collect.Api.Endpoints.Actions.GetStatusesByAction;
 
 [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.AllConstructors)]
 internal sealed class GetStatusesByActionEndpoint : IEndpoint
@@ -34,6 +34,6 @@ internal sealed class GetStatusesByActionEndpoint : IEndpoint
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status500InternalServerError)
-            .WithTags(Tags.Status);
+            .WithTags(Tags.Actions);
     }
 }

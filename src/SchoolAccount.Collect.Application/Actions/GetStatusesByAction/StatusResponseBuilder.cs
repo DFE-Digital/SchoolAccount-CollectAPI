@@ -1,7 +1,7 @@
 using SchoolAccount.Collect.Application.Census.GetCensusActions;
 using SchoolAccount.Collect.Application.Shared;
 
-namespace SchoolAccount.Collect.Application.Status.GetStatusesByAction;
+namespace SchoolAccount.Collect.Application.Actions.GetStatusesByAction;
 
 public class StatusResponseBuilder(CensusReturn censusReturn, Uri? guidanceUrl)
 {

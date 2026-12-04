@@ -5,7 +5,7 @@ using SchoolAccount.Collect.Application.Census.GetCensusActions;
 using SchoolAccount.Collect.Application.Configuration;
 using SchoolAccount.Collect.SharedKernel;
 
-namespace SchoolAccount.Collect.Application.Status.GetStatusesByAction;
+namespace SchoolAccount.Collect.Application.Actions.GetStatusesByAction;
 
 [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.AllConstructors)]
 public sealed class GetStatusesByActionQueryHandler(

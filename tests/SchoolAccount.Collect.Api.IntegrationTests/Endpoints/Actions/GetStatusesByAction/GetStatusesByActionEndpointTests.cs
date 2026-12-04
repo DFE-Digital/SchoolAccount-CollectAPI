@@ -3,14 +3,14 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using NSubstitute;
-using SchoolAccount.Collect.Api.Endpoints.Status.GetStatusesByAction;
+using SchoolAccount.Collect.Api.Endpoints.Actions.GetStatusesByAction;
 using SchoolAccount.Collect.Application.Abstractions.Messaging;
-using SchoolAccount.Collect.Application.Status.GetStatusesByAction;
+using SchoolAccount.Collect.Application.Actions.GetStatusesByAction;
 using SchoolAccount.Collect.SharedKernel;
 using Shouldly;
-using Action = SchoolAccount.Collect.Application.Status.GetStatusesByAction.Action;
+using Action = SchoolAccount.Collect.Application.Actions.GetStatusesByAction.Action;
 
-namespace SchoolAccount.Collect.Api.IntegrationTests.Endpoints.Status.GetStatusesByAction;
+namespace SchoolAccount.Collect.Api.IntegrationTests.Endpoints.Actions.GetStatusesByAction;
 
 public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFactory<Program>>
 {
@@ -145,7 +145,7 @@ public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFact
                         new()
                         {
                             Name = "Autumn School Census",
-                            Status = new Application.Status.GetStatusesByAction.Status
+                            Status = new Application.Actions.GetStatusesByAction.Status
                             {
                                 Name = "Unavailable",
                             },

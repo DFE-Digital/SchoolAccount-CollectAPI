@@ -1,7 +1,7 @@
-using SchoolAccount.Collect.Application.Status.GetStatusesByAction;
+using SchoolAccount.Collect.Application.Actions.GetStatusesByAction;
 using Shouldly;
 
-namespace SchoolAccount.Collect.Application.UnitTests.Status.GetStatusesByAction;
+namespace SchoolAccount.Collect.Application.UnitTests.Actions.GetStatusesByAction;
 
 public class ReturnStatusMapperTests
 {

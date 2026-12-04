@@ -1,8 +1,8 @@
-using SchoolAccount.Collect.Api.Endpoints.Status.GetStatusesByAction;
-using SchoolAccount.Collect.Application.Status.GetStatusesByAction;
+using SchoolAccount.Collect.Api.Endpoints.Actions.GetStatusesByAction;
+using SchoolAccount.Collect.Application.Actions.GetStatusesByAction;
 using Shouldly;
 
-namespace SchoolAccount.Collect.Api.UnitTests.Endpoints.Status.GetStatusesByAction;
+namespace SchoolAccount.Collect.Api.UnitTests.Endpoints.Actions.GetStatusesByAction;
 
 public class GetStatusesByActionRequestTests
 {
