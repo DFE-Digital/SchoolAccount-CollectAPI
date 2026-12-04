@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using SchoolAccount.Collect.Application.Abstractions.Behaviors;
 using SchoolAccount.Collect.Application.Abstractions.Messaging;
+using SchoolAccount.Collect.Application.Actions.GetAction.Timeline;
 using SchoolAccount.Collect.Application.Configuration;
 
 namespace SchoolAccount.Collect.Application;
@@ -15,6 +16,7 @@ public static class DependencyInjection
     )
     {
         services.AddSingleton<IValidateOptions<CensusSettings>, CensusSettingsValidator>();
+        services.AddSingleton<TimelineResponseBuilder>();
 
         services
             .AddOptions<CensusSettings>()
