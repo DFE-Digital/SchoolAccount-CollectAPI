@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Microsoft.AspNetCore.Mvc;
 using SchoolAccount.Collect.Api.Extensions;
 using SchoolAccount.Collect.Api.Infrastructure;
 using SchoolAccount.Collect.Application.Abstractions.Messaging;
@@ -15,12 +16,13 @@ internal sealed class GetStatusesByActionEndpoint : IEndpoint
         app.MapPost(
                 "actions/{actionId}/statuses",
                 async (
-                    [AsParameters] GetStatusesByActionRequest request,
+                    [FromRoute] string actionId,
+                    [FromBody] GetStatusesByActionRequest request,
                     IQueryHandler<GetStatusesByActionQuery, StatusResponse> handler,
                     CancellationToken cancellationToken
                 ) =>
                 {
-                    GetStatusesByActionQuery query = request.ToQuery();
+                    GetStatusesByActionQuery query = request.ToQuery(actionId);
 
                     Result<StatusResponse> result = await handler.Handle(query, cancellationToken);
 

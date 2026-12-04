@@ -12,39 +12,35 @@ public class GetStatusesByActionRequestTests
         // Arrange
         var request = new GetStatusesByActionRequest
         {
-            Body = new GetStatusesByActionRequestBody
+            Id = "test-id",
+            Email = "test.user@email.com",
+            Organisations = new List<Organisation>
             {
-                Id = "test-id",
-                Email = "test.user@email.com",
-                Organisations = new List<Organisation>
+                new()
                 {
-                    new()
+                    Id = "test-organisation-id",
+                    Name = "test-organisation-name",
+                    Category = new Category
                     {
-                        Id = "test-organisation-id",
-                        Name = "test-organisation-name",
-                        Category = new Category
-                        {
-                            Id = "test-category-id",
-                            Name = "test-category-name",
-                        },
-                        Ukprn = "test-ukprn",
+                        Id = "test-category-id",
+                        Name = "test-category-name",
                     },
+                    Ukprn = "test-ukprn",
                 },
             },
-            ActionId = "test-action-id",
         };
 
         // Act
-        GetStatusesByActionQuery query = request.ToQuery();
+        GetStatusesByActionQuery query = request.ToQuery("test-action-id");
 
         // Assert
-        query.OrgDetails[0].Id.ShouldBe(request.Body.Organisations[0].Id);
-        query.OrgDetails[0].Name.ShouldBe(request.Body.Organisations[0].Name);
-        query.OrgDetails[0].CategoryId.ShouldBe(request.Body.Organisations[0].Category.Id);
-        query.OrgDetails[0].Ukprn.ShouldBe(request.Body.Organisations[0].Ukprn);
+        query.OrgDetails[0].Id.ShouldBe(request.Organisations[0].Id);
+        query.OrgDetails[0].Name.ShouldBe(request.Organisations[0].Name);
+        query.OrgDetails[0].CategoryId.ShouldBe(request.Organisations[0].Category.Id);
+        query.OrgDetails[0].Ukprn.ShouldBe(request.Organisations[0].Ukprn);
         query.OrgDetails[0].LocalAuthorityCode.ShouldBeNull();
         query.OrgDetails[0].EstablishmentNumber.ShouldBeNull();
-        query.ActionId.ShouldBe(request.ActionId);
+        query.ActionId.ShouldBe("test-action-id");
     }
 
     [Fact]
@@ -53,49 +49,45 @@ public class GetStatusesByActionRequestTests
         // Arrange
         var request = new GetStatusesByActionRequest
         {
-            Body = new GetStatusesByActionRequestBody
+            Id = "test-id",
+            Email = "test.user@email.com",
+            Organisations = new List<Organisation>
             {
-                Id = "test-id",
-                Email = "test.user@email.com",
-                Organisations = new List<Organisation>
+                new()
                 {
-                    new()
+                    Id = "test-organisation-id",
+                    Name = "test-organisation-name",
+                    Category = new Category
                     {
-                        Id = "test-organisation-id",
-                        Name = "test-organisation-name",
-                        Category = new Category
-                        {
-                            Id = "test-category-id",
-                            Name = "test-category-name",
-                        },
-                        Ukprn = "test-ukprn",
-                        LocalAuthority = new LocalAuthority
-                        {
-                            Id = "test-la-id",
-                            Name = "test-la-name",
-                            Code = "123",
-                        },
-                        EstablishmentNumber = "4567",
+                        Id = "test-category-id",
+                        Name = "test-category-name",
                     },
+                    Ukprn = "test-ukprn",
+                    LocalAuthority = new LocalAuthority
+                    {
+                        Id = "test-la-id",
+                        Name = "test-la-name",
+                        Code = "123",
+                    },
+                    EstablishmentNumber = "4567",
                 },
             },
-            ActionId = "test-action-id",
         };
 
         // Act
-        GetStatusesByActionQuery query = request.ToQuery();
+        GetStatusesByActionQuery query = request.ToQuery("test-action-id");
 
         // Assert
-        query.OrgDetails[0].Id.ShouldBe(request.Body.Organisations[0].Id);
-        query.OrgDetails[0].Name.ShouldBe(request.Body.Organisations[0].Name);
-        query.OrgDetails[0].CategoryId.ShouldBe(request.Body.Organisations[0].Category.Id);
-        query.OrgDetails[0].Ukprn.ShouldBe(request.Body.Organisations[0].Ukprn);
+        query.OrgDetails[0].Id.ShouldBe(request.Organisations[0].Id);
+        query.OrgDetails[0].Name.ShouldBe(request.Organisations[0].Name);
+        query.OrgDetails[0].CategoryId.ShouldBe(request.Organisations[0].Category.Id);
+        query.OrgDetails[0].Ukprn.ShouldBe(request.Organisations[0].Ukprn);
         query
             .OrgDetails[0]
-            .LocalAuthorityCode.ShouldBe(request.Body.Organisations[0].LocalAuthority?.Code);
+            .LocalAuthorityCode.ShouldBe(request.Organisations[0].LocalAuthority?.Code);
         query
             .OrgDetails[0]
-            .EstablishmentNumber.ShouldBe(request.Body.Organisations[0].EstablishmentNumber);
-        query.ActionId.ShouldBe(request.ActionId);
+            .EstablishmentNumber.ShouldBe(request.Organisations[0].EstablishmentNumber);
+        query.ActionId.ShouldBe("test-action-id");
     }
 }

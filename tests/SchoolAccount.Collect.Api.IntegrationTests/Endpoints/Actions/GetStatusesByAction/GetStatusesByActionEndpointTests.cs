@@ -47,7 +47,7 @@ public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFact
             Ukprn = "test-ukprn",
         };
 
-        var body = new GetStatusesByActionRequestBody
+        var body = new GetStatusesByActionRequest
         {
             Id = id,
             Email = email,
@@ -121,7 +121,7 @@ public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFact
             EstablishmentNumber = "4567",
         };
 
-        var body = new GetStatusesByActionRequestBody
+        var body = new GetStatusesByActionRequest
         {
             Id = id,
             Email = email,
@@ -192,7 +192,7 @@ public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFact
     public async Task Unknown_action_returns_not_found_problem()
     {
         // Arrange
-        var body = new GetStatusesByActionRequestBody
+        var body = new GetStatusesByActionRequest
         {
             Id = "test-user-id",
             Email = "test.user@email.com",
@@ -261,25 +261,25 @@ public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFact
         validationProblemDetails.Title.ShouldBe("One or more validation errors occurred.");
 
         validationProblemDetails.Errors.Count.ShouldBe(6);
-        validationProblemDetails.Errors.ShouldContainKey("Body.Id");
-        validationProblemDetails.Errors.ShouldContainKey("Body.Email");
-        validationProblemDetails.Errors.ShouldContainKey("Body.Organisations[0].Id");
-        validationProblemDetails.Errors.ShouldContainKey("Body.Organisations[0].Name");
-        validationProblemDetails.Errors.ShouldContainKey("Body.Organisations[0].Category");
-        validationProblemDetails.Errors.ShouldContainKey("Body.Organisations[0].Ukprn");
-        validationProblemDetails.Errors["Body.Id"].ShouldContain("The Id field is required.");
-        validationProblemDetails.Errors["Body.Email"].ShouldContain("The Email field is required.");
+        validationProblemDetails.Errors.ShouldContainKey("Id");
+        validationProblemDetails.Errors.ShouldContainKey("Email");
+        validationProblemDetails.Errors.ShouldContainKey("Organisations[0].Id");
+        validationProblemDetails.Errors.ShouldContainKey("Organisations[0].Name");
+        validationProblemDetails.Errors.ShouldContainKey("Organisations[0].Category");
+        validationProblemDetails.Errors.ShouldContainKey("Organisations[0].Ukprn");
+        validationProblemDetails.Errors["Id"].ShouldContain("The Id field is required.");
+        validationProblemDetails.Errors["Email"].ShouldContain("The Email field is required.");
         validationProblemDetails
-            .Errors["Body.Organisations[0].Id"]
+            .Errors["Organisations[0].Id"]
             .ShouldContain("The Id field is required.");
         validationProblemDetails
-            .Errors["Body.Organisations[0].Name"]
+            .Errors["Organisations[0].Name"]
             .ShouldContain("The Name field is required.");
         validationProblemDetails
-            .Errors["Body.Organisations[0].Category"]
+            .Errors["Organisations[0].Category"]
             .ShouldContain("The Category field is required.");
         validationProblemDetails
-            .Errors["Body.Organisations[0].Ukprn"]
+            .Errors["Organisations[0].Ukprn"]
             .ShouldContain("The Ukprn field is required.");
     }
 
@@ -307,29 +307,29 @@ public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFact
         validationProblemDetails.Title.ShouldBe("One or more validation errors occurred.");
 
         validationProblemDetails.Errors.Count.ShouldBe(7);
-        validationProblemDetails.Errors.ShouldContainKey("Body.Id");
-        validationProblemDetails.Errors.ShouldContainKey("Body.Email");
-        validationProblemDetails.Errors.ShouldContainKey("Body.Organisations[0].Id");
-        validationProblemDetails.Errors.ShouldContainKey("Body.Organisations[0].Name");
-        validationProblemDetails.Errors.ShouldContainKey("Body.Organisations[0].Category.Id");
-        validationProblemDetails.Errors.ShouldContainKey("Body.Organisations[0].Category.Name");
-        validationProblemDetails.Errors.ShouldContainKey("Body.Organisations[0].Ukprn");
-        validationProblemDetails.Errors["Body.Id"].ShouldContain("The Id field is required.");
-        validationProblemDetails.Errors["Body.Email"].ShouldContain("The Email field is required.");
+        validationProblemDetails.Errors.ShouldContainKey("Id");
+        validationProblemDetails.Errors.ShouldContainKey("Email");
+        validationProblemDetails.Errors.ShouldContainKey("Organisations[0].Id");
+        validationProblemDetails.Errors.ShouldContainKey("Organisations[0].Name");
+        validationProblemDetails.Errors.ShouldContainKey("Organisations[0].Category.Id");
+        validationProblemDetails.Errors.ShouldContainKey("Organisations[0].Category.Name");
+        validationProblemDetails.Errors.ShouldContainKey("Organisations[0].Ukprn");
+        validationProblemDetails.Errors["Id"].ShouldContain("The Id field is required.");
+        validationProblemDetails.Errors["Email"].ShouldContain("The Email field is required.");
         validationProblemDetails
-            .Errors["Body.Organisations[0].Id"]
+            .Errors["Organisations[0].Id"]
             .ShouldContain("The Id field is required.");
         validationProblemDetails
-            .Errors["Body.Organisations[0].Name"]
+            .Errors["Organisations[0].Name"]
             .ShouldContain("The Name field is required.");
         validationProblemDetails
-            .Errors["Body.Organisations[0].Category.Id"]
+            .Errors["Organisations[0].Category.Id"]
             .ShouldContain("The Id field is required.");
         validationProblemDetails
-            .Errors["Body.Organisations[0].Category.Name"]
+            .Errors["Organisations[0].Category.Name"]
             .ShouldContain("The Name field is required.");
         validationProblemDetails
-            .Errors["Body.Organisations[0].Ukprn"]
+            .Errors["Organisations[0].Ukprn"]
             .ShouldContain("The Ukprn field is required.");
     }
 
@@ -360,45 +360,41 @@ public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFact
         validationProblemDetails.Title.ShouldBe("One or more validation errors occurred.");
 
         validationProblemDetails.Errors.Count.ShouldBe(10);
-        validationProblemDetails.Errors.ShouldContainKey("Body.Id");
-        validationProblemDetails.Errors.ShouldContainKey("Body.Email");
-        validationProblemDetails.Errors.ShouldContainKey("Body.Organisations[0].Id");
-        validationProblemDetails.Errors.ShouldContainKey("Body.Organisations[0].Name");
-        validationProblemDetails.Errors.ShouldContainKey("Body.Organisations[0].Category.Id");
-        validationProblemDetails.Errors.ShouldContainKey("Body.Organisations[0].Category.Name");
-        validationProblemDetails.Errors.ShouldContainKey("Body.Organisations[0].Ukprn");
-        validationProblemDetails.Errors.ShouldContainKey("Body.Organisations[0].LocalAuthority.Id");
-        validationProblemDetails.Errors.ShouldContainKey(
-            "Body.Organisations[0].LocalAuthority.Name"
-        );
-        validationProblemDetails.Errors.ShouldContainKey(
-            "Body.Organisations[0].LocalAuthority.Code"
-        );
-        validationProblemDetails.Errors["Body.Id"].ShouldContain("The Id field is required.");
-        validationProblemDetails.Errors["Body.Email"].ShouldContain("The Email field is required.");
+        validationProblemDetails.Errors.ShouldContainKey("Id");
+        validationProblemDetails.Errors.ShouldContainKey("Email");
+        validationProblemDetails.Errors.ShouldContainKey("Organisations[0].Id");
+        validationProblemDetails.Errors.ShouldContainKey("Organisations[0].Name");
+        validationProblemDetails.Errors.ShouldContainKey("Organisations[0].Category.Id");
+        validationProblemDetails.Errors.ShouldContainKey("Organisations[0].Category.Name");
+        validationProblemDetails.Errors.ShouldContainKey("Organisations[0].Ukprn");
+        validationProblemDetails.Errors.ShouldContainKey("Organisations[0].LocalAuthority.Id");
+        validationProblemDetails.Errors.ShouldContainKey("Organisations[0].LocalAuthority.Name");
+        validationProblemDetails.Errors.ShouldContainKey("Organisations[0].LocalAuthority.Code");
+        validationProblemDetails.Errors["Id"].ShouldContain("The Id field is required.");
+        validationProblemDetails.Errors["Email"].ShouldContain("The Email field is required.");
         validationProblemDetails
-            .Errors["Body.Organisations[0].Id"]
+            .Errors["Organisations[0].Id"]
             .ShouldContain("The Id field is required.");
         validationProblemDetails
-            .Errors["Body.Organisations[0].Name"]
+            .Errors["Organisations[0].Name"]
             .ShouldContain("The Name field is required.");
         validationProblemDetails
-            .Errors["Body.Organisations[0].Category.Id"]
+            .Errors["Organisations[0].Category.Id"]
             .ShouldContain("The Id field is required.");
         validationProblemDetails
-            .Errors["Body.Organisations[0].Category.Name"]
+            .Errors["Organisations[0].Category.Name"]
             .ShouldContain("The Name field is required.");
         validationProblemDetails
-            .Errors["Body.Organisations[0].Ukprn"]
+            .Errors["Organisations[0].Ukprn"]
             .ShouldContain("The Ukprn field is required.");
         validationProblemDetails
-            .Errors["Body.Organisations[0].LocalAuthority.Id"]
+            .Errors["Organisations[0].LocalAuthority.Id"]
             .ShouldContain("The Id field is required.");
         validationProblemDetails
-            .Errors["Body.Organisations[0].LocalAuthority.Name"]
+            .Errors["Organisations[0].LocalAuthority.Name"]
             .ShouldContain("The Name field is required.");
         validationProblemDetails
-            .Errors["Body.Organisations[0].LocalAuthority.Code"]
+            .Errors["Organisations[0].LocalAuthority.Code"]
             .ShouldContain("The Code field is required.");
     }
 }
