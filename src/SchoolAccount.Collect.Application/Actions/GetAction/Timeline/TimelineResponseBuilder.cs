@@ -17,13 +17,13 @@ public class TimelineResponseBuilder
         };
     }
 
-    private PhaseResponse BuildPhaseResponse(string label, DateTime dateFrom, PhaseState state)
+    private PhaseResponse BuildPhaseResponse(string key, DateTime dateFrom, PhaseState state)
     {
         return new PhaseResponse
         {
+            Key = key,
             State = state,
             DateFrom = dateFrom.ToLondonTime(),
-            Label = label,
         };
     }
 }

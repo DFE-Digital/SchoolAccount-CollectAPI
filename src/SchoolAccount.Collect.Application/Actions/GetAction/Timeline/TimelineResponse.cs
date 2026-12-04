@@ -7,9 +7,9 @@ public sealed record TimelineResponse
 
 public class PhaseResponse
 {
-    public PhaseState State { get; init; }
+    public string Key { get; init; }
 
-    public string Label { get; init; }
+    public PhaseState State { get; init; }
 
     public DateTimeOffset DateFrom { get; init; }
 }

@@ -49,19 +49,19 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
         GetActionResponse stubbedActionResponse = CreateActionResponse(
             new PhaseResponse
             {
-                Label = "Open",
+                Key = "Open",
                 State = PhaseState.Open,
                 DateFrom = new DateTimeOffset(2026, 1, 5, 9, 0, 0, TimeSpan.Zero),
             },
             new PhaseResponse
             {
-                Label = "Due",
+                Key = "Due",
                 State = PhaseState.Open,
                 DateFrom = new DateTimeOffset(2026, 2, 10, 17, 0, 0, TimeSpan.Zero),
             },
             new PhaseResponse
             {
-                Label = "Closed",
+                Key = "Closed",
                 State = PhaseState.Close,
                 DateFrom = new DateTimeOffset(2026, 3, 20, 23, 59, 0, TimeSpan.Zero),
             }
@@ -95,7 +95,7 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
 
         for (int i = 0; i < stubbedPhases.Length; i++)
         {
-            phases[i].Label.ShouldBe(stubbedPhases[i].Label);
+            phases[i].Key.ShouldBe(stubbedPhases[i].Key);
             phases[i].State.ShouldBe(stubbedPhases[i].State);
             phases[i].DateFrom.ShouldBe(stubbedPhases[i].DateFrom);
         }

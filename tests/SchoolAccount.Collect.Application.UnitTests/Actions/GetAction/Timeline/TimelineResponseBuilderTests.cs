@@ -18,7 +18,7 @@ public class TimelineResponseBuilderTests
         TimelineResponse response = _builder.BuildResponse(collectionDates);
 
         // Assert
-        response.Phases.Select(phase => phase.Label).ShouldBe(["Open", "Due", "Closed"]);
+        response.Phases.Select(phase => phase.Key).ShouldBe(["Open", "Due", "Closed"]);
     }
 
     [Fact]
