@@ -5,7 +5,7 @@ namespace SchoolAccount.Collect.Application.Actions.GetStatusesByAction;
 
 public class StatusResponseBuilder(CensusReturn censusReturn, Uri? guidanceUrl)
 {
-    public StatusResponse BuildResponse(List<OrgDetails> orgDetails)
+    public StatusResponse BuildResponse(IReadOnlyList<OrgDetails> orgDetails)
     {
         return new StatusResponse
         {

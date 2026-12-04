@@ -18,7 +18,7 @@ public sealed class GetStatusesByActionQueryHandler(
         CancellationToken cancellationToken
     )
     {
-        string actionId = getStatusesByActionQuery.Request.ActionId;
+        string actionId = getStatusesByActionQuery.ActionId;
 
         ActionDefinition? action = actionsSettings.Value.Definitions.FirstOrDefault(s =>
             s.Id == actionId
@@ -32,7 +32,7 @@ public sealed class GetStatusesByActionQueryHandler(
         }
 
         var laestabs = getStatusesByActionQuery
-            .Request.OrgDetails.Select(x => x.LocalAuthorityCode + x.EstablishmentNumber)
+            .OrgDetails.Select(x => x.LocalAuthorityCode + x.EstablishmentNumber)
             .Where(x => !string.IsNullOrEmpty(x))
             .ToList();
 
@@ -46,7 +46,7 @@ public sealed class GetStatusesByActionQueryHandler(
             : null;
         var responseBuilder = new StatusResponseBuilder(censusReturn, guidanceUrl);
         StatusResponse response = responseBuilder.BuildResponse(
-            getStatusesByActionQuery.Request.OrgDetails
+            getStatusesByActionQuery.OrgDetails
         );
         return await Task.FromResult(Result.Success(response));
     }

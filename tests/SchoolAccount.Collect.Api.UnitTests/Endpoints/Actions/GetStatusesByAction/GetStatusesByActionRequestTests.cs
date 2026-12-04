@@ -38,13 +38,13 @@ public class GetStatusesByActionRequestTests
         GetStatusesByActionQuery query = request.ToQuery();
 
         // Assert
-        query.Request.OrgDetails[0].Id.ShouldBe(request.Body.Organisations[0].Id);
-        query.Request.OrgDetails[0].Name.ShouldBe(request.Body.Organisations[0].Name);
-        query.Request.OrgDetails[0].CategoryId.ShouldBe(request.Body.Organisations[0].Category.Id);
-        query.Request.OrgDetails[0].Ukprn.ShouldBe(request.Body.Organisations[0].Ukprn);
-        query.Request.OrgDetails[0].LocalAuthorityCode.ShouldBeNull();
-        query.Request.OrgDetails[0].EstablishmentNumber.ShouldBeNull();
-        query.Request.ActionId.ShouldBe(request.ActionId);
+        query.OrgDetails[0].Id.ShouldBe(request.Body.Organisations[0].Id);
+        query.OrgDetails[0].Name.ShouldBe(request.Body.Organisations[0].Name);
+        query.OrgDetails[0].CategoryId.ShouldBe(request.Body.Organisations[0].Category.Id);
+        query.OrgDetails[0].Ukprn.ShouldBe(request.Body.Organisations[0].Ukprn);
+        query.OrgDetails[0].LocalAuthorityCode.ShouldBeNull();
+        query.OrgDetails[0].EstablishmentNumber.ShouldBeNull();
+        query.ActionId.ShouldBe(request.ActionId);
     }
 
     [Fact]
@@ -86,16 +86,16 @@ public class GetStatusesByActionRequestTests
         GetStatusesByActionQuery query = request.ToQuery();
 
         // Assert
-        query.Request.OrgDetails[0].Id.ShouldBe(request.Body.Organisations[0].Id);
-        query.Request.OrgDetails[0].Name.ShouldBe(request.Body.Organisations[0].Name);
-        query.Request.OrgDetails[0].CategoryId.ShouldBe(request.Body.Organisations[0].Category.Id);
-        query.Request.OrgDetails[0].Ukprn.ShouldBe(request.Body.Organisations[0].Ukprn);
+        query.OrgDetails[0].Id.ShouldBe(request.Body.Organisations[0].Id);
+        query.OrgDetails[0].Name.ShouldBe(request.Body.Organisations[0].Name);
+        query.OrgDetails[0].CategoryId.ShouldBe(request.Body.Organisations[0].Category.Id);
+        query.OrgDetails[0].Ukprn.ShouldBe(request.Body.Organisations[0].Ukprn);
         query
-            .Request.OrgDetails[0]
+            .OrgDetails[0]
             .LocalAuthorityCode.ShouldBe(request.Body.Organisations[0].LocalAuthority?.Code);
         query
-            .Request.OrgDetails[0]
+            .OrgDetails[0]
             .EstablishmentNumber.ShouldBe(request.Body.Organisations[0].EstablishmentNumber);
-        query.Request.ActionId.ShouldBe(request.ActionId);
+        query.ActionId.ShouldBe(request.ActionId);
     }
 }

@@ -29,12 +29,6 @@ public record GetStatusesByActionRequest
             })
             .ToList();
 
-        var requestModel = new GetStatusesByActionRequestModel
-        {
-            OrgDetails = orgDetails,
-            ActionId = ActionId,
-        };
-
-        return new GetStatusesByActionQuery(requestModel);
+        return new GetStatusesByActionQuery(ActionId, orgDetails);
     }
 }

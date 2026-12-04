@@ -71,9 +71,9 @@ public class GetStatusesByActionQueryHandlerTests
     )
     {
         // Arrange
-        var requestModel = new GetStatusesByActionRequestModel
-        {
-            OrgDetails = new List<OrgDetails>
+        GetStatusesByActionQuery query = new(
+            _actionId,
+            new List<OrgDetails>
             {
                 new()
                 {
@@ -84,9 +84,8 @@ public class GetStatusesByActionQueryHandlerTests
                     LocalAuthorityCode = "123",
                     EstablishmentNumber = "4567",
                 },
-            },
-            ActionId = _actionId,
-        };
+            }
+        );
 
         _mockReturnStatusReader
             .GetCensusReturnStatuses(
@@ -113,10 +112,7 @@ public class GetStatusesByActionQueryHandlerTests
         );
 
         // Act
-        Result<StatusResponse> result = await handler.Handle(
-            new GetStatusesByActionQuery(requestModel),
-            CancellationToken.None
-        );
+        Result<StatusResponse> result = await handler.Handle(query, CancellationToken.None);
 
         // Assert
         result.IsSuccess.ShouldBeTrue();
@@ -180,9 +176,9 @@ public class GetStatusesByActionQueryHandlerTests
 
     private static GetStatusesByActionQuery CreateQuery(string actionId)
     {
-        var requestModel = new GetStatusesByActionRequestModel
-        {
-            OrgDetails = new List<OrgDetails>
+        return new GetStatusesByActionQuery(
+            actionId,
+            new List<OrgDetails>
             {
                 new()
                 {
@@ -191,10 +187,7 @@ public class GetStatusesByActionQueryHandlerTests
                     CategoryId = "test-category-id",
                     Ukprn = "test-ukprn",
                 },
-            },
-            ActionId = actionId,
-        };
-
-        return new GetStatusesByActionQuery(requestModel);
+            }
+        );
     }
 }
