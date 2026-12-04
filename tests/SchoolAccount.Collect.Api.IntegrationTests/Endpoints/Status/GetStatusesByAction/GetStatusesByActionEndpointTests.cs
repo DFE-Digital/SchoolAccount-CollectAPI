@@ -3,31 +3,31 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using NSubstitute;
-using SchoolAccount.Collect.Api.Endpoints.Status.GetStatusesByCollection;
+using SchoolAccount.Collect.Api.Endpoints.Status.GetStatusesByAction;
 using SchoolAccount.Collect.Application.Abstractions.Messaging;
-using SchoolAccount.Collect.Application.Status.GetStatusesByCollection;
+using SchoolAccount.Collect.Application.Status.GetStatusesByAction;
 using SchoolAccount.Collect.SharedKernel;
 using Shouldly;
-using Action = SchoolAccount.Collect.Application.Status.GetStatusesByCollection.Action;
+using Action = SchoolAccount.Collect.Application.Status.GetStatusesByAction.Action;
 
-namespace SchoolAccount.Collect.Api.IntegrationTests.Endpoints.Status.GetStatusesByCollection;
+namespace SchoolAccount.Collect.Api.IntegrationTests.Endpoints.Status.GetStatusesByAction;
 
-public class GetStatusesByCollectionEndpointTests : IClassFixture<WebApplicationFactory<Program>>
+public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFactory<Program>>
 {
-    private const string _collectionId = "test-collection-id";
+    private const string _actionId = "test-action-id";
     private readonly HttpClient _client;
 
-    private readonly IQueryHandler<GetStatusesByCollectionQuery, StatusResponse> _handler =
-        Substitute.For<IQueryHandler<GetStatusesByCollectionQuery, StatusResponse>>();
+    private readonly IQueryHandler<GetStatusesByActionQuery, StatusResponse> _handler =
+        Substitute.For<IQueryHandler<GetStatusesByActionQuery, StatusResponse>>();
 
-    public GetStatusesByCollectionEndpointTests(WebApplicationFactory<Program> factory)
+    public GetStatusesByActionEndpointTests(WebApplicationFactory<Program> factory)
     {
         _client = factory
             .WithWebHostBuilder(builder =>
-                builder.ConfigureTestServices(collections =>
-                    collections.AddScoped<
-                        IQueryHandler<GetStatusesByCollectionQuery, StatusResponse>
-                    >(_ => _handler)
+                builder.ConfigureTestServices(services =>
+                    services.AddScoped<IQueryHandler<GetStatusesByActionQuery, StatusResponse>>(_ =>
+                        _handler
+                    )
                 )
             )
             .CreateClient();
@@ -47,7 +47,7 @@ public class GetStatusesByCollectionEndpointTests : IClassFixture<WebApplication
             Ukprn = "test-ukprn",
         };
 
-        var body = new GetStatusesByCollectionRequestBody
+        var body = new GetStatusesByActionRequestBody
         {
             Id = id,
             Email = email,
@@ -71,12 +71,12 @@ public class GetStatusesByCollectionEndpointTests : IClassFixture<WebApplication
         };
 
         _handler
-            .Handle(Arg.Any<GetStatusesByCollectionQuery>(), Arg.Any<CancellationToken>())
+            .Handle(Arg.Any<GetStatusesByActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(Result.Success(stubbedStatusResponse));
 
         // Act
         HttpResponseMessage response = await _client.PostAsJsonAsync(
-            $"/status/{_collectionId}",
+            $"/actions/{_actionId}/statuses",
             body,
             CancellationToken.None
         );
@@ -121,7 +121,7 @@ public class GetStatusesByCollectionEndpointTests : IClassFixture<WebApplication
             EstablishmentNumber = "4567",
         };
 
-        var body = new GetStatusesByCollectionRequestBody
+        var body = new GetStatusesByActionRequestBody
         {
             Id = id,
             Email = email,
@@ -145,7 +145,7 @@ public class GetStatusesByCollectionEndpointTests : IClassFixture<WebApplication
                         new()
                         {
                             Name = "Autumn School Census",
-                            Status = new Application.Status.GetStatusesByCollection.Status
+                            Status = new Application.Status.GetStatusesByAction.Status
                             {
                                 Name = "Unavailable",
                             },
@@ -157,12 +157,12 @@ public class GetStatusesByCollectionEndpointTests : IClassFixture<WebApplication
         };
 
         _handler
-            .Handle(Arg.Any<GetStatusesByCollectionQuery>(), Arg.Any<CancellationToken>())
+            .Handle(Arg.Any<GetStatusesByActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(Result.Success(stubbedStatusResponse));
 
         // Act
         HttpResponseMessage response = await _client.PostAsJsonAsync(
-            $"/status/{_collectionId}",
+            $"/actions/{_actionId}/statuses",
             body,
             CancellationToken.None
         );
@@ -189,10 +189,10 @@ public class GetStatusesByCollectionEndpointTests : IClassFixture<WebApplication
     }
 
     [Fact]
-    public async Task Unknown_collection_returns_not_found_problem()
+    public async Task Unknown_action_returns_not_found_problem()
     {
         // Arrange
-        var body = new GetStatusesByCollectionRequestBody
+        var body = new GetStatusesByActionRequestBody
         {
             Id = "test-user-id",
             Email = "test.user@email.com",
@@ -213,16 +213,16 @@ public class GetStatusesByCollectionEndpointTests : IClassFixture<WebApplication
         };
 
         _handler
-            .Handle(Arg.Any<GetStatusesByCollectionQuery>(), Arg.Any<CancellationToken>())
+            .Handle(Arg.Any<GetStatusesByActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(
                 Result.Failure<StatusResponse>(
-                    Error.NotFound("Collections.NotFound", "The collection was not found.")
+                    Error.NotFound("Actions.NotFound", "The action was not found.")
                 )
             );
 
         // Act
         HttpResponseMessage response = await _client.PostAsJsonAsync(
-            "/status/unknown-collection-id",
+            "/actions/unknown-action-id/statuses",
             body,
             CancellationToken.None
         );
@@ -234,7 +234,7 @@ public class GetStatusesByCollectionEndpointTests : IClassFixture<WebApplication
             CancellationToken.None
         );
         problemDetails.ShouldNotBeNull();
-        problemDetails.Title.ShouldBe("Collections.NotFound");
+        problemDetails.Title.ShouldBe("Actions.NotFound");
     }
 
     [Fact]
@@ -245,7 +245,7 @@ public class GetStatusesByCollectionEndpointTests : IClassFixture<WebApplication
 
         // Act
         HttpResponseMessage response = await _client.PostAsJsonAsync(
-            $"/status/{_collectionId}",
+            $"/actions/{_actionId}/statuses",
             body,
             CancellationToken.None
         );
@@ -291,7 +291,7 @@ public class GetStatusesByCollectionEndpointTests : IClassFixture<WebApplication
 
         // Act
         HttpResponseMessage response = await _client.PostAsJsonAsync(
-            $"/status/{_collectionId}",
+            $"/actions/{_actionId}/statuses",
             body,
             CancellationToken.None
         );
@@ -344,7 +344,7 @@ public class GetStatusesByCollectionEndpointTests : IClassFixture<WebApplication
 
         // Act
         HttpResponseMessage response = await _client.PostAsJsonAsync(
-            $"/status/{_collectionId}",
+            $"/actions/{_actionId}/statuses",
             body,
             CancellationToken.None
         );

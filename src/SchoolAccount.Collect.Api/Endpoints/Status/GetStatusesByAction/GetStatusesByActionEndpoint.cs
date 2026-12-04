@@ -2,34 +2,34 @@ using System.Diagnostics.CodeAnalysis;
 using SchoolAccount.Collect.Api.Extensions;
 using SchoolAccount.Collect.Api.Infrastructure;
 using SchoolAccount.Collect.Application.Abstractions.Messaging;
-using SchoolAccount.Collect.Application.Status.GetStatusesByCollection;
+using SchoolAccount.Collect.Application.Status.GetStatusesByAction;
 using SchoolAccount.Collect.SharedKernel;
 
-namespace SchoolAccount.Collect.Api.Endpoints.Status.GetStatusesByCollection;
+namespace SchoolAccount.Collect.Api.Endpoints.Status.GetStatusesByAction;
 
 [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.AllConstructors)]
-internal sealed class GetStatusesByCollectionEndpoint : IEndpoint
+internal sealed class GetStatusesByActionEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost(
-                "status/{actionId}",
+                "actions/{actionId}/statuses",
                 async (
-                    [AsParameters] GetStatusesByCollectionRequest request,
-                    IQueryHandler<GetStatusesByCollectionQuery, StatusResponse> handler,
+                    [AsParameters] GetStatusesByActionRequest request,
+                    IQueryHandler<GetStatusesByActionQuery, StatusResponse> handler,
                     CancellationToken cancellationToken
                 ) =>
                 {
-                    GetStatusesByCollectionQuery query = request.ToQuery();
+                    GetStatusesByActionQuery query = request.ToQuery();
 
                     Result<StatusResponse> result = await handler.Handle(query, cancellationToken);
 
                     return result.Match(Results.Ok, CustomResults.Problem);
                 }
             )
-            .WithName("GetStatusesByCollection")
-            .WithSummary("Get status of the collection")
-            .WithDescription("Retrieves the status of the collection")
+            .WithName("GetStatusesByAction")
+            .WithSummary("Get statuses for an action")
+            .WithDescription("Retrieves the status of an action for each organisation")
             .Produces<StatusResponse>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound)

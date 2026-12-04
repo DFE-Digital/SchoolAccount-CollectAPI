@@ -14,12 +14,12 @@ public static class DependencyInjection
     )
     {
         services
-            .AddOptions<CollectionsSettings>()
+            .AddOptions<ActionsSettings>()
             .Configure(settings =>
-                settings.Collections =
+                settings.Actions =
                     configuration
-                        .GetSection(CollectionsSettings.SectionName)
-                        .Get<List<Collection>>()
+                        .GetSection(ActionsSettings.SectionName)
+                        .Get<List<ActionDefinition>>()
                     ?? []
             );
         services

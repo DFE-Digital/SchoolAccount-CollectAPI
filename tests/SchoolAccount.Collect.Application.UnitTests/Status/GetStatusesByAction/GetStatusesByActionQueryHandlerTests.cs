@@ -3,15 +3,15 @@ using NSubstitute;
 using SchoolAccount.Collect.Application.Census.GetCensusActions;
 using SchoolAccount.Collect.Application.Configuration;
 using SchoolAccount.Collect.Application.Shared;
-using SchoolAccount.Collect.Application.Status.GetStatusesByCollection;
+using SchoolAccount.Collect.Application.Status.GetStatusesByAction;
 using SchoolAccount.Collect.SharedKernel;
 using Shouldly;
 
-namespace SchoolAccount.Collect.Application.UnitTests.Status.GetStatusesByCollection;
+namespace SchoolAccount.Collect.Application.UnitTests.Status.GetStatusesByAction;
 
-public class GetStatusesByCollectionQueryHandlerTests
+public class GetStatusesByActionQueryHandlerTests
 {
-    private const string _collectionId = "test-collection-id";
+    private const string _actionId = "test-action-id";
 
     private readonly ICensusReturnStatusReader _mockReturnStatusReader =
         Substitute.For<ICensusReturnStatusReader>();
@@ -20,20 +20,20 @@ public class GetStatusesByCollectionQueryHandlerTests
     public async Task Correct_organisations_are_returned_from_valid_input()
     {
         // Arrange
-        GetStatusesByCollectionQuery query = CreateQuery(_collectionId);
+        GetStatusesByActionQuery query = CreateQuery(_actionId);
 
         _mockReturnStatusReader
             .GetCensusReturnStatuses(
                 Arg.Any<List<string>>(),
-                _collectionId,
+                _actionId,
                 Arg.Any<CancellationToken>()
             )
             .Returns(
                 Task.FromResult(
                     new CensusReturn
                     {
-                        CollectionName = "test-collection-name",
-                        CollectionId = "test-collection-id",
+                        CollectionName = "test-action-name",
+                        CollectionId = "test-action-id",
                         StatusRows = new List<StatusRow>
                         {
                             new() { LAEStab = "1234567", ReturnStatusCode = 7 },
@@ -41,8 +41,8 @@ public class GetStatusesByCollectionQueryHandlerTests
                     }
                 )
             );
-        GetStatusesByCollectionQueryHandler handler = CreateHandler(
-            new Collection { Id = _collectionId }
+        GetStatusesByActionQueryHandler handler = CreateHandler(
+            new ActionDefinition { Id = _actionId }
         );
 
         // Act
@@ -65,13 +65,13 @@ public class GetStatusesByCollectionQueryHandlerTests
     [InlineData("", null)]
     [InlineData("not-a-url", null)]
     [InlineData(null, null)]
-    public async Task Actions_include_the_guidance_url_of_the_requested_collection(
+    public async Task Actions_include_the_guidance_url_of_the_requested_action(
         string? configuredGuidance,
         string? expectedGuidance
     )
     {
         // Arrange
-        var requestModel = new GetStatusesByCollectionRequestModel
+        var requestModel = new GetStatusesByActionRequestModel
         {
             OrgDetails = new List<OrgDetails>
             {
@@ -85,36 +85,36 @@ public class GetStatusesByCollectionQueryHandlerTests
                     EstablishmentNumber = "4567",
                 },
             },
-            CollectionId = _collectionId,
+            ActionId = _actionId,
         };
 
         _mockReturnStatusReader
             .GetCensusReturnStatuses(
                 Arg.Any<List<string>>(),
-                _collectionId,
+                _actionId,
                 Arg.Any<CancellationToken>()
             )
             .Returns(
                 Task.FromResult(
                     new CensusReturn
                     {
-                        CollectionName = "test-collection-name",
-                        CollectionId = _collectionId,
+                        CollectionName = "test-action-name",
+                        CollectionId = _actionId,
                     }
                 )
             );
-        GetStatusesByCollectionQueryHandler handler = CreateHandler(
-            new Collection
+        GetStatusesByActionQueryHandler handler = CreateHandler(
+            new ActionDefinition
             {
-                Id = "other-collection-id",
+                Id = "other-action-id",
                 GuidanceUrl = "https://example.test/other.json",
             },
-            new Collection { Id = _collectionId, GuidanceUrl = configuredGuidance! }
+            new ActionDefinition { Id = _actionId, GuidanceUrl = configuredGuidance! }
         );
 
         // Act
         Result<StatusResponse> result = await handler.Handle(
-            new GetStatusesByCollectionQuery(requestModel),
+            new GetStatusesByActionQuery(requestModel),
             CancellationToken.None
         );
 
@@ -125,12 +125,12 @@ public class GetStatusesByCollectionQueryHandlerTests
     }
 
     [Fact]
-    public async Task Unknown_collection_returns_not_found_without_querying_the_database()
+    public async Task Unknown_action_returns_not_found_without_querying_the_database()
     {
         // Arrange
-        GetStatusesByCollectionQuery query = CreateQuery("unknown-collection-id");
-        GetStatusesByCollectionQueryHandler handler = CreateHandler(
-            new Collection { Id = _collectionId }
+        GetStatusesByActionQuery query = CreateQuery("unknown-action-id");
+        GetStatusesByActionQueryHandler handler = CreateHandler(
+            new ActionDefinition { Id = _actionId }
         );
 
         // Act
@@ -139,7 +139,7 @@ public class GetStatusesByCollectionQueryHandlerTests
         // Assert
         result.IsFailure.ShouldBeTrue();
         result.Error.Type.ShouldBe(ErrorType.NotFound);
-        result.Error.Code.ShouldBe("Collections.NotFound");
+        result.Error.Code.ShouldBe("Actions.NotFound");
         await _mockReturnStatusReader
             .DidNotReceive()
             .GetCensusReturnStatuses(
@@ -150,15 +150,15 @@ public class GetStatusesByCollectionQueryHandlerTests
     }
 
     [Fact]
-    public async Task Missing_collections_configuration_returns_not_found()
+    public async Task Missing_actions_configuration_returns_not_found()
     {
         // Arrange
-        GetStatusesByCollectionQuery query = CreateQuery(_collectionId);
-        IOptionsSnapshot<CollectionsSettings> settings = Substitute.For<
-            IOptionsSnapshot<CollectionsSettings>
+        GetStatusesByActionQuery query = CreateQuery(_actionId);
+        IOptionsSnapshot<ActionsSettings> settings = Substitute.For<
+            IOptionsSnapshot<ActionsSettings>
         >();
-        settings.Value.Returns(new CollectionsSettings());
-        var handler = new GetStatusesByCollectionQueryHandler(_mockReturnStatusReader, settings);
+        settings.Value.Returns(new ActionsSettings());
+        var handler = new GetStatusesByActionQueryHandler(_mockReturnStatusReader, settings);
 
         // Act
         Result<StatusResponse> result = await handler.Handle(query, CancellationToken.None);
@@ -168,19 +168,19 @@ public class GetStatusesByCollectionQueryHandlerTests
         result.Error.Type.ShouldBe(ErrorType.NotFound);
     }
 
-    private GetStatusesByCollectionQueryHandler CreateHandler(params Collection[] collections)
+    private GetStatusesByActionQueryHandler CreateHandler(params ActionDefinition[] actions)
     {
-        IOptionsSnapshot<CollectionsSettings> settings = Substitute.For<
-            IOptionsSnapshot<CollectionsSettings>
+        IOptionsSnapshot<ActionsSettings> settings = Substitute.For<
+            IOptionsSnapshot<ActionsSettings>
         >();
-        settings.Value.Returns(new CollectionsSettings { Collections = collections });
+        settings.Value.Returns(new ActionsSettings { Actions = actions });
 
-        return new GetStatusesByCollectionQueryHandler(_mockReturnStatusReader, settings);
+        return new GetStatusesByActionQueryHandler(_mockReturnStatusReader, settings);
     }
 
-    private static GetStatusesByCollectionQuery CreateQuery(string collectionId)
+    private static GetStatusesByActionQuery CreateQuery(string actionId)
     {
-        var requestModel = new GetStatusesByCollectionRequestModel
+        var requestModel = new GetStatusesByActionRequestModel
         {
             OrgDetails = new List<OrgDetails>
             {
@@ -192,9 +192,9 @@ public class GetStatusesByCollectionQueryHandlerTests
                     Ukprn = "test-ukprn",
                 },
             },
-            CollectionId = collectionId,
+            ActionId = actionId,
         };
 
-        return new GetStatusesByCollectionQuery(requestModel);
+        return new GetStatusesByActionQuery(requestModel);
     }
 }

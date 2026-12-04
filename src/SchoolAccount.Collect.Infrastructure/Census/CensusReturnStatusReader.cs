@@ -8,12 +8,12 @@ using SchoolAccount.Collect.Application.Configuration;
 namespace SchoolAccount.Collect.Infrastructure.Census;
 
 public class CensusReturnStatusReader(
-    IOptionsSnapshot<CollectionsSettings> collectionsSettings,
+    IOptionsSnapshot<ActionsSettings> actionsSettings,
     IOptionsSnapshot<CensusSettings> censusSettings,
     ILogger<CensusReturnStatusReader> logger
 ) : ICensusReturnStatusReader
 {
-    private readonly CollectionsSettings _collectionsSettings = collectionsSettings.Value;
+    private readonly ActionsSettings _actionsSettings = actionsSettings.Value;
     private readonly CensusSettings _censusSettings = censusSettings.Value;
 
     public async Task<int?> GetReturnStatusCode(string laestab, CancellationToken cancellationToken)
@@ -89,16 +89,16 @@ public class CensusReturnStatusReader(
 
     public async Task<CensusReturn> GetCensusReturnStatuses(
         List<string> laestabs,
-        string collectionId,
+        string actionId,
         CancellationToken cancellationToken
     )
     {
-        Collection collection = _collectionsSettings.Collections.First(s => s.Id == collectionId);
+        ActionDefinition action = _actionsSettings.Actions.First(a => a.Id == actionId);
 
         var censusReturn = new CensusReturn
         {
-            CollectionName = collection.DisplayName,
-            CollectionId = collection.Id,
+            CollectionName = action.DisplayName,
+            CollectionId = action.Id,
         };
 
         if (laestabs.Count == 0)
@@ -120,9 +120,11 @@ public class CensusReturnStatusReader(
                     ) ranked
                 WHERE rn = 1;";
 
-        var queryParams = new { Laestabs = laestabs, Collection = collectionId };
+        // An action ID is the value of the Collection column in CollectReturnStatus.
 
-        logger.ExecutingCensusReturnStatusQuery(laestabs.Count, collection.Id, sql);
+        var queryParams = new { Laestabs = laestabs, Collection = actionId };
+
+        logger.ExecutingCensusReturnStatusQuery(laestabs.Count, action.Id, sql);
 
         IEnumerable<StatusRow> result = await connection.QueryAsync<StatusRow>(sql, queryParams);
         censusReturn.StatusRows = result.ToList();

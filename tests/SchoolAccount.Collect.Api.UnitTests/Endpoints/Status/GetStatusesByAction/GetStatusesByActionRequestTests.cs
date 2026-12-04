@@ -1,18 +1,18 @@
-using SchoolAccount.Collect.Api.Endpoints.Status.GetStatusesByCollection;
-using SchoolAccount.Collect.Application.Status.GetStatusesByCollection;
+using SchoolAccount.Collect.Api.Endpoints.Status.GetStatusesByAction;
+using SchoolAccount.Collect.Application.Status.GetStatusesByAction;
 using Shouldly;
 
-namespace SchoolAccount.Collect.Api.UnitTests.Endpoints.Status.GetStatusesByCollection;
+namespace SchoolAccount.Collect.Api.UnitTests.Endpoints.Status.GetStatusesByAction;
 
-public class GetStatusesByCollectionRequestTests
+public class GetStatusesByActionRequestTests
 {
     [Fact]
     public void Query_is_created_correctly_with_valid_trust_school_request()
     {
         // Arrange
-        var request = new GetStatusesByCollectionRequest
+        var request = new GetStatusesByActionRequest
         {
-            Body = new GetStatusesByCollectionRequestBody
+            Body = new GetStatusesByActionRequestBody
             {
                 Id = "test-id",
                 Email = "test.user@email.com",
@@ -31,11 +31,11 @@ public class GetStatusesByCollectionRequestTests
                     },
                 },
             },
-            CollectionId = "test-collection-id",
+            ActionId = "test-action-id",
         };
 
         // Act
-        GetStatusesByCollectionQuery query = request.ToQuery();
+        GetStatusesByActionQuery query = request.ToQuery();
 
         // Assert
         query.Request.OrgDetails[0].Id.ShouldBe(request.Body.Organisations[0].Id);
@@ -44,16 +44,16 @@ public class GetStatusesByCollectionRequestTests
         query.Request.OrgDetails[0].Ukprn.ShouldBe(request.Body.Organisations[0].Ukprn);
         query.Request.OrgDetails[0].LocalAuthorityCode.ShouldBeNull();
         query.Request.OrgDetails[0].EstablishmentNumber.ShouldBeNull();
-        query.Request.CollectionId.ShouldBe(request.CollectionId);
+        query.Request.ActionId.ShouldBe(request.ActionId);
     }
 
     [Fact]
     public void Query_is_created_correctly_with_valid_single_school_request()
     {
         // Arrange
-        var request = new GetStatusesByCollectionRequest
+        var request = new GetStatusesByActionRequest
         {
-            Body = new GetStatusesByCollectionRequestBody
+            Body = new GetStatusesByActionRequestBody
             {
                 Id = "test-id",
                 Email = "test.user@email.com",
@@ -79,11 +79,11 @@ public class GetStatusesByCollectionRequestTests
                     },
                 },
             },
-            CollectionId = "test-collection-id",
+            ActionId = "test-action-id",
         };
 
         // Act
-        GetStatusesByCollectionQuery query = request.ToQuery();
+        GetStatusesByActionQuery query = request.ToQuery();
 
         // Assert
         query.Request.OrgDetails[0].Id.ShouldBe(request.Body.Organisations[0].Id);
@@ -96,6 +96,6 @@ public class GetStatusesByCollectionRequestTests
         query
             .Request.OrgDetails[0]
             .EstablishmentNumber.ShouldBe(request.Body.Organisations[0].EstablishmentNumber);
-        query.Request.CollectionId.ShouldBe(request.CollectionId);
+        query.Request.ActionId.ShouldBe(request.ActionId);
     }
 }

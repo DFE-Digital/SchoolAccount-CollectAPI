@@ -1,5 +1,5 @@
 @API_HostAddress = http://localhost:5101
-@Database_Collection = SchoolCensus2025_Spring
+@Action_Id = SchoolCensus2025_Spring
 
 ### Get status for school with Local Authority
 POST {{API_HostAddress}}/status
@@ -104,8 +104,8 @@ Content-Type: application/json
   ]
 }
 
-### Get status by collection for school with Single School
-POST {{API_HostAddress}}/status/{{Database_Collection}}
+### Get statuses by action for school with Single School
+POST {{API_HostAddress}}/actions/{{Action_Id}}/statuses
 Accept: application/json
 Content-Type: application/json
 
@@ -131,8 +131,8 @@ Content-Type: application/json
   ]
 }
 
-### Get status by collection for trust
-POST {{API_HostAddress}}/status/{{Database_Collection}}
+### Get statuses by action for trust
+POST {{API_HostAddress}}/actions/{{Action_Id}}/statuses
 Accept: application/json
 Content-Type: application/json
 
@@ -152,15 +152,15 @@ Content-Type: application/json
   ]
 }
 
-### Validation error for GetStatusByCollection with empty body
-POST {{API_HostAddress}}/status/{{Database_Collection}}
+### Validation error for GetStatusesByAction with empty body
+POST {{API_HostAddress}}/actions/{{Action_Id}}/statuses
 Accept: application/json
 Content-Type: application/json
 
 {}
 
-### Validation error for GetStatusByCollection with empty trust fields
-POST {{API_HostAddress}}/status/{{Database_Collection}}
+### Validation error for GetStatusesByAction with empty trust fields
+POST {{API_HostAddress}}/actions/{{Action_Id}}/statuses
 Accept: application/json
 Content-Type: application/json
 
@@ -180,8 +180,8 @@ Content-Type: application/json
   ]
 }
 
-### Validation errors for GetStatusByCollection with empty single school fields
-POST {{API_HostAddress}}/status/{{Database_Collection}}
+### Validation errors for GetStatusesByAction with empty single school fields
+POST {{API_HostAddress}}/actions/{{Action_Id}}/statuses
 Accept: application/json
 Content-Type: application/json
 

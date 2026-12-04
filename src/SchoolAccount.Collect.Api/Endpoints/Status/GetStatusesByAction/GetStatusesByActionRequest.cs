@@ -1,21 +1,21 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using SchoolAccount.Collect.Application.Shared;
-using SchoolAccount.Collect.Application.Status.GetStatusesByCollection;
+using SchoolAccount.Collect.Application.Status.GetStatusesByAction;
 
-namespace SchoolAccount.Collect.Api.Endpoints.Status.GetStatusesByCollection;
+namespace SchoolAccount.Collect.Api.Endpoints.Status.GetStatusesByAction;
 
-public record GetStatusesByCollectionRequest
+public record GetStatusesByActionRequest
 {
     [Required]
     [FromBody]
-    public GetStatusesByCollectionRequestBody Body { get; init; }
+    public GetStatusesByActionRequestBody Body { get; init; }
 
     [Required]
-    [FromRoute(Name = "actionId")]
-    public string CollectionId { get; init; }
+    [FromRoute]
+    public string ActionId { get; init; }
 
-    public GetStatusesByCollectionQuery ToQuery()
+    public GetStatusesByActionQuery ToQuery()
     {
         var orgDetails = Body
             .Organisations.Select(x => new OrgDetails
@@ -29,12 +29,12 @@ public record GetStatusesByCollectionRequest
             })
             .ToList();
 
-        var requestModel = new GetStatusesByCollectionRequestModel
+        var requestModel = new GetStatusesByActionRequestModel
         {
             OrgDetails = orgDetails,
-            CollectionId = CollectionId,
+            ActionId = ActionId,
         };
 
-        return new GetStatusesByCollectionQuery(requestModel);
+        return new GetStatusesByActionQuery(requestModel);
     }
 }

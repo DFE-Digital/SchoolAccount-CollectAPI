@@ -1,14 +1,14 @@
 using SchoolAccount.Collect.Application.Census.GetCensusActions;
 using SchoolAccount.Collect.Application.Shared;
-using SchoolAccount.Collect.Application.Status.GetStatusesByCollection;
+using SchoolAccount.Collect.Application.Status.GetStatusesByAction;
 using Shouldly;
 
-namespace SchoolAccount.Collect.Application.UnitTests.Status.GetStatusesByCollection;
+namespace SchoolAccount.Collect.Application.UnitTests.Status.GetStatusesByAction;
 
 public class StatusResponseBuilderTests
 {
     private static readonly Uri _guidanceUrl = new(
-        "https://example.test/guidance/test-collection.json"
+        "https://example.test/guidance/test-action.json"
     );
 
     [Fact]
@@ -17,7 +17,7 @@ public class StatusResponseBuilderTests
         // Arrange
         var censusReturn = new CensusReturn
         {
-            CollectionId = "test-collection-id",
+            CollectionId = "test-action-id",
             CollectionName = "Test Collection",
             StatusRows =
             [
@@ -56,7 +56,7 @@ public class StatusResponseBuilderTests
         responseDetail.Ukprn.ShouldBe(testSchoolDetails.Ukprn);
         responseDetail.Interesting.ShouldBeTrue();
         responseDetail.Actions.Count.ShouldBe(1);
-        Application.Status.GetStatusesByCollection.Action action = responseDetail.Actions[0];
+        Application.Status.GetStatusesByAction.Action action = responseDetail.Actions[0];
         action.Name.ShouldBe(censusReturn.CollectionName);
         action.Id.ShouldBe(censusReturn.CollectionId);
         action.Status.Name.ShouldBe("Approved");
@@ -72,7 +72,7 @@ public class StatusResponseBuilderTests
         // Arrange
         var censusReturn = new CensusReturn
         {
-            CollectionId = "test-collection-id",
+            CollectionId = "test-action-id",
             CollectionName = "Test Collection",
             StatusRows = [],
         };
@@ -101,7 +101,7 @@ public class StatusResponseBuilderTests
         responseDetail.Ukprn.ShouldBe(testSchoolDetails.Ukprn);
         responseDetail.Interesting.ShouldBeTrue();
         responseDetail.Actions.Count.ShouldBe(1);
-        Application.Status.GetStatusesByCollection.Action action = responseDetail.Actions[0];
+        Application.Status.GetStatusesByAction.Action action = responseDetail.Actions[0];
         action.Name.ShouldBe(censusReturn.CollectionName);
         action.Id.ShouldBe(censusReturn.CollectionId);
         action.Status.Name.ShouldBe("Unavailable");
@@ -117,7 +117,7 @@ public class StatusResponseBuilderTests
         // Arrange
         var censusReturn = new CensusReturn
         {
-            CollectionId = "test-collection-id",
+            CollectionId = "test-action-id",
             CollectionName = "Test Collection",
             StatusRows = [],
         };
@@ -153,7 +153,7 @@ public class StatusResponseBuilderTests
         // Arrange
         var censusReturn = new CensusReturn
         {
-            CollectionId = "test-collection-id",
+            CollectionId = "test-action-id",
             CollectionName = "Test Collection",
             StatusRows = [],
         };

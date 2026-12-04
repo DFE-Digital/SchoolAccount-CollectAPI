@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace SchoolAccount.Collect.Api.Endpoints.Status.GetStatusesByCollection;
+namespace SchoolAccount.Collect.Api.Endpoints.Status.GetStatusesByAction;
 
 public record LocalAuthority
 {
