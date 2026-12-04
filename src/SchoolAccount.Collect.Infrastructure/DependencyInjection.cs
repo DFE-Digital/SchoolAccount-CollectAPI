@@ -1,5 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using SchoolAccount.Collect.Application.Census.GetCensusActions;
+using SchoolAccount.Collect.Application.Abstractions.Data;
 using SchoolAccount.Collect.Infrastructure.Census;
 
 namespace SchoolAccount.Collect.Infrastructure;

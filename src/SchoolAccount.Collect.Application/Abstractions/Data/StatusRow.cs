@@ -1,4 +1,4 @@
-namespace SchoolAccount.Collect.Application.Census.GetCensusActions;
+namespace SchoolAccount.Collect.Application.Abstractions.Data;
 
 public record StatusRow
 {
