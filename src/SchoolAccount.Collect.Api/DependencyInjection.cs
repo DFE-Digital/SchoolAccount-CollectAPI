@@ -13,7 +13,7 @@ public static class DependencyInjection
     )
     {
         services.AddConfiguredOpenTelemetry(configuration, env);
-        services.AddOpenApi();
+        services.AddConfiguredOpenApi();
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddProblemDetails();
         services.AddValidation();

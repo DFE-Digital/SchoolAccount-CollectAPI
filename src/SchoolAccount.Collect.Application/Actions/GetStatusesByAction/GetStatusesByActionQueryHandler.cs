@@ -1,0 +1,54 @@
+using System.Diagnostics.CodeAnalysis;
+using Microsoft.Extensions.Options;
+using SchoolAccount.Collect.Application.Abstractions.Data;
+using SchoolAccount.Collect.Application.Abstractions.Messaging;
+using SchoolAccount.Collect.Application.Configuration;
+using SchoolAccount.Collect.SharedKernel;
+
+namespace SchoolAccount.Collect.Application.Actions.GetStatusesByAction;
+
+[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.AllConstructors)]
+public sealed class GetStatusesByActionQueryHandler(
+    ICensusReturnStatusReader returnStatusReader,
+    IOptionsSnapshot<ActionsSettings> actionsSettings
+) : IQueryHandler<GetStatusesByActionQuery, StatusResponse>
+{
+    public async Task<Result<StatusResponse>> Handle(
+        GetStatusesByActionQuery getStatusesByActionQuery,
+        CancellationToken cancellationToken
+    )
+    {
+        string actionId = getStatusesByActionQuery.ActionId;
+
+        ActionDefinition? action = actionsSettings.Value.Definitions.FirstOrDefault(s =>
+            s.Id == actionId
+        );
+
+        if (action is null)
+        {
+            return Result.Failure<StatusResponse>(
+                Error.NotFound("Actions.NotFound", $"The action '{actionId}' was not found.")
+            );
+        }
+
+        var laestabs = getStatusesByActionQuery
+            .OrgDetails.Select(x => x.Laestab)
+            .Where(x => !string.IsNullOrEmpty(x))
+            .ToList();
+
+        CensusReturn censusReturn = await returnStatusReader.GetCensusReturnStatuses(
+            laestabs,
+            actionId,
+            cancellationToken
+        );
+        Uri? guidanceUrl = Uri.TryCreate(action.GuidanceUrl, UriKind.Absolute, out Uri? uri)
+            ? uri
+            : null;
+        StatusResponse response = StatusResponseMapper.Map(
+            getStatusesByActionQuery.OrgDetails,
+            censusReturn,
+            guidanceUrl
+        );
+        return await Task.FromResult(Result.Success(response));
+    }
+}

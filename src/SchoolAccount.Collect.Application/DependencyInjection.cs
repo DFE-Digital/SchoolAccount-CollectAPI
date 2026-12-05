@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using SchoolAccount.Collect.Application.Abstractions.Behaviors;
 using SchoolAccount.Collect.Application.Abstractions.Messaging;
 using SchoolAccount.Collect.Application.Configuration;
@@ -14,11 +13,16 @@ public static class DependencyInjection
         IConfiguration configuration
     )
     {
-        services.AddSingleton<IValidateOptions<CensusSettings>, CensusSettingsValidator>();
+        services
+            .AddOptions<ActionsSettings>()
+            .Bind(configuration.GetSection(ActionsSettings.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
         services
             .AddOptions<CensusSettings>()
             .Bind(configuration.GetSection(CensusSettings.SectionName))
+            .ValidateDataAnnotations()
             .ValidateOnStart();
 
         services.Scan(scan =>
