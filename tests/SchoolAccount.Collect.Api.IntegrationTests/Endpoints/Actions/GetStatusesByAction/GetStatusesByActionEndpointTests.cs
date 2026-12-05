@@ -56,7 +56,7 @@ public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFact
 
         var stubbedStatusResponse = new StatusResponse
         {
-            Details = new List<OrganisationResponse>
+            Details = new List<OrganisationStatus>
             {
                 new()
                 {
@@ -90,7 +90,7 @@ public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFact
 
         result.ShouldNotBeNull();
 
-        OrganisationResponse organisationResult = result.Details[0];
+        OrganisationStatus organisationResult = result.Details[0];
         result.Details.Count.ShouldBe(1);
         organisationResult.Id.ShouldBe(stubbedStatusResponse.Details[0].Id);
         organisationResult.Name.ShouldBe(stubbedStatusResponse.Details[0].Name);
@@ -130,7 +130,7 @@ public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFact
 
         var stubbedStatusResponse = new StatusResponse
         {
-            Details = new List<OrganisationResponse>
+            Details = new List<OrganisationStatus>
             {
                 new()
                 {
@@ -176,7 +176,7 @@ public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFact
 
         result.ShouldNotBeNull();
 
-        OrganisationResponse organisationResult = result.Details[0];
+        OrganisationStatus organisationResult = result.Details[0];
         organisationResult.Id.ShouldBe(stubbedStatusResponse.Details[0].Id);
         organisationResult.Name.ShouldBe(stubbedStatusResponse.Details[0].Name);
         organisationResult.CategoryId.ShouldBe(stubbedStatusResponse.Details[0].CategoryId);

@@ -50,7 +50,7 @@ public class StatusResponseMapperTests
 
         // Assert
         response.Details.Count.ShouldBe(1);
-        OrganisationResponse responseDetail = response.Details[0];
+        OrganisationStatus responseDetail = response.Details[0];
         responseDetail.Laestab.ShouldBe("1234567");
         responseDetail.Name.ShouldBe(testSchoolDetails.Name);
         responseDetail.CategoryId.ShouldBe(testSchoolDetails.CategoryId);
@@ -96,7 +96,7 @@ public class StatusResponseMapperTests
 
         // Assert
         response.Details.Count.ShouldBe(1);
-        OrganisationResponse responseDetail = response.Details[0];
+        OrganisationStatus responseDetail = response.Details[0];
         responseDetail.Laestab.ShouldBe("1234567");
         responseDetail.Name.ShouldBe(testSchoolDetails.Name);
         responseDetail.CategoryId.ShouldBe(testSchoolDetails.CategoryId);
@@ -141,7 +141,7 @@ public class StatusResponseMapperTests
 
         // Assert
         response.Details.Count.ShouldBe(1);
-        OrganisationResponse responseDetail = response.Details[0];
+        OrganisationStatus responseDetail = response.Details[0];
         responseDetail.Laestab.ShouldBe(string.Empty);
         responseDetail.Name.ShouldBe(testTrustDetails.Name);
         responseDetail.CategoryId.ShouldBe(testTrustDetails.CategoryId);
@@ -179,7 +179,7 @@ public class StatusResponseMapperTests
 
         // Assert
         response.Details.Count.ShouldBe(1);
-        OrganisationResponse responseDetail = response.Details[0];
+        OrganisationStatus responseDetail = response.Details[0];
         responseDetail.Laestab.ShouldBe(string.Empty);
     }
 }

@@ -19,14 +19,14 @@ public static class StatusResponseMapper
         };
     }
 
-    private static OrganisationResponse MapOrganisation(
+    private static OrganisationStatus MapOrganisation(
         OrgDetails orgDetails,
         CensusReturn censusReturn,
         Uri? guidanceUrl
     )
     {
         bool interesting = !string.IsNullOrEmpty(orgDetails.Laestab);
-        return new OrganisationResponse
+        return new OrganisationStatus
         {
             Id = orgDetails.Id,
             Name = orgDetails.Name,
