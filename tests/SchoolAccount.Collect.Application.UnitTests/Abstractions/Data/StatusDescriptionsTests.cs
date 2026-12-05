@@ -1,9 +1,9 @@
-using SchoolAccount.Collect.Application.Actions.GetStatusesByAction;
+using SchoolAccount.Collect.Application.Abstractions.Data;
 using Shouldly;
 
-namespace SchoolAccount.Collect.Application.UnitTests.Actions.GetStatusesByAction;
+namespace SchoolAccount.Collect.Application.UnitTests.Abstractions.Data;
 
-public class ReturnStatusMapperTests
+public class StatusDescriptionsTests
 {
     [Theory]
     [InlineData(1, "No_Data")]
@@ -41,7 +41,7 @@ public class ReturnStatusMapperTests
     )
     {
         // Arrange and Act
-        string statusDescription = ReturnStatusMapper.GetStatusDescription(returnCode);
+        string statusDescription = StatusDescriptions.Get(returnCode);
 
         // Assert
         statusDescription.ShouldBe(expectedDescription);

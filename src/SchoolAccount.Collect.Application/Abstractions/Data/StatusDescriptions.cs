@@ -1,6 +1,6 @@
-namespace SchoolAccount.Collect.Application.Actions.GetStatusesByAction;
+namespace SchoolAccount.Collect.Application.Abstractions.Data;
 
-public static class ReturnStatusMapper
+public static class StatusDescriptions
 {
     public const string Unavailable = "Unavailable";
 
@@ -37,7 +37,7 @@ public static class ReturnStatusMapper
         { 30, "Reconciliation_Failed" },
     };
 
-    public static string GetStatusDescription(int statusCode)
+    public static string Get(int statusCode)
     {
         return _statusDescriptions.TryGetValue(statusCode, out string? description)
             ? description

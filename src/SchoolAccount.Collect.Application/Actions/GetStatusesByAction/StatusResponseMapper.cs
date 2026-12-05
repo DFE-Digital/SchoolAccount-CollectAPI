@@ -54,8 +54,8 @@ public static class StatusResponseMapper
                 Status = new Status
                 {
                     Name = statusRow is null
-                        ? ReturnStatusMapper.Unavailable
-                        : ReturnStatusMapper.GetStatusDescription(statusRow.ReturnStatusCode),
+                        ? StatusDescriptions.Unavailable
+                        : StatusDescriptions.Get(statusRow.ReturnStatusCode),
                 },
                 Errors = statusRow?.Errors,
                 Queries = statusRow?.Queries,
