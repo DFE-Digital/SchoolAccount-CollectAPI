@@ -65,7 +65,7 @@ public class OpenApiDocumentTests(WebApplicationFactory<Program> factory)
             new Uri("/openapi/v1.json", UriKind.Relative),
             TestContext.Current.CancellationToken
         );
-        return JsonDocument.Parse(json).RootElement;
+        return JsonElement.Parse(json);
     }
 
     private static string ResponseSchemaReference(JsonElement document, string path)
