@@ -5,7 +5,7 @@ using Shouldly;
 
 namespace SchoolAccount.Collect.Application.UnitTests.Actions.GetStatusesByAction;
 
-public class StatusResponseBuilderTests
+public class StatusResponseMapperTests
 {
     private static readonly Uri _guidanceUrl = new(
         "https://example.test/guidance/test-action.json"
@@ -31,9 +31,6 @@ public class StatusResponseBuilderTests
                 },
             ],
         };
-
-        var responseBuilder = new StatusResponseBuilder(censusReturn, _guidanceUrl);
-
         // Act
         OrgDetails testSchoolDetails = new()
         {
@@ -45,7 +42,11 @@ public class StatusResponseBuilderTests
             EstablishmentNumber = "4567",
         };
 
-        StatusResponse response = responseBuilder.BuildResponse([testSchoolDetails]);
+        StatusResponse response = StatusResponseMapper.Map(
+            [testSchoolDetails],
+            censusReturn,
+            _guidanceUrl
+        );
 
         // Assert
         response.Details.Count.ShouldBe(1);
@@ -76,9 +77,6 @@ public class StatusResponseBuilderTests
             CollectionName = "Test Collection",
             StatusRows = [],
         };
-
-        var responseBuilder = new StatusResponseBuilder(censusReturn, _guidanceUrl);
-
         // Act
         OrgDetails testSchoolDetails = new()
         {
@@ -90,7 +88,11 @@ public class StatusResponseBuilderTests
             EstablishmentNumber = "4567",
         };
 
-        StatusResponse response = responseBuilder.BuildResponse([testSchoolDetails]);
+        StatusResponse response = StatusResponseMapper.Map(
+            [testSchoolDetails],
+            censusReturn,
+            _guidanceUrl
+        );
 
         // Assert
         response.Details.Count.ShouldBe(1);
@@ -121,9 +123,6 @@ public class StatusResponseBuilderTests
             CollectionName = "Test Collection",
             StatusRows = [],
         };
-
-        var responseBuilder = new StatusResponseBuilder(censusReturn, _guidanceUrl);
-
         // Act
         OrgDetails testTrustDetails = new()
         {
@@ -134,7 +133,11 @@ public class StatusResponseBuilderTests
             LocalAuthorityCode = "",
             EstablishmentNumber = "",
         };
-        StatusResponse response = responseBuilder.BuildResponse([testTrustDetails]);
+        StatusResponse response = StatusResponseMapper.Map(
+            [testTrustDetails],
+            censusReturn,
+            _guidanceUrl
+        );
 
         // Assert
         response.Details.Count.ShouldBe(1);
@@ -157,9 +160,6 @@ public class StatusResponseBuilderTests
             CollectionName = "Test Collection",
             StatusRows = [],
         };
-
-        var responseBuilder = new StatusResponseBuilder(censusReturn, _guidanceUrl);
-
         // Act
         OrgDetails testTrustDetails = new()
         {
@@ -171,7 +171,11 @@ public class StatusResponseBuilderTests
             EstablishmentNumber = null,
         };
 
-        StatusResponse response = responseBuilder.BuildResponse([testTrustDetails]);
+        StatusResponse response = StatusResponseMapper.Map(
+            [testTrustDetails],
+            censusReturn,
+            _guidanceUrl
+        );
 
         // Assert
         response.Details.Count.ShouldBe(1);

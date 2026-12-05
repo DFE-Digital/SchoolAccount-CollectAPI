@@ -44,9 +44,10 @@ public sealed class GetStatusesByActionQueryHandler(
         Uri? guidanceUrl = Uri.TryCreate(action.GuidanceUrl, UriKind.Absolute, out Uri? uri)
             ? uri
             : null;
-        var responseBuilder = new StatusResponseBuilder(censusReturn, guidanceUrl);
-        StatusResponse response = responseBuilder.BuildResponse(
-            getStatusesByActionQuery.OrgDetails
+        StatusResponse response = StatusResponseMapper.Map(
+            getStatusesByActionQuery.OrgDetails,
+            censusReturn,
+            guidanceUrl
         );
         return await Task.FromResult(Result.Success(response));
     }

@@ -3,17 +3,27 @@ using SchoolAccount.Collect.Application.Shared;
 
 namespace SchoolAccount.Collect.Application.Actions.GetStatusesByAction;
 
-public class StatusResponseBuilder(CensusReturn censusReturn, Uri? guidanceUrl)
+public static class StatusResponseMapper
 {
-    public StatusResponse BuildResponse(IReadOnlyList<OrgDetails> orgDetails)
+    public static StatusResponse Map(
+        IReadOnlyList<OrgDetails> orgDetails,
+        CensusReturn censusReturn,
+        Uri? guidanceUrl
+    )
     {
         return new StatusResponse
         {
-            Details = orgDetails.Select(CreateOrganisationResponse).ToList(),
+            Details = orgDetails
+                .Select(org => MapOrganisation(org, censusReturn, guidanceUrl))
+                .ToList(),
         };
     }
 
-    private OrganisationResponse CreateOrganisationResponse(OrgDetails orgDetails)
+    private static OrganisationResponse MapOrganisation(
+        OrgDetails orgDetails,
+        CensusReturn censusReturn,
+        Uri? guidanceUrl
+    )
     {
         bool interesting = !string.IsNullOrEmpty(orgDetails.Laestab);
         return new OrganisationResponse
@@ -24,11 +34,15 @@ public class StatusResponseBuilder(CensusReturn censusReturn, Uri? guidanceUrl)
             Ukprn = orgDetails.Ukprn,
             Laestab = orgDetails.Laestab,
             Interesting = interesting,
-            Actions = interesting ? GetActions(orgDetails.Laestab) : [],
+            Actions = interesting ? MapActions(orgDetails.Laestab, censusReturn, guidanceUrl) : [],
         };
     }
 
-    private List<Action> GetActions(string laestab)
+    private static List<Action> MapActions(
+        string laestab,
+        CensusReturn censusReturn,
+        Uri? guidanceUrl
+    )
     {
         StatusRow? statusRow = censusReturn.StatusRows.FirstOrDefault(s => s.LAEStab == laestab);
         return
