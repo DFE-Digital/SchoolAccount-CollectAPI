@@ -46,4 +46,17 @@ public class StatusDescriptionsTests
         // Assert
         statusDescription.ShouldBe(expectedDescription);
     }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(999)]
+    public void Returns_unavailable_for_an_unknown_status_code(int returnCode)
+    {
+        // Arrange and Act
+        string statusDescription = StatusDescriptions.Get(returnCode);
+
+        // Assert
+        statusDescription.ShouldBe(StatusDescriptions.Unavailable);
+    }
 }
