@@ -164,6 +164,53 @@ public class GetStatusesByActionQueryHandlerTests
         result.Error.Type.ShouldBe(ErrorType.NotFound);
     }
 
+    [Fact]
+    public async Task Only_complete_laestabs_are_sent_to_the_reader()
+    {
+        // Arrange
+        GetStatusesByActionQuery query = new(
+            _actionId,
+            new List<OrgDetails>
+            {
+                CreateOrganisation("complete-school", "123", "4567"),
+                CreateOrganisation("la-code-only", "123", null),
+                CreateOrganisation("establishment-number-only", null, "4567"),
+                CreateOrganisation("trust", null, null),
+            }
+        );
+
+        _mockReturnStatusReader
+            .GetCensusReturnStatuses(
+                Arg.Any<List<string>>(),
+                _actionId,
+                Arg.Any<CancellationToken>()
+            )
+            .Returns(
+                Task.FromResult(
+                    new CensusReturn
+                    {
+                        CollectionName = "test-action-name",
+                        CollectionId = _actionId,
+                    }
+                )
+            );
+        GetStatusesByActionQueryHandler handler = CreateHandler(
+            new ActionDefinition { Id = _actionId }
+        );
+
+        // Act
+        await handler.Handle(query, TestContext.Current.CancellationToken);
+
+        // Assert
+        await _mockReturnStatusReader
+            .Received(1)
+            .GetCensusReturnStatuses(
+                Arg.Is<List<string>>(laestabs => laestabs.Count == 1 && laestabs[0] == "1234567"),
+                _actionId,
+                Arg.Any<CancellationToken>()
+            );
+    }
+
     private GetStatusesByActionQueryHandler CreateHandler(params ActionDefinition[] actions)
     {
         IOptionsSnapshot<ActionsSettings> settings = Substitute.For<
@@ -189,5 +236,22 @@ public class GetStatusesByActionQueryHandlerTests
                 },
             }
         );
+    }
+
+    private static OrgDetails CreateOrganisation(
+        string id,
+        string? localAuthorityCode,
+        string? establishmentNumber
+    )
+    {
+        return new OrgDetails
+        {
+            Id = id,
+            Name = $"{id} name",
+            CategoryId = "001",
+            Ukprn = $"{id}-ukprn",
+            LocalAuthorityCode = localAuthorityCode,
+            EstablishmentNumber = establishmentNumber,
+        };
     }
 }

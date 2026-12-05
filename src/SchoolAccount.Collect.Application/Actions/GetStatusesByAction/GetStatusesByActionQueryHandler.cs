@@ -32,7 +32,7 @@ public sealed class GetStatusesByActionQueryHandler(
         }
 
         var laestabs = getStatusesByActionQuery
-            .OrgDetails.Select(x => x.LocalAuthorityCode + x.EstablishmentNumber)
+            .OrgDetails.Select(x => x.Laestab)
             .Where(x => !string.IsNullOrEmpty(x))
             .ToList();
 
