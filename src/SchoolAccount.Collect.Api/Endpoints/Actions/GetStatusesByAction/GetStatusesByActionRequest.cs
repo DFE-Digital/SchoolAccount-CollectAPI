@@ -33,3 +33,43 @@ public record GetStatusesByActionRequest
         return new GetStatusesByActionQuery(actionId, orgDetails);
     }
 }
+
+public record Organisation
+{
+    [Required]
+    public string Id { get; init; }
+
+    [Required]
+    public string Name { get; init; }
+
+    [Required]
+    public Category Category { get; init; }
+
+    [Required]
+    public string Ukprn { get; init; }
+
+    public LocalAuthority? LocalAuthority { get; init; }
+
+    public string? EstablishmentNumber { get; init; }
+}
+
+public record Category
+{
+    [Required]
+    public string Id { get; init; }
+
+    [Required]
+    public string Name { get; init; }
+}
+
+public record LocalAuthority
+{
+    [Required]
+    public string Id { get; init; }
+
+    [Required]
+    public string Name { get; init; }
+
+    [Required]
+    public string Code { get; init; }
+}
