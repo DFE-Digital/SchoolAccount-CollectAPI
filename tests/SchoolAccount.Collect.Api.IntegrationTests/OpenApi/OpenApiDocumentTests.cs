@@ -68,8 +68,9 @@ public class OpenApiDocumentTests(WebApplicationFactory<Program> factory)
         return JsonDocument.Parse(json).RootElement;
     }
 
-    private static string ResponseSchemaReference(JsonElement document, string path) =>
-        document
+    private static string ResponseSchemaReference(JsonElement document, string path)
+    {
+        return document
             .GetProperty("paths")
             .GetProperty(path)
             .GetProperty("post")
@@ -80,4 +81,5 @@ public class OpenApiDocumentTests(WebApplicationFactory<Program> factory)
             .GetProperty("schema")
             .GetProperty("$ref")
             .GetString()!;
+    }
 }

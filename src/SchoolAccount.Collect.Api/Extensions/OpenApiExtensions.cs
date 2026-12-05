@@ -13,10 +13,12 @@ public static class OpenApiExtensions
     /// reuse short type names (such as <c>Action</c> or <c>Organisation</c>) without their
     /// schemas colliding.
     /// </summary>
-    public static IServiceCollection AddConfiguredOpenApi(this IServiceCollection services) =>
-        services.AddOpenApi(options =>
+    public static IServiceCollection AddConfiguredOpenApi(this IServiceCollection services)
+    {
+        return services.AddOpenApi(options =>
             options.CreateSchemaReferenceId = CreateSliceSchemaReferenceId
         );
+    }
 
     /// <summary>
     /// Prefixes the default schema name with the last segment of the type's namespace (its slice),

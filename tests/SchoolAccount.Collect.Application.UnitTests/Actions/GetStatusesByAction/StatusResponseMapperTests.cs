@@ -256,8 +256,9 @@ public class StatusResponseMapperTests
         string id,
         string localAuthorityCode,
         string establishmentNumber
-    ) =>
-        new()
+    )
+    {
+        return new OrgDetails
         {
             Id = id,
             Name = $"{id} name",
@@ -266,18 +267,23 @@ public class StatusResponseMapperTests
             LocalAuthorityCode = localAuthorityCode,
             EstablishmentNumber = establishmentNumber,
         };
+    }
 
-    private static CensusReturn CensusReturnWith(params StatusRow[] statusRows) =>
-        new()
+    private static CensusReturn CensusReturnWith(params StatusRow[] statusRows)
+    {
+        return new CensusReturn
         {
             CollectionId = "test-action-id",
             CollectionName = "Test Collection",
             StatusRows = [.. statusRows],
         };
+    }
 
-    private static Action MapSchoolAction(CensusReturn censusReturn) =>
-        StatusResponseMapper
+    private static Action MapSchoolAction(CensusReturn censusReturn)
+    {
+        return StatusResponseMapper
             .Map([_school], censusReturn, _guidanceUrl)
             .Details.Single()
             .Actions.Single();
+    }
 }
