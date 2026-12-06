@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.TestHost;
 using NSubstitute;
 using SchoolAccount.Collect.Application.Abstractions.Messaging;
 using SchoolAccount.Collect.Application.Actions.GetAction;
-using SchoolAccount.Collect.Application.Actions.GetAction.Timeline;
 using SchoolAccount.Collect.SharedKernel;
 using Shouldly;
 
@@ -47,19 +46,19 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
     {
         // Arrange
         GetActionResponse stubbedActionResponse = CreateActionResponse(
-            new PhaseResponse
+            new Phase
             {
                 Key = "Open",
                 State = PhaseState.Open,
                 DateFrom = new DateTimeOffset(2026, 1, 5, 9, 0, 0, TimeSpan.Zero),
             },
-            new PhaseResponse
+            new Phase
             {
                 Key = "Due",
                 State = PhaseState.Open,
                 DateFrom = new DateTimeOffset(2026, 2, 10, 17, 0, 0, TimeSpan.Zero),
             },
-            new PhaseResponse
+            new Phase
             {
                 Key = "Closed",
                 State = PhaseState.Close,
@@ -88,8 +87,8 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
         result.ShouldNotBeNull();
         result.ActionName.ShouldBe(stubbedActionResponse.ActionName);
 
-        PhaseResponse[] phases = result.Timeline.Phases.ToArray();
-        PhaseResponse[] stubbedPhases = stubbedActionResponse.Timeline.Phases.ToArray();
+        Phase[] phases = result.Timeline.Phases.ToArray();
+        Phase[] stubbedPhases = stubbedActionResponse.Timeline.Phases.ToArray();
 
         phases.Length.ShouldBe(stubbedPhases.Length);
 
@@ -176,12 +175,12 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
             .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>());
     }
 
-    private static GetActionResponse CreateActionResponse(params PhaseResponse[] phases)
+    private static GetActionResponse CreateActionResponse(params Phase[] phases)
     {
         return new GetActionResponse
         {
             ActionName = _actionId,
-            Timeline = new TimelineResponse { Phases = [.. phases] },
+            Timeline = new Timeline { Phases = [.. phases] },
         };
     }
 }

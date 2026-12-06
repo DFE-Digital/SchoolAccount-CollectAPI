@@ -1,8 +1,8 @@
-using SchoolAccount.Collect.Application.Actions.GetAction.Timeline;
+using SchoolAccount.Collect.Application.Actions.GetAction;
 using SchoolAccount.Collect.Application.Helpers;
 using Shouldly;
 
-namespace SchoolAccount.Collect.Application.UnitTests.Actions.GetAction.Timeline;
+namespace SchoolAccount.Collect.Application.UnitTests.Actions.GetAction;
 
 public class TimelineMapperTests
 {
@@ -13,7 +13,7 @@ public class TimelineMapperTests
         CollectionDates collectionDates = CreateCollectionDates();
 
         // Act
-        TimelineResponse response = TimelineMapper.Map(collectionDates);
+        Timeline response = TimelineMapper.Map(collectionDates);
 
         // Assert
         response.Phases.Select(phase => phase.Key).ShouldBe(["Open", "Due", "Closed"]);
@@ -26,7 +26,7 @@ public class TimelineMapperTests
         CollectionDates collectionDates = CreateCollectionDates();
 
         // Act
-        TimelineResponse response = TimelineMapper.Map(collectionDates);
+        Timeline response = TimelineMapper.Map(collectionDates);
 
         // Assert
         response
@@ -41,7 +41,7 @@ public class TimelineMapperTests
         CollectionDates collectionDates = CreateCollectionDates();
 
         // Act
-        TimelineResponse response = TimelineMapper.Map(collectionDates);
+        Timeline response = TimelineMapper.Map(collectionDates);
 
         // Assert
         response.Phases[0].DateFrom.ShouldBe(collectionDates.OpenDate.ToLondonTime());

@@ -1,6 +1,5 @@
 using NSubstitute;
 using SchoolAccount.Collect.Application.Actions.GetAction;
-using SchoolAccount.Collect.Application.Actions.GetAction.Timeline;
 using SchoolAccount.Collect.Application.Helpers;
 using SchoolAccount.Collect.SharedKernel;
 using Shouldly;

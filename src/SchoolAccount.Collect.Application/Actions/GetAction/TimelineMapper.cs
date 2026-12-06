@@ -1,12 +1,12 @@
 using SchoolAccount.Collect.Application.Helpers;
 
-namespace SchoolAccount.Collect.Application.Actions.GetAction.Timeline;
+namespace SchoolAccount.Collect.Application.Actions.GetAction;
 
 public static class TimelineMapper
 {
-    public static TimelineResponse Map(CollectionDates collectionDates)
+    public static Timeline Map(CollectionDates collectionDates)
     {
-        return new TimelineResponse
+        return new Timeline
         {
             Phases =
             [
@@ -17,9 +17,9 @@ public static class TimelineMapper
         };
     }
 
-    private static PhaseResponse MapPhase(string key, DateTime dateFrom, PhaseState state)
+    private static Phase MapPhase(string key, DateTime dateFrom, PhaseState state)
     {
-        return new PhaseResponse
+        return new Phase
         {
             Key = key,
             State = state,

@@ -1,10 +1,10 @@
 using Dapper;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;
-using SchoolAccount.Collect.Application.Actions.GetAction.Timeline;
+using SchoolAccount.Collect.Application.Actions.GetAction;
 using SchoolAccount.Collect.Application.Configuration;
 
-namespace SchoolAccount.Collect.Infrastructure.Actions.GetAction.Timeline;
+namespace SchoolAccount.Collect.Infrastructure.Actions.GetAction;
 
 public class CollectionDatesReader(IOptionsSnapshot<CensusSettings> settings)
     : ICollectionDatesReader

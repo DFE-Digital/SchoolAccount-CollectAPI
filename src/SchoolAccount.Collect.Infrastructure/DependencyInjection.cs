@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using SchoolAccount.Collect.Application.Abstractions.Data;
-using SchoolAccount.Collect.Application.Actions.GetAction.Timeline;
-using SchoolAccount.Collect.Infrastructure.Actions.GetAction.Timeline;
+using SchoolAccount.Collect.Application.Actions.GetAction;
+using SchoolAccount.Collect.Infrastructure.Actions.GetAction;
 using SchoolAccount.Collect.Infrastructure.Census;
 
 namespace SchoolAccount.Collect.Infrastructure;

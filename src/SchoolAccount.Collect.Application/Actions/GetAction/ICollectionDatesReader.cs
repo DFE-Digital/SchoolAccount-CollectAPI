@@ -1,4 +1,4 @@
-namespace SchoolAccount.Collect.Application.Actions.GetAction.Timeline;
+namespace SchoolAccount.Collect.Application.Actions.GetAction;
 
 public interface ICollectionDatesReader
 {
