@@ -18,7 +18,7 @@ public class GetActionHandlerTests
 
     public GetActionHandlerTests()
     {
-        _handler = new GetActionHandler(_collectionDatesReader, new TimelineResponseBuilder());
+        _handler = new GetActionHandler(_collectionDatesReader);
     }
 
     [Fact]

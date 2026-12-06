@@ -4,10 +4,8 @@ using Shouldly;
 
 namespace SchoolAccount.Collect.Application.UnitTests.Actions.GetAction.Timeline;
 
-public class TimelineResponseBuilderTests
+public class TimelineMapperTests
 {
-    private readonly TimelineResponseBuilder _builder = new();
-
     [Fact]
     public void Response_contains_open_due_and_closed_phases_in_order()
     {
@@ -15,7 +13,7 @@ public class TimelineResponseBuilderTests
         CollectionDates collectionDates = CreateCollectionDates();
 
         // Act
-        TimelineResponse response = _builder.BuildResponse(collectionDates);
+        TimelineResponse response = TimelineMapper.Map(collectionDates);
 
         // Assert
         response.Phases.Select(phase => phase.Key).ShouldBe(["Open", "Due", "Closed"]);
@@ -28,7 +26,7 @@ public class TimelineResponseBuilderTests
         CollectionDates collectionDates = CreateCollectionDates();
 
         // Act
-        TimelineResponse response = _builder.BuildResponse(collectionDates);
+        TimelineResponse response = TimelineMapper.Map(collectionDates);
 
         // Assert
         response
@@ -43,7 +41,7 @@ public class TimelineResponseBuilderTests
         CollectionDates collectionDates = CreateCollectionDates();
 
         // Act
-        TimelineResponse response = _builder.BuildResponse(collectionDates);
+        TimelineResponse response = TimelineMapper.Map(collectionDates);
 
         // Assert
         response.Phases[0].DateFrom.ShouldBe(collectionDates.OpenDate.ToLondonTime());

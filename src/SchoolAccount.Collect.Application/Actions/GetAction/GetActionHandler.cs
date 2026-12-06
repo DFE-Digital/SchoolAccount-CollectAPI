@@ -4,10 +4,8 @@ using SchoolAccount.Collect.SharedKernel;
 
 namespace SchoolAccount.Collect.Application.Actions.GetAction;
 
-public class GetActionHandler(
-    ICollectionDatesReader collectionDatesReader,
-    TimelineResponseBuilder timelineResponseBuilder
-) : IQueryHandler<GetActionQuery, GetActionResponse>
+public class GetActionHandler(ICollectionDatesReader collectionDatesReader)
+    : IQueryHandler<GetActionQuery, GetActionResponse>
 {
     public async Task<Result<GetActionResponse>> Handle(
         GetActionQuery query,
@@ -34,7 +32,7 @@ public class GetActionHandler(
         var response = new GetActionResponse
         {
             ActionName = actionId,
-            Timeline = timelineResponseBuilder.BuildResponse(collectionDates),
+            Timeline = TimelineMapper.Map(collectionDates),
         };
 
         return Result.Success(response);

@@ -2,7 +2,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using SchoolAccount.Collect.Application.Abstractions.Behaviors;
 using SchoolAccount.Collect.Application.Abstractions.Messaging;
-using SchoolAccount.Collect.Application.Actions.GetAction.Timeline;
 using SchoolAccount.Collect.Application.Configuration;
 
 namespace SchoolAccount.Collect.Application;
@@ -14,8 +13,6 @@ public static class DependencyInjection
         IConfiguration configuration
     )
     {
-        services.AddSingleton<TimelineResponseBuilder>();
-
         services
             .AddOptions<ActionsSettings>()
             .Bind(configuration.GetSection(ActionsSettings.SectionName))
