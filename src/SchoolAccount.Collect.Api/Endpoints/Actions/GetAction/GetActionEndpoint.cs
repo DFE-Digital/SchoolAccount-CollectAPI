@@ -30,8 +30,8 @@ public class GetActionEndpoint : IEndpoint
                 }
             )
             .WithName("GetActionDetails")
-            .WithSummary("Get details of a Collect action")
-            .WithDescription("Retrieves the details of a Collect action")
+            .WithSummary("Get details of an action")
+            .WithDescription("Retrieves the details of an action, including its timeline")
             .Produces<GetActionResponse>()
             .ProducesValidationProblem()
             .ProducesProblem(Status404NotFound)
