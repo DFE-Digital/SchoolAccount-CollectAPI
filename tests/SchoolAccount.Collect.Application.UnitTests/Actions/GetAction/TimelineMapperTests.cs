@@ -13,10 +13,10 @@ public class TimelineMapperTests
         CollectionDates collectionDates = CreateCollectionDates();
 
         // Act
-        Timeline response = TimelineMapper.Map(collectionDates);
+        List<Phase> response = TimelineMapper.Map(collectionDates);
 
         // Assert
-        response.Phases.Select(phase => phase.Key).ShouldBe(["Open", "Due", "Closed"]);
+        response.Select(phase => phase.Key).ShouldBe(["Open", "Due", "Closed"]);
     }
 
     [Fact]
@@ -26,11 +26,11 @@ public class TimelineMapperTests
         CollectionDates collectionDates = CreateCollectionDates();
 
         // Act
-        Timeline response = TimelineMapper.Map(collectionDates);
+        List<Phase> response = TimelineMapper.Map(collectionDates);
 
         // Assert
         response
-            .Phases.Select(phase => phase.State)
+            .Select(phase => phase.State)
             .ShouldBe([PhaseState.Open, PhaseState.Open, PhaseState.Close]);
     }
 
@@ -41,12 +41,12 @@ public class TimelineMapperTests
         CollectionDates collectionDates = CreateCollectionDates();
 
         // Act
-        Timeline response = TimelineMapper.Map(collectionDates);
+        List<Phase> response = TimelineMapper.Map(collectionDates);
 
         // Assert
-        response.Phases[0].DateFrom.ShouldBe(collectionDates.OpenDate.ToLondonTime());
-        response.Phases[1].DateFrom.ShouldBe(collectionDates.DueDate.ToLondonTime());
-        response.Phases[2].DateFrom.ShouldBe(collectionDates.CloseDate.ToLondonTime());
+        response[0].DateFrom.ShouldBe(collectionDates.OpenDate.ToLondonTime());
+        response[1].DateFrom.ShouldBe(collectionDates.DueDate.ToLondonTime());
+        response[2].DateFrom.ShouldBe(collectionDates.CloseDate.ToLondonTime());
     }
 
     private static CollectionDates CreateCollectionDates()

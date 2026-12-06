@@ -87,8 +87,8 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
         result.ShouldNotBeNull();
         result.ActionName.ShouldBe(stubbedActionResponse.ActionName);
 
-        Phase[] phases = result.Timeline.Phases.ToArray();
-        Phase[] stubbedPhases = stubbedActionResponse.Timeline.Phases.ToArray();
+        Phase[] phases = result.Timeline.ToArray();
+        Phase[] stubbedPhases = stubbedActionResponse.Timeline.ToArray();
 
         phases.Length.ShouldBe(stubbedPhases.Length);
 
@@ -175,12 +175,8 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
             .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>());
     }
 
-    private static GetActionResponse CreateActionResponse(params Phase[] phases)
+    private static GetActionResponse CreateActionResponse(params List<Phase> phases)
     {
-        return new GetActionResponse
-        {
-            ActionName = _actionId,
-            Timeline = new Timeline { Phases = [.. phases] },
-        };
+        return new GetActionResponse { ActionName = _actionId, Timeline = phases };
     }
 }
