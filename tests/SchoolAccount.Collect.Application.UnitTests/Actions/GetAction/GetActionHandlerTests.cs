@@ -106,9 +106,7 @@ public class GetActionHandlerTests
 
     private static GetActionQuery CreateQuery()
     {
-        var requestModel = new GetActionRequestModel { ActionId = _actionId };
-
-        return new GetActionQuery(requestModel);
+        return new GetActionQuery(_actionId);
     }
 
     private static CollectionDates CreateCollectionDates()

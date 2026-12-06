@@ -18,8 +18,7 @@ public class GetActionRequestTests
 
         // Assert
         query.ShouldNotBeNull();
-        query.Request.ShouldNotBeNull();
-        query.Request.ActionId.ShouldBe(request.ActionId);
+        query.ActionId.ShouldBe(request.ActionId);
     }
 
     [Fact]

@@ -12,8 +12,6 @@ public class GetActionRequest
 
     public GetActionQuery ToQuery()
     {
-        var requestModel = new GetActionRequestModel { ActionId = ActionId };
-
-        return new GetActionQuery(requestModel);
+        return new GetActionQuery(ActionId);
     }
 }

@@ -14,7 +14,7 @@ public class GetActionHandler(
         CancellationToken cancellationToken
     )
     {
-        string actionId = query.Request.ActionId;
+        string actionId = query.ActionId;
 
         CollectionDates? collectionDates = await collectionDatesReader.GetCollectionDates(
             actionId,

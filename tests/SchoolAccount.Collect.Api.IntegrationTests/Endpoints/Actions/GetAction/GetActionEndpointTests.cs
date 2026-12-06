@@ -121,7 +121,7 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
         await _handler
             .Received(1)
             .Handle(
-                Arg.Is<GetActionQuery>(query => query.Request.ActionId == _actionId),
+                Arg.Is<GetActionQuery>(query => query.ActionId == _actionId),
                 Arg.Any<CancellationToken>()
             );
     }
