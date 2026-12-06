@@ -15,10 +15,10 @@ public class TimelineResponseBuilderTests
         CollectionDates collectionDates = CreateCollectionDates();
 
         // Act
-        TimelineResponse response = _builder.BuildResponse(collectionDates);
+        List<PhaseResponse> response = _builder.BuildResponse(collectionDates);
 
         // Assert
-        response.Phases.Select(phase => phase.Key).ShouldBe(["Open", "Due", "Closed"]);
+        response.Select(phase => phase.Key).ShouldBe(["Open", "Due", "Closed"]);
     }
 
     [Fact]
@@ -28,11 +28,11 @@ public class TimelineResponseBuilderTests
         CollectionDates collectionDates = CreateCollectionDates();
 
         // Act
-        TimelineResponse response = _builder.BuildResponse(collectionDates);
+        List<PhaseResponse> response = _builder.BuildResponse(collectionDates);
 
         // Assert
         response
-            .Phases.Select(phase => phase.State)
+            .Select(phase => phase.State)
             .ShouldBe([PhaseState.Open, PhaseState.Open, PhaseState.Close]);
     }
 
@@ -43,12 +43,12 @@ public class TimelineResponseBuilderTests
         CollectionDates collectionDates = CreateCollectionDates();
 
         // Act
-        TimelineResponse response = _builder.BuildResponse(collectionDates);
+        List<PhaseResponse> response = _builder.BuildResponse(collectionDates);
 
         // Assert
-        response.Phases[0].DateFrom.ShouldBe(collectionDates.OpenDate.ToLondonTime());
-        response.Phases[1].DateFrom.ShouldBe(collectionDates.DueDate.ToLondonTime());
-        response.Phases[2].DateFrom.ShouldBe(collectionDates.CloseDate.ToLondonTime());
+        response[0].DateFrom.ShouldBe(collectionDates.OpenDate.ToLondonTime());
+        response[1].DateFrom.ShouldBe(collectionDates.DueDate.ToLondonTime());
+        response[2].DateFrom.ShouldBe(collectionDates.CloseDate.ToLondonTime());
     }
 
     private static CollectionDates CreateCollectionDates()

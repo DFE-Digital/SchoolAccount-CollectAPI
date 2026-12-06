@@ -56,7 +56,7 @@ public class GetActionHandlerTests
         // Assert
         result.IsSuccess.ShouldBeTrue();
         result
-            .Value.Timeline.Phases.Select(phase => phase.DateFrom)
+            .Value.Timeline.Select(phase => phase.DateFrom)
             .ShouldBe([
                 collectionDates.OpenDate.ToLondonTime(),
                 collectionDates.DueDate.ToLondonTime(),
