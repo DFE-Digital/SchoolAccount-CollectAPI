@@ -1,4 +1,5 @@
 using NSubstitute;
+using SchoolAccount.Collect.Application.Abstractions.Data;
 using SchoolAccount.Collect.Application.Census.GetCensusActions;
 using SchoolAccount.Collect.Application.Shared;
 using SchoolAccount.Collect.SharedKernel;

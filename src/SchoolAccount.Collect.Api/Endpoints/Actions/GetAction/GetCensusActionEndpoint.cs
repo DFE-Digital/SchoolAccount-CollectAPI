@@ -35,6 +35,6 @@ public class GetActionEndpoint : IEndpoint
             .Produces<GetActionResponse>()
             .ProducesValidationProblem()
             .ProducesProblem(Status404NotFound)
-            .WithTags(Tags.Action);
+            .WithTags(Tags.Actions);
     }
 }

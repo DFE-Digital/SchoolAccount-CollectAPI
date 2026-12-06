@@ -1,10 +1,12 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace SchoolAccount.Collect.Application.Configuration;
 
 public class CensusSettings
 {
     public const string SectionName = "Census";
 
-    public bool UseDatabase { get; init; }
+    [Required]
     public string? ConnectionString { get; init; }
     public string CurrentOpenCensus { get; init; }
     public string CurrentOpenCensusDisplayName { get; init; }

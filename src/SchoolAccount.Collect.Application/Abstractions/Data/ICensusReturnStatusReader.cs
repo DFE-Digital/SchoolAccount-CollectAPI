@@ -1,4 +1,4 @@
-namespace SchoolAccount.Collect.Application.Census.GetCensusActions;
+namespace SchoolAccount.Collect.Application.Abstractions.Data;
 
 public interface ICensusReturnStatusReader
 {
@@ -6,6 +6,12 @@ public interface ICensusReturnStatusReader
 
     Task<CensusReturn> GetCensusReturnStatuses(
         List<string> laestabs,
+        CancellationToken cancellationToken
+    );
+
+    Task<CensusReturn> GetCensusReturnStatuses(
+        List<string> laestabs,
+        string actionId,
         CancellationToken cancellationToken
     );
 }

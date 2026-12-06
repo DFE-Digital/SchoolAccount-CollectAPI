@@ -16,17 +16,12 @@ public class CollectionDatesReader(IOptionsSnapshot<CensusSettings> settings)
         CancellationToken cancellationToken
     )
     {
-        if (_settings.UseDatabase)
-        {
-            await using var connection = new SqlConnection(_settings.ConnectionString);
-            string sql =
-                "SELECT OpenDate, DueDate, CloseDate FROM CollectStateLedger.dbo.CollectionDates WHERE Collection = @actionId";
+        await using var connection = new SqlConnection(_settings.ConnectionString);
+        string sql =
+            "SELECT OpenDate, DueDate, CloseDate FROM CollectStateLedger.dbo.CollectionDates WHERE Collection = @actionId";
 
-            return await connection.QuerySingleOrDefaultAsync<CollectionDates>(
-                new CommandDefinition(sql, new { actionId }, cancellationToken: cancellationToken)
-            );
-        }
-
-        return null;
+        return await connection.QuerySingleOrDefaultAsync<CollectionDates>(
+            new CommandDefinition(sql, new { actionId }, cancellationToken: cancellationToken)
+        );
     }
 }

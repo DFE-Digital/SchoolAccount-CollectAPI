@@ -1,0 +1,163 @@
+@API_HostAddress = http://localhost:5101
+@Action_Id = SchoolCensus2025_Spring
+
+### Get statuses by action for school with Single School
+POST {{API_HostAddress}}/actions/{{Action_Id}}/statuses
+Accept: application/json
+Content-Type: application/json
+
+{
+  "id": "user-1",
+  "email": "test.user@email.com",
+  "organisations": [
+    {
+      "id": "2E774B32-E4DB-445B-B915-736C777FF5A4",
+      "name": "East Herrington Primary Academy",
+      "category": {
+        "id": "001",
+        "name": "Establishment"
+      },
+      "ukprn": "10037611",
+      "establishmentNumber": "2091",
+      "localAuthority": {
+        "id": "502EF2E9-2CA6-4905-9BF7-E80695BD5717",
+        "name": "SUNDERLAND CITY METROPOLITAN BOROUGH COUNCIL",
+        "code": "394"
+      }
+    }
+  ]
+}
+
+### Get statuses by action for trust
+POST {{API_HostAddress}}/actions/{{Action_Id}}/statuses
+Accept: application/json
+Content-Type: application/json
+
+{
+  "id": "user-1",
+  "email": "test.user@email.com",
+  "organisations": [
+    {
+      "id": "DD9F7BD6-2828-4FE7-B6DA-7C7C028ED479",
+      "name": "BALMORAL LEARNING TRUST",
+      "category": {
+        "id": "010",
+        "name": "Multi-Academy Trust"
+      },
+      "ukprn": "10059806"
+    }
+  ]
+}
+
+### Get statuses by action for multiple schools
+# Each school is matched to its own status. A school with no status row comes back as Unavailable.
+POST {{API_HostAddress}}/actions/{{Action_Id}}/statuses
+Accept: application/json
+Content-Type: application/json
+
+{
+  "id": "user-1",
+  "email": "test.user@email.com",
+  "organisations": [
+    {
+      "id": "2E774B32-E4DB-445B-B915-736C777FF5A4",
+      "name": "East Herrington Primary Academy",
+      "category": {
+        "id": "001",
+        "name": "Establishment"
+      },
+      "ukprn": "10037611",
+      "establishmentNumber": "2091",
+      "localAuthority": {
+        "id": "502EF2E9-2CA6-4905-9BF7-E80695BD5717",
+        "name": "SUNDERLAND CITY METROPOLITAN BOROUGH COUNCIL",
+        "code": "394"
+      }
+    },
+    {
+      "id": "3B0316C9-FC13-4472-83D8-9D88D37BB337",
+      "name": "Example School With A Status",
+      "category": {
+        "id": "001",
+        "name": "Establishment"
+      },
+      "ukprn": "10000001",
+      "establishmentNumber": "2002",
+      "localAuthority": {
+        "id": "922CF081-0E3C-4D8C-B54A-20F84EE30BA4",
+        "name": "Example Local Authority",
+        "code": "202"
+      }
+    },
+    {
+      "id": "EDE8C739-927D-458D-9AA7-939C1395A0D1",
+      "name": "Example School Without A Status",
+      "category": {
+        "id": "001",
+        "name": "Establishment"
+      },
+      "ukprn": "10000002",
+      "establishmentNumber": "9999",
+      "localAuthority": {
+        "id": "922CF081-0E3C-4D8C-B54A-20F84EE30BA4",
+        "name": "Example Local Authority",
+        "code": "202"
+      }
+    }
+  ]
+}
+
+### Validation error for GetStatusesByAction with empty body
+POST {{API_HostAddress}}/actions/{{Action_Id}}/statuses
+Accept: application/json
+Content-Type: application/json
+
+{}
+
+### Validation error for GetStatusesByAction with empty trust fields
+POST {{API_HostAddress}}/actions/{{Action_Id}}/statuses
+Accept: application/json
+Content-Type: application/json
+
+{
+  "id": "",
+  "name": "",
+  "organisations": [
+    {
+      "id": "",
+      "name": "",
+      "category": {
+        "id": "",
+        "name": ""
+      },
+      "ukprn": ""
+    }
+  ]
+}
+
+### Validation errors for GetStatusesByAction with empty single school fields
+POST {{API_HostAddress}}/actions/{{Action_Id}}/statuses
+Accept: application/json
+Content-Type: application/json
+
+{
+  "id": "",
+  "name": "",
+  "organisations": [
+    {
+      "id": "",
+      "name": "",
+      "category": {
+        "id": "",
+        "name": ""
+      },
+      "ukprn": "",
+      "establishmentNumber": "",
+      "localAuthority": {
+        "id": "",
+        "name": "",
+        "code": ""
+      }
+    }
+  ]
+}
