@@ -144,12 +144,10 @@ public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFact
                     {
                         new()
                         {
-                            Name = "Autumn School Census",
                             Status = new Application.Actions.GetStatusesByAction.Status
                             {
                                 Name = "Unavailable",
                             },
-                            GuidanceUrl = new Uri("https://example.test/guidance/test.json"),
                         },
                     },
                 },
@@ -183,9 +181,6 @@ public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFact
         organisationResult.Ukprn.ShouldBe(stubbedStatusResponse.Details[0].Ukprn);
         organisationResult.Laestab.ShouldBe(stubbedStatusResponse.Details[0].Laestab);
         organisationResult.Actions.ShouldNotBeNull();
-        organisationResult
-            .Actions[0]
-            .GuidanceUrl.ShouldBe(new Uri("https://example.test/guidance/test.json"));
     }
 
     [Fact]

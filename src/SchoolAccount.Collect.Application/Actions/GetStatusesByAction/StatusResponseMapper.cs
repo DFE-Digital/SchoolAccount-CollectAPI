@@ -7,22 +7,18 @@ public static class StatusResponseMapper
 {
     public static StatusResponse Map(
         IReadOnlyList<OrgDetails> orgDetails,
-        CensusReturn censusReturn,
-        Uri? guidanceUrl
+        CensusReturn censusReturn
     )
     {
         return new StatusResponse
         {
-            Details = orgDetails
-                .Select(org => MapOrganisation(org, censusReturn, guidanceUrl))
-                .ToList(),
+            Details = orgDetails.Select(org => MapOrganisation(org, censusReturn)).ToList(),
         };
     }
 
     private static OrganisationStatus MapOrganisation(
         OrgDetails orgDetails,
-        CensusReturn censusReturn,
-        Uri? guidanceUrl
+        CensusReturn censusReturn
     )
     {
         bool interesting = !string.IsNullOrEmpty(orgDetails.Laestab);
@@ -34,15 +30,11 @@ public static class StatusResponseMapper
             Ukprn = orgDetails.Ukprn,
             Laestab = orgDetails.Laestab,
             Interesting = interesting,
-            Actions = interesting ? MapActions(orgDetails.Laestab, censusReturn, guidanceUrl) : [],
+            Actions = interesting ? MapActions(orgDetails.Laestab, censusReturn) : [],
         };
     }
 
-    private static List<Action> MapActions(
-        string laestab,
-        CensusReturn censusReturn,
-        Uri? guidanceUrl
-    )
+    private static List<Action> MapActions(string laestab, CensusReturn censusReturn)
     {
         StatusRow? statusRow = censusReturn.StatusRows.FirstOrDefault(s => s.LAEStab == laestab);
         return
@@ -50,7 +42,6 @@ public static class StatusResponseMapper
             new Action
             {
                 Id = censusReturn.CollectionId,
-                Name = censusReturn.CollectionName,
                 Status = new Status
                 {
                     Name = statusRow is null
@@ -60,7 +51,6 @@ public static class StatusResponseMapper
                 Errors = statusRow?.Errors,
                 Queries = statusRow?.Queries,
                 UpdatedAt = statusRow?.UpdatedAt,
-                GuidanceUrl = guidanceUrl,
             },
         ];
     }
