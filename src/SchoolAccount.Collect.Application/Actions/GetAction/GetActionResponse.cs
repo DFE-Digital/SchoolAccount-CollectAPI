@@ -4,6 +4,7 @@ public sealed class GetActionResponse
 {
     public required string ActionName { get; init; }
     public required List<Phase> Timeline { get; init; }
+    public Uri? GuidanceUrl { get; init; }
 }
 
 public sealed record Phase
