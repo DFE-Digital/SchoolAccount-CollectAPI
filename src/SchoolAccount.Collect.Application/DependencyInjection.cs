@@ -23,6 +23,10 @@ public static class DependencyInjection
             .AddOptions<GuidanceSettings>()
             .Bind(configuration.GetSection(GuidanceSettings.SectionName));
 
+        services
+            .AddOptions<CollectionDatesSettings>()
+            .Bind(configuration.GetSection(CollectionDatesSettings.SectionName));
+
         services.Scan(scan =>
             scan.FromAssembliesOf(typeof(DependencyInjection))
                 .AddClasses(classes => classes.AssignableTo(typeof(IQueryHandler<,>)), false)
