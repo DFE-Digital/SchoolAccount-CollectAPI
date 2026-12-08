@@ -19,6 +19,10 @@ public static class DependencyInjection
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
+        services
+            .AddOptions<GuidanceSettings>()
+            .Bind(configuration.GetSection(GuidanceSettings.SectionName));
+
         services.Scan(scan =>
             scan.FromAssembliesOf(typeof(DependencyInjection))
                 .AddClasses(classes => classes.AssignableTo(typeof(IQueryHandler<,>)), false)
