@@ -52,6 +52,22 @@ public class OpenApiDocumentTests(WebApplicationFactory<Program> factory)
     }
 
     [Fact]
+    public async Task Get_action_response_includes_the_guidance_url()
+    {
+        // Arrange
+        JsonElement document = await GetDocument();
+        JsonElement schemas = document.GetProperty("components").GetProperty("schemas");
+
+        // Act
+        JsonElement getActionResponse = schemas
+            .GetProperty("GetActionResponse")
+            .GetProperty("properties");
+
+        // Assert
+        getActionResponse.TryGetProperty("guidanceUrl", out _).ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task Shared_types_keep_their_own_name()
     {
         // Arrange
