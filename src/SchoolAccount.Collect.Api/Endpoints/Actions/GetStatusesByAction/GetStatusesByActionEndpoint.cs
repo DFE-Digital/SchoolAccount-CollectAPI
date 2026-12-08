@@ -18,13 +18,16 @@ internal sealed class GetStatusesByActionEndpoint : IEndpoint
                 async (
                     [FromRoute] string actionId,
                     [FromBody] GetStatusesByActionRequest request,
-                    IQueryHandler<GetStatusesByActionQuery, StatusResponse> handler,
+                    IQueryHandler<GetStatusesByActionQuery, IReadOnlyList<StatusResponse>> handler,
                     CancellationToken cancellationToken
                 ) =>
                 {
                     GetStatusesByActionQuery query = request.ToQuery(actionId);
 
-                    Result<StatusResponse> result = await handler.Handle(query, cancellationToken);
+                    Result<IReadOnlyList<StatusResponse>> result = await handler.Handle(
+                        query,
+                        cancellationToken
+                    );
 
                     return result.Match(Results.Ok, CustomResults.Problem);
                 }
@@ -32,7 +35,7 @@ internal sealed class GetStatusesByActionEndpoint : IEndpoint
             .WithName("GetStatusesByAction")
             .WithSummary("Get statuses for an action")
             .WithDescription("Retrieves the status of an action for each organisation")
-            .Produces<StatusResponse>()
+            .Produces<IReadOnlyList<StatusResponse>>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status500InternalServerError)

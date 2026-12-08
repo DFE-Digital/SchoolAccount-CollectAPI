@@ -16,17 +16,21 @@ public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFact
     private const string _actionId = "test-action-id";
     private readonly HttpClient _client;
 
-    private readonly IQueryHandler<GetStatusesByActionQuery, StatusResponse> _handler =
-        Substitute.For<IQueryHandler<GetStatusesByActionQuery, StatusResponse>>();
+    private readonly IQueryHandler<
+        GetStatusesByActionQuery,
+        IReadOnlyList<StatusResponse>
+    > _handler = Substitute.For<
+        IQueryHandler<GetStatusesByActionQuery, IReadOnlyList<StatusResponse>>
+    >();
 
     public GetStatusesByActionEndpointTests(WebApplicationFactory<Program> factory)
     {
         _client = factory
             .WithWebHostBuilder(builder =>
                 builder.ConfigureTestServices(services =>
-                    services.AddScoped<IQueryHandler<GetStatusesByActionQuery, StatusResponse>>(_ =>
-                        _handler
-                    )
+                    services.AddScoped<
+                        IQueryHandler<GetStatusesByActionQuery, IReadOnlyList<StatusResponse>>
+                    >(_ => _handler)
                 )
             )
             .CreateClient();
@@ -53,21 +57,18 @@ public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFact
             Organisations = new List<Organisation> { organisation },
         };
 
-        var stubbedStatusResponse = new StatusResponse
-        {
-            Details = new List<OrganisationStatus>
+        IReadOnlyList<StatusResponse> stubbedStatusResponse =
+        [
+            new StatusResponse
             {
-                new()
-                {
-                    Id = organisation.Id,
-                    Name = organisation.Name,
-                    CategoryId = organisation.Category.Id,
-                    Ukprn = organisation.Ukprn,
-                    Laestab = string.Empty,
-                    Interesting = false,
-                },
+                Id = organisation.Id,
+                Name = organisation.Name,
+                CategoryId = organisation.Category.Id,
+                Ukprn = organisation.Ukprn,
+                Laestab = string.Empty,
+                Interesting = false,
             },
-        };
+        ];
 
         _handler
             .Handle(Arg.Any<GetStatusesByActionQuery>(), Arg.Any<CancellationToken>())
@@ -83,18 +84,18 @@ public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFact
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        StatusResponse result = await response.Content.ReadFromJsonAsync<StatusResponse>(
-            CancellationToken.None
-        );
+        List<StatusResponse>? result = await response.Content.ReadFromJsonAsync<
+            List<StatusResponse>
+        >(CancellationToken.None);
 
         result.ShouldNotBeNull();
 
-        OrganisationStatus organisationResult = result.Details[0];
-        result.Details.Count.ShouldBe(1);
-        organisationResult.Id.ShouldBe(stubbedStatusResponse.Details[0].Id);
-        organisationResult.Name.ShouldBe(stubbedStatusResponse.Details[0].Name);
-        organisationResult.CategoryId.ShouldBe(stubbedStatusResponse.Details[0].CategoryId);
-        organisationResult.Ukprn.ShouldBe(stubbedStatusResponse.Details[0].Ukprn);
+        StatusResponse organisationResult = result[0];
+        result.Count.ShouldBe(1);
+        organisationResult.Id.ShouldBe(stubbedStatusResponse[0].Id);
+        organisationResult.Name.ShouldBe(stubbedStatusResponse[0].Name);
+        organisationResult.CategoryId.ShouldBe(stubbedStatusResponse[0].CategoryId);
+        organisationResult.Ukprn.ShouldBe(stubbedStatusResponse[0].Ukprn);
         organisationResult.Interesting.ShouldBe(false);
         organisationResult.Laestab.ShouldBeNullOrEmpty();
         organisationResult.Actions?.Count.ShouldBe(0);
@@ -127,22 +128,19 @@ public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFact
             Organisations = new List<Organisation> { organisation },
         };
 
-        var stubbedStatusResponse = new StatusResponse
-        {
-            Details = new List<OrganisationStatus>
+        IReadOnlyList<StatusResponse> stubbedStatusResponse =
+        [
+            new StatusResponse
             {
-                new()
-                {
-                    Id = organisation.Id,
-                    Name = organisation.Name,
-                    CategoryId = organisation.Category.Id,
-                    Ukprn = organisation.Ukprn,
-                    Laestab = organisation.LocalAuthority.Code + organisation.EstablishmentNumber,
-                    Interesting = true,
-                    Actions = new List<ActionStatus> { new() { Status = "Unavailable" } },
-                },
+                Id = organisation.Id,
+                Name = organisation.Name,
+                CategoryId = organisation.Category.Id,
+                Ukprn = organisation.Ukprn,
+                Laestab = organisation.LocalAuthority.Code + organisation.EstablishmentNumber,
+                Interesting = true,
+                Actions = new List<ActionStatus> { new() { Status = "Unavailable" } },
             },
-        };
+        ];
 
         _handler
             .Handle(Arg.Any<GetStatusesByActionQuery>(), Arg.Any<CancellationToken>())
@@ -158,18 +156,18 @@ public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFact
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        StatusResponse result = await response.Content.ReadFromJsonAsync<StatusResponse>(
-            CancellationToken.None
-        );
+        List<StatusResponse>? result = await response.Content.ReadFromJsonAsync<
+            List<StatusResponse>
+        >(CancellationToken.None);
 
         result.ShouldNotBeNull();
 
-        OrganisationStatus organisationResult = result.Details[0];
-        organisationResult.Id.ShouldBe(stubbedStatusResponse.Details[0].Id);
-        organisationResult.Name.ShouldBe(stubbedStatusResponse.Details[0].Name);
-        organisationResult.CategoryId.ShouldBe(stubbedStatusResponse.Details[0].CategoryId);
-        organisationResult.Ukprn.ShouldBe(stubbedStatusResponse.Details[0].Ukprn);
-        organisationResult.Laestab.ShouldBe(stubbedStatusResponse.Details[0].Laestab);
+        StatusResponse organisationResult = result[0];
+        organisationResult.Id.ShouldBe(stubbedStatusResponse[0].Id);
+        organisationResult.Name.ShouldBe(stubbedStatusResponse[0].Name);
+        organisationResult.CategoryId.ShouldBe(stubbedStatusResponse[0].CategoryId);
+        organisationResult.Ukprn.ShouldBe(stubbedStatusResponse[0].Ukprn);
+        organisationResult.Laestab.ShouldBe(stubbedStatusResponse[0].Laestab);
         organisationResult.Actions.ShouldNotBeNull();
     }
 
@@ -200,7 +198,7 @@ public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFact
         _handler
             .Handle(Arg.Any<GetStatusesByActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(
-                Result.Failure<StatusResponse>(
+                Result.Failure<IReadOnlyList<StatusResponse>>(
                     Error.NotFound("Actions.NotFound", "The action was not found.")
                 )
             );

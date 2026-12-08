@@ -2,11 +2,6 @@ namespace SchoolAccount.Collect.Application.Actions.GetStatusesByAction;
 
 public sealed record StatusResponse
 {
-    public List<OrganisationStatus> Details { get; init; } = [];
-}
-
-public sealed record OrganisationStatus
-{
     public string Id { get; init; }
     public string Name { get; init; }
     public string CategoryId { get; init; }

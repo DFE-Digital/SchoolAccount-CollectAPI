@@ -5,24 +5,18 @@ namespace SchoolAccount.Collect.Application.Actions.GetStatusesByAction;
 
 public static class StatusResponseMapper
 {
-    public static StatusResponse Map(
+    public static IReadOnlyList<StatusResponse> Map(
         IReadOnlyList<OrgDetails> orgDetails,
         CensusReturn censusReturn
     )
     {
-        return new StatusResponse
-        {
-            Details = orgDetails.Select(org => MapOrganisation(org, censusReturn)).ToList(),
-        };
+        return orgDetails.Select(org => MapOrganisation(org, censusReturn)).ToList();
     }
 
-    private static OrganisationStatus MapOrganisation(
-        OrgDetails orgDetails,
-        CensusReturn censusReturn
-    )
+    private static StatusResponse MapOrganisation(OrgDetails orgDetails, CensusReturn censusReturn)
     {
         bool interesting = !string.IsNullOrEmpty(orgDetails.Laestab);
-        return new OrganisationStatus
+        return new StatusResponse
         {
             Id = orgDetails.Id,
             Name = orgDetails.Name,

@@ -58,15 +58,18 @@ public class GetStatusesByActionQueryHandlerTests
             );
 
         // Act
-        Result<StatusResponse> result = await _handler.Handle(query, CancellationToken.None);
+        Result<IReadOnlyList<StatusResponse>> result = await _handler.Handle(
+            query,
+            CancellationToken.None
+        );
 
         // Assert
         result.IsSuccess.ShouldBeTrue();
-        result.Value.Details[0].Id.ShouldBe("test-id");
-        result.Value.Details[0].Name.ShouldBe("test-name");
-        result.Value.Details[0].CategoryId.ShouldBe("test-category-id");
-        result.Value.Details[0].Ukprn.ShouldBe("test-ukprn");
-        result.Value.Details[0].Interesting.ShouldBeFalse();
+        result.Value[0].Id.ShouldBe("test-id");
+        result.Value[0].Name.ShouldBe("test-name");
+        result.Value[0].CategoryId.ShouldBe("test-category-id");
+        result.Value[0].Ukprn.ShouldBe("test-ukprn");
+        result.Value[0].Interesting.ShouldBeFalse();
     }
 
     [Fact]
@@ -79,7 +82,10 @@ public class GetStatusesByActionQueryHandlerTests
             .Returns(null as CollectionDates);
 
         // Act
-        Result<StatusResponse> result = await _handler.Handle(query, CancellationToken.None);
+        Result<IReadOnlyList<StatusResponse>> result = await _handler.Handle(
+            query,
+            CancellationToken.None
+        );
 
         // Assert
         result.IsFailure.ShouldBeTrue();
