@@ -1,16 +1,13 @@
 using System.Diagnostics.CodeAnalysis;
 using SchoolAccount.Collect.Application.Abstractions.Data;
 using SchoolAccount.Collect.Application.Abstractions.Messaging;
-using SchoolAccount.Collect.Application.Actions.GetAction;
 using SchoolAccount.Collect.SharedKernel;
 
 namespace SchoolAccount.Collect.Application.Actions.GetStatusesByAction;
 
 [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.AllConstructors)]
-public sealed class GetStatusesByActionQueryHandler(
-    ICensusReturnStatusReader returnStatusReader,
-    ICollectionDatesReader collectionDatesReader
-) : IQueryHandler<GetStatusesByActionQuery, StatusResponse>
+public sealed class GetStatusesByActionQueryHandler(ICensusReturnStatusReader returnStatusReader)
+    : IQueryHandler<GetStatusesByActionQuery, StatusResponse>
 {
     public async Task<Result<StatusResponse>> Handle(
         GetStatusesByActionQuery getStatusesByActionQuery,
@@ -18,18 +15,6 @@ public sealed class GetStatusesByActionQueryHandler(
     )
     {
         string actionId = getStatusesByActionQuery.ActionId;
-
-        CollectionDates? collectionDates = await collectionDatesReader.GetCollectionDates(
-            actionId,
-            cancellationToken
-        );
-
-        if (collectionDates is null)
-        {
-            return Result.Failure<StatusResponse>(
-                Error.NotFound("Actions.NotFound", $"The action '{actionId}' was not found.")
-            );
-        }
 
         var laestabs = getStatusesByActionQuery
             .OrgDetails.Select(x => x.Laestab)
