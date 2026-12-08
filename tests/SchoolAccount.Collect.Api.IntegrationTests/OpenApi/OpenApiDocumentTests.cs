@@ -26,29 +26,28 @@ public class OpenApiDocumentTests(WebApplicationFactory<Program> factory)
     }
 
     [Fact]
-    public async Task Action_schemas_are_named_per_slice()
+    public async Task Status_schemas_are_named_per_slice()
     {
         // Arrange
         JsonElement document = await GetDocument();
         JsonElement schemas = document.GetProperty("components").GetProperty("schemas");
 
         // Act
-        JsonElement actionStatusesAction = schemas
-            .GetProperty("GetStatusesByActionActionStatus")
+        JsonElement actionStatuses = schemas
+            .GetProperty("GetStatusesByActionStatusResponse")
             .GetProperty("properties");
-        JsonElement statusAction = schemas
-            .GetProperty("GetStatusesAction")
+        JsonElement organisationStatus = schemas
+            .GetProperty("GetStatusesByActionOrganisationStatus")
             .GetProperty("properties");
 
         // Assert
-        actionStatusesAction.TryGetProperty("name", out _).ShouldBeFalse();
-        actionStatusesAction
-            .GetProperty("status")
-            .GetProperty("type")
-            .GetString()
-            .ShouldBe("string");
-        statusAction.TryGetProperty("name", out _).ShouldBeTrue();
+        actionStatuses.TryGetProperty("actionId", out _).ShouldBeTrue();
+        actionStatuses.TryGetProperty("statuses", out _).ShouldBeTrue();
+        organisationStatus.TryGetProperty("organisationId", out _).ShouldBeTrue();
+        organisationStatus.TryGetProperty("status", out _).ShouldBeTrue();
+        schemas.TryGetProperty("GetStatusesAction", out _).ShouldBeTrue();
         schemas.TryGetProperty("Action", out _).ShouldBeFalse();
+        schemas.TryGetProperty("OrganisationStatus", out _).ShouldBeFalse();
     }
 
     [Fact]

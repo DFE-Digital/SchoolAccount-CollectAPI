@@ -7,17 +7,11 @@ namespace SchoolAccount.Collect.Application.UnitTests.Actions.GetStatusesByActio
 
 public class StatusResponseMapperTests
 {
+    private const string _actionId = "test-action-id";
+
     private static readonly DateTime _updatedAt = new(2026, 10, 1, 9, 0, 0, DateTimeKind.Utc);
 
-    private static readonly OrgDetails _school = new()
-    {
-        Id = "2E774B32-E4DB-445B-B915-736C777FF5A4",
-        Name = "Test Organisation",
-        CategoryId = "001",
-        Ukprn = "111223333",
-        LocalAuthorityCode = "123",
-        EstablishmentNumber = "4567",
-    };
+    private static readonly OrgDetails _school = CreateSchool("test-school", "123", "4567");
 
     private static readonly StatusRow _approvedRow = new()
     {
@@ -29,7 +23,7 @@ public class StatusResponseMapperTests
     };
 
     [Fact]
-    public void Maps_the_organisation_details_for_a_school()
+    public void Returns_the_action_id_once_for_the_response()
     {
         // Act
         StatusResponse response = StatusResponseMapper.Map(
@@ -38,128 +32,83 @@ public class StatusResponseMapperTests
         );
 
         // Assert
-        OrganisationStatus organisation = response.Organisations.Single();
-        organisation.Id.ShouldBe(_school.Id);
-        organisation.Name.ShouldBe(_school.Name);
-        organisation.CategoryId.ShouldBe(_school.CategoryId);
-        organisation.Ukprn.ShouldBe(_school.Ukprn);
-        organisation.Laestab.ShouldBe("1234567");
-        organisation.Interesting.ShouldBeTrue();
+        response.ActionId.ShouldBe(_actionId);
     }
 
     [Fact]
-    public void Gives_a_school_one_action_for_the_census_return()
+    public void Takes_a_schools_status_from_its_status_row()
     {
         // Act
-        ActionStatus action = MapSchoolAction(CensusReturnWith(_approvedRow));
+        OrganisationStatus status = MapSchoolStatus(CensusReturnWith(_approvedRow));
 
         // Assert
-        action.Id.ShouldBe("test-action-id");
+        status.OrganisationId.ShouldBe(_school.Id);
+        status.Status.ShouldBe("Approved");
+        status.Errors.ShouldBe(1);
+        status.Queries.ShouldBe(2);
+        status.UpdatedAt.ShouldBe(_updatedAt);
     }
 
     [Fact]
-    public void Takes_the_action_status_from_the_schools_status_row()
+    public void Status_is_unavailable_for_a_school_with_no_status_row()
     {
         // Act
-        ActionStatus action = MapSchoolAction(CensusReturnWith(_approvedRow));
+        OrganisationStatus status = MapSchoolStatus(CensusReturnWith());
 
         // Assert
-        action.Status.ShouldBe("Approved");
-        action.Errors.ShouldBe(1);
-        action.Queries.ShouldBe(2);
-        action.UpdatedAt.ShouldBe(_updatedAt);
+        status.OrganisationId.ShouldBe(_school.Id);
+        status.Status.ShouldBe(StatusDescriptions.Unavailable);
+        status.Errors.ShouldBeNull();
+        status.Queries.ShouldBeNull();
+        status.UpdatedAt.ShouldBeNull();
     }
 
-    [Fact]
-    public void Action_is_unavailable_for_a_school_with_no_status_row()
-    {
-        // Act
-        ActionStatus action = MapSchoolAction(CensusReturnWith());
-
-        // Assert
-        action.Status.ShouldBe("Unavailable");
-        action.Errors.ShouldBeNull();
-        action.Queries.ShouldBeNull();
-        action.UpdatedAt.ShouldBeNull();
-    }
-
-    [Fact]
-    public void Action_is_null_and_interesting_is_false_for_trust_org_with_no_laestab()
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData("", "")]
+    [InlineData("123", null)]
+    [InlineData("123", "")]
+    [InlineData(null, "4567")]
+    [InlineData("", "4567")]
+    public void Status_is_not_applicable_for_an_organisation_without_a_full_laestab(
+        string? localAuthorityCode,
+        string? establishmentNumber
+    )
     {
         // Arrange
-        var censusReturn = new CensusReturn
+        OrgDetails organisation = new()
         {
-            CollectionId = "test-action-id",
-            CollectionName = "Test Collection",
-            StatusRows = [],
-        };
-        // Act
-        OrgDetails testTrustDetails = new()
-        {
-            Id = "2E774B32-E4DB-445B-B915-736C777FF5A4",
-            Name = "Test Trust",
+            Id = "test-organisation-id",
+            Name = "Test Organisation",
             CategoryId = "010",
             Ukprn = "222334444",
-            LocalAuthorityCode = "",
-            EstablishmentNumber = "",
+            LocalAuthorityCode = localAuthorityCode,
+            EstablishmentNumber = establishmentNumber,
         };
-        StatusResponse response = StatusResponseMapper.Map([testTrustDetails], censusReturn);
 
-        // Assert
-        response.Organisations.Count.ShouldBe(1);
-        OrganisationStatus responseDetail = response.Organisations[0];
-        responseDetail.Laestab.ShouldBe(string.Empty);
-        responseDetail.Id.ShouldBe(testTrustDetails.Id);
-        responseDetail.Name.ShouldBe(testTrustDetails.Name);
-        responseDetail.CategoryId.ShouldBe(testTrustDetails.CategoryId);
-        responseDetail.Ukprn.ShouldBe(testTrustDetails.Ukprn);
-        responseDetail.Interesting.ShouldBeFalse();
-        responseDetail.Action.ShouldBeNull();
-    }
-
-    [Fact]
-    public void Gracefully_handles_null_establishment_number_and_laestab()
-    {
-        // Arrange
-        var censusReturn = new CensusReturn
-        {
-            CollectionId = "test-action-id",
-            CollectionName = "Test Collection",
-            StatusRows = [],
-        };
         // Act
-        OrgDetails testTrustDetails = new()
-        {
-            Id = "2E774B32-E4DB-445B-B915-736C777FF5A4",
-            Name = "Test Trust",
-            CategoryId = "010",
-            Ukprn = "222334444",
-            LocalAuthorityCode = null,
-            EstablishmentNumber = null,
-        };
-
-        StatusResponse response = StatusResponseMapper.Map([testTrustDetails], censusReturn);
+        StatusResponse response = StatusResponseMapper.Map(
+            [organisation],
+            CensusReturnWith(new StatusRow { LAEStab = "1234567", ReturnStatusCode = 7 })
+        );
 
         // Assert
-        response.Organisations.Count.ShouldBe(1);
-        OrganisationStatus responseDetail = response.Organisations[0];
-        responseDetail.Laestab.ShouldBe(string.Empty);
+        OrganisationStatus status = response.Statuses.Single();
+        status.OrganisationId.ShouldBe("test-organisation-id");
+        status.Status.ShouldBe(StatusDescriptions.NotApplicable);
+        status.Errors.ShouldBeNull();
+        status.Queries.ShouldBeNull();
+        status.UpdatedAt.ShouldBeNull();
     }
 
     [Fact]
-    public void Matches_each_organisation_to_its_own_status_row_in_request_order()
+    public void Returns_one_status_per_organisation_in_request_order()
     {
         // Arrange
-        var censusReturn = new CensusReturn
-        {
-            CollectionId = "test-action-id",
-            CollectionName = "Test Collection",
-            StatusRows =
-            [
-                new StatusRow { LAEStab = "2222222", ReturnStatusCode = 5 },
-                new StatusRow { LAEStab = "1111111", ReturnStatusCode = 7 },
-            ],
-        };
+        CensusReturn censusReturn = CensusReturnWith(
+            new StatusRow { LAEStab = "2222222", ReturnStatusCode = 5 },
+            new StatusRow { LAEStab = "1111111", ReturnStatusCode = 7 }
+        );
 
         OrgDetails firstSchool = CreateSchool("first-school", "111", "1111");
         OrgDetails trust = new()
@@ -179,49 +128,11 @@ public class StatusResponseMapperTests
 
         // Assert
         response
-            .Organisations.Select(d => d.Id)
+            .Statuses.Select(s => s.OrganisationId)
             .ShouldBe(["first-school", "trust", "second-school"]);
-        response.Organisations[0].Action!.Status.ShouldBe("Approved");
-        response.Organisations[1].Action.ShouldBeNull();
-        response.Organisations[2].Action!.Status.ShouldBe("Rejected");
-    }
-
-    [Theory]
-    [InlineData("123", null)]
-    [InlineData("123", "")]
-    [InlineData(null, "4567")]
-    [InlineData("", "4567")]
-    public void Organisation_with_a_partial_laestab_is_not_interesting(
-        string? localAuthorityCode,
-        string? establishmentNumber
-    )
-    {
-        // Arrange
-        var censusReturn = new CensusReturn
-        {
-            CollectionId = "test-action-id",
-            CollectionName = "Test Collection",
-            StatusRows = [new StatusRow { LAEStab = "1234567", ReturnStatusCode = 7 }],
-        };
-
-        OrgDetails organisation = new()
-        {
-            Id = "test-organisation-id",
-            Name = "Test Organisation",
-            CategoryId = "001",
-            Ukprn = "111223333",
-            LocalAuthorityCode = localAuthorityCode,
-            EstablishmentNumber = establishmentNumber,
-        };
-
-        // Act
-        StatusResponse response = StatusResponseMapper.Map([organisation], censusReturn);
-
-        // Assert
-        OrganisationStatus responseDetail = response.Organisations.Single();
-        responseDetail.Laestab.ShouldBe(string.Empty);
-        responseDetail.Interesting.ShouldBeFalse();
-        responseDetail.Action.ShouldBeNull();
+        response
+            .Statuses.Select(s => s.Status)
+            .ShouldBe(["Approved", StatusDescriptions.NotApplicable, "Rejected"]);
     }
 
     private static OrgDetails CreateSchool(
@@ -243,16 +154,11 @@ public class StatusResponseMapperTests
 
     private static CensusReturn CensusReturnWith(params StatusRow[] statusRows)
     {
-        return new CensusReturn
-        {
-            CollectionId = "test-action-id",
-            CollectionName = "Test Collection",
-            StatusRows = [.. statusRows],
-        };
+        return new CensusReturn { CollectionId = _actionId, StatusRows = [.. statusRows] };
     }
 
-    private static ActionStatus MapSchoolAction(CensusReturn censusReturn)
+    private static OrganisationStatus MapSchoolStatus(CensusReturn censusReturn)
     {
-        return StatusResponseMapper.Map([_school], censusReturn).Organisations.Single().Action!;
+        return StatusResponseMapper.Map([_school], censusReturn).Statuses.Single();
     }
 }

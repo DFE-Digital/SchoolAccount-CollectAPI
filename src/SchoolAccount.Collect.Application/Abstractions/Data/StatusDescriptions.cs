@@ -3,6 +3,7 @@ namespace SchoolAccount.Collect.Application.Abstractions.Data;
 public static class StatusDescriptions
 {
     public const string Unavailable = "Unavailable";
+    public const string NotApplicable = "Not_Applicable";
 
     private static readonly Dictionary<int, string> _statusDescriptions = new()
     {

@@ -62,11 +62,9 @@ public class GetStatusesByActionQueryHandlerTests
 
         // Assert
         result.IsSuccess.ShouldBeTrue();
-        result.Value.Organisations[0].Id.ShouldBe("test-id");
-        result.Value.Organisations[0].Name.ShouldBe("test-name");
-        result.Value.Organisations[0].CategoryId.ShouldBe("test-category-id");
-        result.Value.Organisations[0].Ukprn.ShouldBe("test-ukprn");
-        result.Value.Organisations[0].Interesting.ShouldBeFalse();
+        result.Value.ActionId.ShouldBe(_actionId);
+        result.Value.Statuses.Single().OrganisationId.ShouldBe("test-id");
+        result.Value.Statuses.Single().Status.ShouldBe(StatusDescriptions.NotApplicable);
     }
 
     [Fact]

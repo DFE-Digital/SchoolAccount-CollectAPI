@@ -12,34 +12,29 @@ public static class StatusResponseMapper
     {
         return new StatusResponse
         {
-            Organisations = orgDetails.Select(org => MapOrganisation(org, censusReturn)).ToList(),
+            ActionId = censusReturn.CollectionId,
+            Statuses = orgDetails.Select(org => MapStatus(org, censusReturn)).ToList(),
         };
     }
 
-    private static OrganisationStatus MapOrganisation(
-        OrgDetails orgDetails,
-        CensusReturn censusReturn
-    )
+    private static OrganisationStatus MapStatus(OrgDetails orgDetails, CensusReturn censusReturn)
     {
-        bool interesting = !string.IsNullOrEmpty(orgDetails.Laestab);
+        if (string.IsNullOrEmpty(orgDetails.Laestab))
+        {
+            return new OrganisationStatus
+            {
+                OrganisationId = orgDetails.Id,
+                Status = StatusDescriptions.NotApplicable,
+            };
+        }
+
+        StatusRow? statusRow = censusReturn.StatusRows.FirstOrDefault(s =>
+            s.LAEStab == orgDetails.Laestab
+        );
+
         return new OrganisationStatus
         {
-            Id = orgDetails.Id,
-            Name = orgDetails.Name,
-            CategoryId = orgDetails.CategoryId,
-            Ukprn = orgDetails.Ukprn,
-            Laestab = orgDetails.Laestab,
-            Interesting = interesting,
-            Action = interesting ? MapAction(orgDetails.Laestab, censusReturn) : null,
-        };
-    }
-
-    private static ActionStatus MapAction(string laestab, CensusReturn censusReturn)
-    {
-        StatusRow? statusRow = censusReturn.StatusRows.FirstOrDefault(s => s.LAEStab == laestab);
-        return new ActionStatus
-        {
-            Id = censusReturn.CollectionId,
+            OrganisationId = orgDetails.Id,
             Status = statusRow is null
                 ? StatusDescriptions.Unavailable
                 : StatusDescriptions.Get(statusRow.ReturnStatusCode),
