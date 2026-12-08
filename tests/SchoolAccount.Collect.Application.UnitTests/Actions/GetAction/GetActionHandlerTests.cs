@@ -1,5 +1,7 @@
+using Microsoft.Extensions.Options;
 using NSubstitute;
 using SchoolAccount.Collect.Application.Actions.GetAction;
+using SchoolAccount.Collect.Application.Configuration;
 using SchoolAccount.Collect.Application.Helpers;
 using SchoolAccount.Collect.SharedKernel;
 using Shouldly;
@@ -13,11 +15,16 @@ public class GetActionHandlerTests
     private readonly ICollectionDatesReader _collectionDatesReader =
         Substitute.For<ICollectionDatesReader>();
 
+    private readonly IOptionsSnapshot<GuidanceSettings> _guidanceSettings = Substitute.For<
+        IOptionsSnapshot<GuidanceSettings>
+    >();
+
     private readonly GetActionHandler _handler;
 
     public GetActionHandlerTests()
     {
-        _handler = new GetActionHandler(_collectionDatesReader);
+        _guidanceSettings.Value.Returns(new GuidanceSettings());
+        _handler = new GetActionHandler(_collectionDatesReader, _guidanceSettings);
     }
 
     [Fact]
@@ -101,6 +108,39 @@ public class GetActionHandlerTests
         result.Error.Type.ShouldBe(ErrorType.NotFound);
         result.Error.Code.ShouldBe("GetAction");
         result.Error.Description.ShouldContain(_actionId);
+    }
+
+    [Theory]
+    [InlineData(
+        "https://example.test/guidance/",
+        "https://example.test/guidance/test-action-id.json"
+    )]
+    [InlineData(
+        "https://example.test/guidance",
+        "https://example.test/guidance/test-action-id.json"
+    )]
+    [InlineData("", null)]
+    [InlineData("not-a-url", null)]
+    [InlineData(null, null)]
+    public async Task Handler_returns_the_guidance_url_named_after_the_action(
+        string? configuredBase,
+        string? expectedGuidance
+    )
+    {
+        // Arrange
+        GetActionQuery query = CreateQuery();
+
+        _collectionDatesReader
+            .GetCollectionDates(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(CreateCollectionDates());
+        _guidanceSettings.Value.Returns(new GuidanceSettings { BaseUrl = configuredBase });
+
+        // Act
+        Result<GetActionResponse> result = await _handler.Handle(query, CancellationToken.None);
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.GuidanceUrl?.ToString().ShouldBe(expectedGuidance);
     }
 
     private static GetActionQuery CreateQuery()
