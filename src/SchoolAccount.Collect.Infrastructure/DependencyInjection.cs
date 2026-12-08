@@ -23,7 +23,7 @@ public static class DependencyInjection
         services.AddScoped<ICensusReturnStatusReader, CensusReturnStatusReader>();
         services.AddScoped<CollectionDatesReader>();
         services.AddScoped<StubCollectionDatesReader>();
-        services.AddScoped<ICollectionDatesReader>(ResolveCollectionDatesReader);
+        services.AddScoped(ResolveCollectionDatesReader);
 
         return services;
     }
