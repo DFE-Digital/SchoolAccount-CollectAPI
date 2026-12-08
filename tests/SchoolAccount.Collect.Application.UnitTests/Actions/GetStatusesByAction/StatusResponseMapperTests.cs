@@ -2,7 +2,6 @@ using SchoolAccount.Collect.Application.Abstractions.Data;
 using SchoolAccount.Collect.Application.Actions.GetStatusesByAction;
 using SchoolAccount.Collect.Application.Shared;
 using Shouldly;
-using Action = SchoolAccount.Collect.Application.Actions.GetStatusesByAction.Action;
 
 namespace SchoolAccount.Collect.Application.UnitTests.Actions.GetStatusesByAction;
 
@@ -52,7 +51,7 @@ public class StatusResponseMapperTests
     public void Gives_a_school_one_action_for_the_census_return()
     {
         // Act
-        Action action = MapSchoolAction(CensusReturnWith(_approvedRow));
+        ActionStatus action = MapSchoolAction(CensusReturnWith(_approvedRow));
 
         // Assert
         action.Id.ShouldBe("test-action-id");
@@ -62,10 +61,10 @@ public class StatusResponseMapperTests
     public void Takes_the_action_status_from_the_schools_status_row()
     {
         // Act
-        Action action = MapSchoolAction(CensusReturnWith(_approvedRow));
+        ActionStatus action = MapSchoolAction(CensusReturnWith(_approvedRow));
 
         // Assert
-        action.Status.Name.ShouldBe("Approved");
+        action.Status.ShouldBe("Approved");
         action.Errors.ShouldBe(1);
         action.Queries.ShouldBe(2);
         action.UpdatedAt.ShouldBe(_updatedAt);
@@ -75,10 +74,10 @@ public class StatusResponseMapperTests
     public void Action_is_unavailable_for_a_school_with_no_status_row()
     {
         // Act
-        Action action = MapSchoolAction(CensusReturnWith());
+        ActionStatus action = MapSchoolAction(CensusReturnWith());
 
         // Assert
-        action.Status.Name.ShouldBe("Unavailable");
+        action.Status.ShouldBe("Unavailable");
         action.Errors.ShouldBeNull();
         action.Queries.ShouldBeNull();
         action.UpdatedAt.ShouldBeNull();
@@ -180,9 +179,9 @@ public class StatusResponseMapperTests
 
         // Assert
         response.Details.Select(d => d.Id).ShouldBe(["first-school", "trust", "second-school"]);
-        response.Details[0].Actions.Single().Status.Name.ShouldBe("Approved");
+        response.Details[0].Actions.Single().Status.ShouldBe("Approved");
         response.Details[1].Actions.ShouldBeEmpty();
-        response.Details[2].Actions.Single().Status.Name.ShouldBe("Rejected");
+        response.Details[2].Actions.Single().Status.ShouldBe("Rejected");
     }
 
     [Theory]
@@ -250,7 +249,7 @@ public class StatusResponseMapperTests
         };
     }
 
-    private static Action MapSchoolAction(CensusReturn censusReturn)
+    private static ActionStatus MapSchoolAction(CensusReturn censusReturn)
     {
         return StatusResponseMapper.Map([_school], censusReturn).Details.Single().Actions.Single();
     }

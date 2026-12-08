@@ -13,19 +13,14 @@ public sealed record OrganisationStatus
     public string Ukprn { get; init; }
     public string Laestab { get; init; }
     public bool Interesting { get; init; }
-    public List<Action> Actions { get; init; } = [];
+    public List<ActionStatus> Actions { get; init; } = [];
 }
 
-public class Action
+public class ActionStatus
 {
     public string Id { get; init; }
-    public Status Status { get; init; }
+    public string Status { get; init; }
     public int? Errors { get; init; }
     public int? Queries { get; init; }
     public DateTime? UpdatedAt { get; init; }
-}
-
-public class Status
-{
-    public string Name { get; init; }
 }
