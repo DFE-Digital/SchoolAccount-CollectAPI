@@ -32,15 +32,15 @@ public static class DependencyInjection
         IServiceProvider serviceProvider
     )
     {
-        bool useStub = serviceProvider
+        bool useDatabase = serviceProvider
             .GetRequiredService<IOptionsSnapshot<CollectionDatesSettings>>()
-            .Value.UseStub;
+            .Value.UseDatabase;
 
-        if (useStub)
+        if (useDatabase)
         {
-            return serviceProvider.GetRequiredService<StubCollectionDatesReader>();
+            return serviceProvider.GetRequiredService<CollectionDatesReader>();
         }
 
-        return serviceProvider.GetRequiredService<CollectionDatesReader>();
+        return serviceProvider.GetRequiredService<StubCollectionDatesReader>();
     }
 }

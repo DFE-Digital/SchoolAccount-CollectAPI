@@ -3,7 +3,8 @@ using SchoolAccount.Collect.Application.Actions.GetAction;
 namespace SchoolAccount.Collect.Infrastructure.Actions.GetAction;
 
 /// <summary>
-/// Returns fixed collection dates for any action while the CollectionDates table is not ready.
+/// Returns fixed collection dates for any action until the CollectionDates table is ready and
+/// CollectionDates:UseDatabase is turned on.
 /// The dates are London wall-clock times, matching what the database returns.
 /// </summary>
 public sealed class StubCollectionDatesReader : ICollectionDatesReader
