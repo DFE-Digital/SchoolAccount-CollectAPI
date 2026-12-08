@@ -1,6 +1,21 @@
 @API_HostAddress = http://localhost:5101
 @Action_Id = SchoolCensus2025_Spring
 
+### Get action
+# Returns the action's timeline and guidance URL ({Guidance:BaseUrl}/{actionId}.json).
+# The timeline uses stubbed dates unless CollectionDates:UseDatabase is true.
+GET {{API_HostAddress}}/actions/{{Action_Id}}
+Accept: application/json
+
+### Get action that does not exist
+# Returns 404 when CollectionDates:UseDatabase is true. The stub returns dates for any action.
+GET {{API_HostAddress}}/actions/unknown-action
+Accept: application/json
+
+### Validation error for GetAction with a blank action id
+GET {{API_HostAddress}}/actions/%20
+Accept: application/json
+
 ### Get statuses by action for school with Single School
 POST {{API_HostAddress}}/actions/{{Action_Id}}/statuses
 Accept: application/json
@@ -29,6 +44,7 @@ Content-Type: application/json
 }
 
 ### Get statuses by action for trust
+# A trust has no LAESTAB, so its status comes back as Not_Applicable.
 POST {{API_HostAddress}}/actions/{{Action_Id}}/statuses
 Accept: application/json
 Content-Type: application/json
@@ -50,7 +66,7 @@ Content-Type: application/json
 }
 
 ### Get statuses by action for multiple schools
-# Each school is matched to its own status. A school with no status row comes back as Unavailable.
+# Returns one status per organisation, in request order. A school with no status row comes back as Unavailable.
 POST {{API_HostAddress}}/actions/{{Action_Id}}/statuses
 Accept: application/json
 Content-Type: application/json
