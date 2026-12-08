@@ -10,9 +10,9 @@ namespace SchoolAccount.Collect.Application.Actions.GetStatusesByAction;
 public sealed class GetStatusesByActionQueryHandler(
     ICensusReturnStatusReader returnStatusReader,
     ICollectionDatesReader collectionDatesReader
-) : IQueryHandler<GetStatusesByActionQuery, IReadOnlyList<StatusResponse>>
+) : IQueryHandler<GetStatusesByActionQuery, StatusResponse>
 {
-    public async Task<Result<IReadOnlyList<StatusResponse>>> Handle(
+    public async Task<Result<StatusResponse>> Handle(
         GetStatusesByActionQuery getStatusesByActionQuery,
         CancellationToken cancellationToken
     )
@@ -26,7 +26,7 @@ public sealed class GetStatusesByActionQueryHandler(
 
         if (collectionDates is null)
         {
-            return Result.Failure<IReadOnlyList<StatusResponse>>(
+            return Result.Failure<StatusResponse>(
                 Error.NotFound("Actions.NotFound", $"The action '{actionId}' was not found.")
             );
         }
@@ -41,7 +41,7 @@ public sealed class GetStatusesByActionQueryHandler(
             actionId,
             cancellationToken
         );
-        IReadOnlyList<StatusResponse> response = StatusResponseMapper.Map(
+        StatusResponse response = StatusResponseMapper.Map(
             getStatusesByActionQuery.OrgDetails,
             censusReturn
         );

@@ -32,13 +32,13 @@ public class StatusResponseMapperTests
     public void Maps_the_organisation_details_for_a_school()
     {
         // Act
-        IReadOnlyList<StatusResponse> response = StatusResponseMapper.Map(
+        StatusResponse response = StatusResponseMapper.Map(
             [_school],
             CensusReturnWith(_approvedRow)
         );
 
         // Assert
-        StatusResponse organisation = response.Single();
+        OrganisationStatus organisation = response.Organisations.Single();
         organisation.Id.ShouldBe(_school.Id);
         organisation.Name.ShouldBe(_school.Name);
         organisation.CategoryId.ShouldBe(_school.CategoryId);
@@ -84,7 +84,7 @@ public class StatusResponseMapperTests
     }
 
     [Fact]
-    public void Actions_is_empty_and_interesting_is_false_for_trust_org_with_no_laestab()
+    public void Action_is_null_and_interesting_is_false_for_trust_org_with_no_laestab()
     {
         // Arrange
         var censusReturn = new CensusReturn
@@ -103,21 +103,18 @@ public class StatusResponseMapperTests
             LocalAuthorityCode = "",
             EstablishmentNumber = "",
         };
-        IReadOnlyList<StatusResponse> response = StatusResponseMapper.Map(
-            [testTrustDetails],
-            censusReturn
-        );
+        StatusResponse response = StatusResponseMapper.Map([testTrustDetails], censusReturn);
 
         // Assert
-        response.Count.ShouldBe(1);
-        StatusResponse responseDetail = response[0];
+        response.Organisations.Count.ShouldBe(1);
+        OrganisationStatus responseDetail = response.Organisations[0];
         responseDetail.Laestab.ShouldBe(string.Empty);
         responseDetail.Id.ShouldBe(testTrustDetails.Id);
         responseDetail.Name.ShouldBe(testTrustDetails.Name);
         responseDetail.CategoryId.ShouldBe(testTrustDetails.CategoryId);
         responseDetail.Ukprn.ShouldBe(testTrustDetails.Ukprn);
         responseDetail.Interesting.ShouldBeFalse();
-        responseDetail.Actions.Count.ShouldBe(0);
+        responseDetail.Action.ShouldBeNull();
     }
 
     [Fact]
@@ -141,14 +138,11 @@ public class StatusResponseMapperTests
             EstablishmentNumber = null,
         };
 
-        IReadOnlyList<StatusResponse> response = StatusResponseMapper.Map(
-            [testTrustDetails],
-            censusReturn
-        );
+        StatusResponse response = StatusResponseMapper.Map([testTrustDetails], censusReturn);
 
         // Assert
-        response.Count.ShouldBe(1);
-        StatusResponse responseDetail = response[0];
+        response.Organisations.Count.ShouldBe(1);
+        OrganisationStatus responseDetail = response.Organisations[0];
         responseDetail.Laestab.ShouldBe(string.Empty);
     }
 
@@ -178,16 +172,18 @@ public class StatusResponseMapperTests
         OrgDetails secondSchool = CreateSchool("second-school", "222", "2222");
 
         // Act
-        IReadOnlyList<StatusResponse> response = StatusResponseMapper.Map(
+        StatusResponse response = StatusResponseMapper.Map(
             [firstSchool, trust, secondSchool],
             censusReturn
         );
 
         // Assert
-        response.Select(d => d.Id).ShouldBe(["first-school", "trust", "second-school"]);
-        response[0].Actions.Single().Status.ShouldBe("Approved");
-        response[1].Actions.ShouldBeEmpty();
-        response[2].Actions.Single().Status.ShouldBe("Rejected");
+        response
+            .Organisations.Select(d => d.Id)
+            .ShouldBe(["first-school", "trust", "second-school"]);
+        response.Organisations[0].Action!.Status.ShouldBe("Approved");
+        response.Organisations[1].Action.ShouldBeNull();
+        response.Organisations[2].Action!.Status.ShouldBe("Rejected");
     }
 
     [Theory]
@@ -219,16 +215,13 @@ public class StatusResponseMapperTests
         };
 
         // Act
-        IReadOnlyList<StatusResponse> response = StatusResponseMapper.Map(
-            [organisation],
-            censusReturn
-        );
+        StatusResponse response = StatusResponseMapper.Map([organisation], censusReturn);
 
         // Assert
-        StatusResponse responseDetail = response.Single();
+        OrganisationStatus responseDetail = response.Organisations.Single();
         responseDetail.Laestab.ShouldBe(string.Empty);
         responseDetail.Interesting.ShouldBeFalse();
-        responseDetail.Actions.ShouldBeEmpty();
+        responseDetail.Action.ShouldBeNull();
     }
 
     private static OrgDetails CreateSchool(
@@ -260,6 +253,6 @@ public class StatusResponseMapperTests
 
     private static ActionStatus MapSchoolAction(CensusReturn censusReturn)
     {
-        return StatusResponseMapper.Map([_school], censusReturn).Single().Actions.Single();
+        return StatusResponseMapper.Map([_school], censusReturn).Organisations.Single().Action!;
     }
 }

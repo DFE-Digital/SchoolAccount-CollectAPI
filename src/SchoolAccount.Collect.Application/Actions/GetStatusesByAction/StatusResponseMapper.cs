@@ -5,18 +5,24 @@ namespace SchoolAccount.Collect.Application.Actions.GetStatusesByAction;
 
 public static class StatusResponseMapper
 {
-    public static IReadOnlyList<StatusResponse> Map(
+    public static StatusResponse Map(
         IReadOnlyList<OrgDetails> orgDetails,
         CensusReturn censusReturn
     )
     {
-        return orgDetails.Select(org => MapOrganisation(org, censusReturn)).ToList();
+        return new StatusResponse
+        {
+            Organisations = orgDetails.Select(org => MapOrganisation(org, censusReturn)).ToList(),
+        };
     }
 
-    private static StatusResponse MapOrganisation(OrgDetails orgDetails, CensusReturn censusReturn)
+    private static OrganisationStatus MapOrganisation(
+        OrgDetails orgDetails,
+        CensusReturn censusReturn
+    )
     {
         bool interesting = !string.IsNullOrEmpty(orgDetails.Laestab);
-        return new StatusResponse
+        return new OrganisationStatus
         {
             Id = orgDetails.Id,
             Name = orgDetails.Name,
@@ -24,25 +30,22 @@ public static class StatusResponseMapper
             Ukprn = orgDetails.Ukprn,
             Laestab = orgDetails.Laestab,
             Interesting = interesting,
-            Actions = interesting ? MapActions(orgDetails.Laestab, censusReturn) : [],
+            Action = interesting ? MapAction(orgDetails.Laestab, censusReturn) : null,
         };
     }
 
-    private static List<ActionStatus> MapActions(string laestab, CensusReturn censusReturn)
+    private static ActionStatus MapAction(string laestab, CensusReturn censusReturn)
     {
         StatusRow? statusRow = censusReturn.StatusRows.FirstOrDefault(s => s.LAEStab == laestab);
-        return
-        [
-            new ActionStatus
-            {
-                Id = censusReturn.CollectionId,
-                Status = statusRow is null
-                    ? StatusDescriptions.Unavailable
-                    : StatusDescriptions.Get(statusRow.ReturnStatusCode),
-                Errors = statusRow?.Errors,
-                Queries = statusRow?.Queries,
-                UpdatedAt = statusRow?.UpdatedAt,
-            },
-        ];
+        return new ActionStatus
+        {
+            Id = censusReturn.CollectionId,
+            Status = statusRow is null
+                ? StatusDescriptions.Unavailable
+                : StatusDescriptions.Get(statusRow.ReturnStatusCode),
+            Errors = statusRow?.Errors,
+            Queries = statusRow?.Queries,
+            UpdatedAt = statusRow?.UpdatedAt,
+        };
     }
 }
