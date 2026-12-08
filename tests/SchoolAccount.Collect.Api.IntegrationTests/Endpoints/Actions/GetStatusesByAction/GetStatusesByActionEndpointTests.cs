@@ -8,7 +8,6 @@ using SchoolAccount.Collect.Application.Abstractions.Messaging;
 using SchoolAccount.Collect.Application.Actions.GetStatusesByAction;
 using SchoolAccount.Collect.SharedKernel;
 using Shouldly;
-using Action = SchoolAccount.Collect.Application.Actions.GetStatusesByAction.Action;
 
 namespace SchoolAccount.Collect.Api.IntegrationTests.Endpoints.Actions.GetStatusesByAction;
 
@@ -140,16 +139,7 @@ public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFact
                     Ukprn = organisation.Ukprn,
                     Laestab = organisation.LocalAuthority.Code + organisation.EstablishmentNumber,
                     Interesting = true,
-                    Actions = new List<Action>
-                    {
-                        new()
-                        {
-                            Status = new Application.Actions.GetStatusesByAction.Status
-                            {
-                                Name = "Unavailable",
-                            },
-                        },
-                    },
+                    Actions = new List<ActionStatus> { new() { Status = "Unavailable" } },
                 },
             },
         };

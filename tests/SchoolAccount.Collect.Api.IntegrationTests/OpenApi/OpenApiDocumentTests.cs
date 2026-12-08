@@ -34,7 +34,7 @@ public class OpenApiDocumentTests(WebApplicationFactory<Program> factory)
 
         // Act
         JsonElement actionStatusesAction = schemas
-            .GetProperty("GetStatusesByActionAction")
+            .GetProperty("GetStatusesByActionActionStatus")
             .GetProperty("properties");
         JsonElement statusAction = schemas
             .GetProperty("GetStatusesAction")
@@ -42,6 +42,11 @@ public class OpenApiDocumentTests(WebApplicationFactory<Program> factory)
 
         // Assert
         actionStatusesAction.TryGetProperty("name", out _).ShouldBeFalse();
+        actionStatusesAction
+            .GetProperty("status")
+            .GetProperty("type")
+            .GetString()
+            .ShouldBe("string");
         statusAction.TryGetProperty("name", out _).ShouldBeTrue();
         schemas.TryGetProperty("Action", out _).ShouldBeFalse();
     }

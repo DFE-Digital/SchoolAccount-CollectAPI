@@ -34,20 +34,17 @@ public static class StatusResponseMapper
         };
     }
 
-    private static List<Action> MapActions(string laestab, CensusReturn censusReturn)
+    private static List<ActionStatus> MapActions(string laestab, CensusReturn censusReturn)
     {
         StatusRow? statusRow = censusReturn.StatusRows.FirstOrDefault(s => s.LAEStab == laestab);
         return
         [
-            new Action
+            new ActionStatus
             {
                 Id = censusReturn.CollectionId,
-                Status = new Status
-                {
-                    Name = statusRow is null
-                        ? StatusDescriptions.Unavailable
-                        : StatusDescriptions.Get(statusRow.ReturnStatusCode),
-                },
+                Status = statusRow is null
+                    ? StatusDescriptions.Unavailable
+                    : StatusDescriptions.Get(statusRow.ReturnStatusCode),
                 Errors = statusRow?.Errors,
                 Queries = statusRow?.Queries,
                 UpdatedAt = statusRow?.UpdatedAt,
