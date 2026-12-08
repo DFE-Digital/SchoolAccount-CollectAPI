@@ -1,5 +1,6 @@
 using NSubstitute;
 using SchoolAccount.Collect.Application.Abstractions.Data;
+using SchoolAccount.Collect.Application.Actions.GetAction;
 using SchoolAccount.Collect.Application.Actions.GetStatusesByAction;
 using SchoolAccount.Collect.Application.Shared;
 using SchoolAccount.Collect.SharedKernel;
@@ -14,11 +15,20 @@ public class GetStatusesByActionQueryHandlerTests
     private readonly ICensusReturnStatusReader _mockReturnStatusReader =
         Substitute.For<ICensusReturnStatusReader>();
 
+    private readonly ICollectionDatesReader _collectionDatesReader =
+        Substitute.For<ICollectionDatesReader>();
+
     private readonly GetStatusesByActionQueryHandler _handler;
 
     public GetStatusesByActionQueryHandlerTests()
     {
-        _handler = new GetStatusesByActionQueryHandler(_mockReturnStatusReader);
+        _collectionDatesReader
+            .GetCollectionDates(_actionId, Arg.Any<CancellationToken>())
+            .Returns(new CollectionDates());
+        _handler = new GetStatusesByActionQueryHandler(
+            _mockReturnStatusReader,
+            _collectionDatesReader
+        );
     }
 
     [Fact]
@@ -57,6 +67,31 @@ public class GetStatusesByActionQueryHandlerTests
         result.Value.Details[0].CategoryId.ShouldBe("test-category-id");
         result.Value.Details[0].Ukprn.ShouldBe("test-ukprn");
         result.Value.Details[0].Interesting.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Action_without_collection_dates_returns_not_found_without_querying_statuses()
+    {
+        // Arrange
+        GetStatusesByActionQuery query = CreateQuery("unknown-action-id");
+        _collectionDatesReader
+            .GetCollectionDates("unknown-action-id", Arg.Any<CancellationToken>())
+            .Returns(null as CollectionDates);
+
+        // Act
+        Result<StatusResponse> result = await _handler.Handle(query, CancellationToken.None);
+
+        // Assert
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Type.ShouldBe(ErrorType.NotFound);
+        result.Error.Code.ShouldBe("Actions.NotFound");
+        await _mockReturnStatusReader
+            .DidNotReceive()
+            .GetCensusReturnStatuses(
+                Arg.Any<List<string>>(),
+                Arg.Any<string>(),
+                Arg.Any<CancellationToken>()
+            );
     }
 
     [Fact]
