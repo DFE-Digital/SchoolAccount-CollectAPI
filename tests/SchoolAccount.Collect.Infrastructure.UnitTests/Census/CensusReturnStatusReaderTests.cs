@@ -39,18 +39,7 @@ public class CensusReturnStatusReaderTests
     public async Task Action_statuses_without_laestabs_return_the_requested_action()
     {
         // Arrange
-        CensusReturnStatusReader reader = CreateReader(
-            new ActionDefinition
-            {
-                Id = "SchoolCensus2026_Autumn",
-                DisplayName = "Autumn School Census",
-            },
-            new ActionDefinition
-            {
-                Id = "SchoolCensus2027_Spring",
-                DisplayName = "Spring School Census",
-            }
-        );
+        CensusReturnStatusReader reader = CreateReader();
 
         // Act
         CensusReturn result = await reader.GetCensusReturnStatuses(
@@ -61,46 +50,18 @@ public class CensusReturnStatusReaderTests
 
         // Assert
         result.CollectionId.ShouldBe("SchoolCensus2027_Spring");
-        result.CollectionName.ShouldBe("Spring School Census");
+        result.CollectionName.ShouldBeNull();
         result.StatusRows.ShouldBeEmpty();
     }
 
-    [Fact]
-    public async Task Action_statuses_for_an_unknown_action_throw()
+    private static CensusReturnStatusReader CreateReader()
     {
-        // Arrange
-        CensusReturnStatusReader reader = CreateReader(
-            new ActionDefinition
-            {
-                Id = "SchoolCensus2026_Autumn",
-                DisplayName = "Autumn School Census",
-            }
-        );
-
-        // Act & Assert
-        await Should.ThrowAsync<InvalidOperationException>(() =>
-            reader.GetCensusReturnStatuses(
-                ["1234567"],
-                "unknown-action-id",
-                TestContext.Current.CancellationToken
-            )
-        );
-    }
-
-    private static CensusReturnStatusReader CreateReader(params ActionDefinition[] actions)
-    {
-        IOptionsSnapshot<ActionsSettings> actionsSettings = Substitute.For<
-            IOptionsSnapshot<ActionsSettings>
-        >();
-        actionsSettings.Value.Returns(new ActionsSettings { Definitions = actions });
-
         IOptionsSnapshot<CensusSettings> censusSettings = Substitute.For<
             IOptionsSnapshot<CensusSettings>
         >();
         censusSettings.Value.Returns(_censusSettings);
 
         return new CensusReturnStatusReader(
-            actionsSettings,
             censusSettings,
             NullLogger<CensusReturnStatusReader>.Instance
         );

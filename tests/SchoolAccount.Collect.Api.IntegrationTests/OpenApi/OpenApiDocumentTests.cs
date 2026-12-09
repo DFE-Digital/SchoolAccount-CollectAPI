@@ -41,8 +41,8 @@ public class OpenApiDocumentTests(WebApplicationFactory<Program> factory)
             .GetProperty("properties");
 
         // Assert
-        actionStatusesAction.TryGetProperty("guidanceUrl", out _).ShouldBeTrue();
-        statusAction.TryGetProperty("guidanceUrl", out _).ShouldBeFalse();
+        actionStatusesAction.TryGetProperty("name", out _).ShouldBeFalse();
+        statusAction.TryGetProperty("name", out _).ShouldBeTrue();
         schemas.TryGetProperty("Action", out _).ShouldBeFalse();
     }
 

@@ -8,10 +8,6 @@ namespace SchoolAccount.Collect.Application.UnitTests.Actions.GetStatusesByActio
 
 public class StatusResponseMapperTests
 {
-    private static readonly Uri _guidanceUrl = new(
-        "https://example.test/guidance/test-action.json"
-    );
-
     private static readonly DateTime _updatedAt = new(2026, 10, 1, 9, 0, 0, DateTimeKind.Utc);
 
     private static readonly OrgDetails _school = new()
@@ -39,8 +35,7 @@ public class StatusResponseMapperTests
         // Act
         StatusResponse response = StatusResponseMapper.Map(
             [_school],
-            CensusReturnWith(_approvedRow),
-            _guidanceUrl
+            CensusReturnWith(_approvedRow)
         );
 
         // Assert
@@ -61,7 +56,6 @@ public class StatusResponseMapperTests
 
         // Assert
         action.Id.ShouldBe("test-action-id");
-        action.Name.ShouldBe("Test Collection");
     }
 
     [Fact]
@@ -75,16 +69,6 @@ public class StatusResponseMapperTests
         action.Errors.ShouldBe(1);
         action.Queries.ShouldBe(2);
         action.UpdatedAt.ShouldBe(_updatedAt);
-    }
-
-    [Fact]
-    public void Adds_the_guidance_url_to_the_action()
-    {
-        // Act
-        Action action = MapSchoolAction(CensusReturnWith(_approvedRow));
-
-        // Assert
-        action.GuidanceUrl.ShouldBe(_guidanceUrl);
     }
 
     [Fact]
@@ -120,11 +104,7 @@ public class StatusResponseMapperTests
             LocalAuthorityCode = "",
             EstablishmentNumber = "",
         };
-        StatusResponse response = StatusResponseMapper.Map(
-            [testTrustDetails],
-            censusReturn,
-            _guidanceUrl
-        );
+        StatusResponse response = StatusResponseMapper.Map([testTrustDetails], censusReturn);
 
         // Assert
         response.Details.Count.ShouldBe(1);
@@ -159,11 +139,7 @@ public class StatusResponseMapperTests
             EstablishmentNumber = null,
         };
 
-        StatusResponse response = StatusResponseMapper.Map(
-            [testTrustDetails],
-            censusReturn,
-            _guidanceUrl
-        );
+        StatusResponse response = StatusResponseMapper.Map([testTrustDetails], censusReturn);
 
         // Assert
         response.Details.Count.ShouldBe(1);
@@ -199,8 +175,7 @@ public class StatusResponseMapperTests
         // Act
         StatusResponse response = StatusResponseMapper.Map(
             [firstSchool, trust, secondSchool],
-            censusReturn,
-            _guidanceUrl
+            censusReturn
         );
 
         // Assert
@@ -239,11 +214,7 @@ public class StatusResponseMapperTests
         };
 
         // Act
-        StatusResponse response = StatusResponseMapper.Map(
-            [organisation],
-            censusReturn,
-            _guidanceUrl
-        );
+        StatusResponse response = StatusResponseMapper.Map([organisation], censusReturn);
 
         // Assert
         OrganisationStatus responseDetail = response.Details.Single();
@@ -281,9 +252,6 @@ public class StatusResponseMapperTests
 
     private static Action MapSchoolAction(CensusReturn censusReturn)
     {
-        return StatusResponseMapper
-            .Map([_school], censusReturn, _guidanceUrl)
-            .Details.Single()
-            .Actions.Single();
+        return StatusResponseMapper.Map([_school], censusReturn).Details.Single().Actions.Single();
     }
 }

@@ -8,12 +8,10 @@ using SchoolAccount.Collect.Application.Configuration;
 namespace SchoolAccount.Collect.Infrastructure.Census;
 
 public class CensusReturnStatusReader(
-    IOptionsSnapshot<ActionsSettings> actionsSettings,
     IOptionsSnapshot<CensusSettings> censusSettings,
     ILogger<CensusReturnStatusReader> logger
 ) : ICensusReturnStatusReader
 {
-    private readonly ActionsSettings _actionsSettings = actionsSettings.Value;
     private readonly CensusSettings _censusSettings = censusSettings.Value;
 
     public async Task<int?> GetReturnStatusCode(string laestab, CancellationToken cancellationToken)
@@ -93,13 +91,7 @@ public class CensusReturnStatusReader(
         CancellationToken cancellationToken
     )
     {
-        ActionDefinition action = _actionsSettings.Definitions.First(a => a.Id == actionId);
-
-        var censusReturn = new CensusReturn
-        {
-            CollectionName = action.DisplayName,
-            CollectionId = action.Id,
-        };
+        var censusReturn = new CensusReturn { CollectionId = actionId };
 
         if (laestabs.Count == 0)
         {
@@ -124,7 +116,7 @@ public class CensusReturnStatusReader(
 
         var queryParams = new { Laestabs = laestabs, Collection = actionId };
 
-        logger.ExecutingCensusReturnStatusQuery(laestabs.Count, action.Id, sql);
+        logger.ExecutingCensusReturnStatusQuery(laestabs.Count, actionId, sql);
 
         IEnumerable<StatusRow> result = await connection.QueryAsync<StatusRow>(sql, queryParams);
         censusReturn.StatusRows = result.ToList();

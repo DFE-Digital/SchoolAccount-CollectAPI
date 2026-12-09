@@ -14,12 +14,6 @@ public static class DependencyInjection
     )
     {
         services
-            .AddOptions<ActionsSettings>()
-            .Bind(configuration.GetSection(ActionsSettings.SectionName))
-            .ValidateDataAnnotations()
-            .ValidateOnStart();
-
-        services
             .AddOptions<CensusSettings>()
             .Bind(configuration.GetSection(CensusSettings.SectionName))
             .ValidateDataAnnotations()
