@@ -12,6 +12,10 @@ public class GetActionHandlerTests
 {
     private const string _actionId = "test-action-id";
 
+    private const string _guidanceBaseUrl = "https://example.test/guidance";
+
+    private const string _expectedGuidanceUrl = "https://example.test/guidance/test-action-id.json";
+
     private readonly ICollectionDatesReader _collectionDatesReader =
         Substitute.For<ICollectionDatesReader>();
 
@@ -111,14 +115,8 @@ public class GetActionHandlerTests
     }
 
     [Theory]
-    [InlineData(
-        "https://example.test/guidance/",
-        "https://example.test/guidance/test-action-id.json"
-    )]
-    [InlineData(
-        "https://example.test/guidance",
-        "https://example.test/guidance/test-action-id.json"
-    )]
+    [InlineData(_guidanceBaseUrl, _expectedGuidanceUrl)]
+    [InlineData(_guidanceBaseUrl + "/", _expectedGuidanceUrl)]
     [InlineData("", null)]
     [InlineData("not-a-url", null)]
     [InlineData(null, null)]
