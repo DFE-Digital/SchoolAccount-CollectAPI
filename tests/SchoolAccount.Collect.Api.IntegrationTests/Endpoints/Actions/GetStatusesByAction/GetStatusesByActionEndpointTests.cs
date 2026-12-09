@@ -8,7 +8,6 @@ using SchoolAccount.Collect.Application.Abstractions.Messaging;
 using SchoolAccount.Collect.Application.Actions.GetStatusesByAction;
 using SchoolAccount.Collect.SharedKernel;
 using Shouldly;
-using Action = SchoolAccount.Collect.Application.Actions.GetStatusesByAction.Action;
 
 namespace SchoolAccount.Collect.Api.IntegrationTests.Endpoints.Actions.GetStatusesByAction;
 
@@ -34,7 +33,7 @@ public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFact
     }
 
     [Fact]
-    public async Task Valid_trust_input_returns_correct_organisations_and_actions()
+    public async Task Valid_trust_input_returns_a_not_applicable_status()
     {
         // Arrange
         string id = "test-user-id";
@@ -56,18 +55,15 @@ public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFact
 
         var stubbedStatusResponse = new StatusResponse
         {
-            Details = new List<OrganisationStatus>
-            {
-                new()
+            ActionId = _actionId,
+            Statuses =
+            [
+                new OrganisationStatus
                 {
-                    Id = organisation.Id,
-                    Name = organisation.Name,
-                    CategoryId = organisation.Category.Id,
-                    Ukprn = organisation.Ukprn,
-                    Laestab = string.Empty,
-                    Interesting = false,
+                    OrganisationId = organisation.Id,
+                    Status = "Not_Applicable",
                 },
-            },
+            ],
         };
 
         _handler
@@ -90,19 +86,15 @@ public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFact
 
         result.ShouldNotBeNull();
 
-        OrganisationStatus organisationResult = result.Details[0];
-        result.Details.Count.ShouldBe(1);
-        organisationResult.Id.ShouldBe(stubbedStatusResponse.Details[0].Id);
-        organisationResult.Name.ShouldBe(stubbedStatusResponse.Details[0].Name);
-        organisationResult.CategoryId.ShouldBe(stubbedStatusResponse.Details[0].CategoryId);
-        organisationResult.Ukprn.ShouldBe(stubbedStatusResponse.Details[0].Ukprn);
-        organisationResult.Interesting.ShouldBe(false);
-        organisationResult.Laestab.ShouldBeNullOrEmpty();
-        organisationResult.Actions?.Count.ShouldBe(0);
+        result.ActionId.ShouldBe(_actionId);
+        OrganisationStatus statusResult = result.Statuses.ShouldHaveSingleItem();
+        statusResult.OrganisationId.ShouldBe(organisation.Id);
+        statusResult.Status.ShouldBe("Not_Applicable");
+        statusResult.Errors.ShouldBeNull();
     }
 
     [Fact]
-    public async Task Valid_single_school_input_returns_correct_organisation_and_actions()
+    public async Task Valid_single_school_input_returns_its_status()
     {
         string id = "test-user-id";
         string email = "test.user@email.com";
@@ -130,28 +122,18 @@ public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFact
 
         var stubbedStatusResponse = new StatusResponse
         {
-            Details = new List<OrganisationStatus>
-            {
-                new()
+            ActionId = _actionId,
+            Statuses =
+            [
+                new OrganisationStatus
                 {
-                    Id = organisation.Id,
-                    Name = organisation.Name,
-                    CategoryId = organisation.Category.Id,
-                    Ukprn = organisation.Ukprn,
-                    Laestab = organisation.LocalAuthority.Code + organisation.EstablishmentNumber,
-                    Interesting = true,
-                    Actions = new List<Action>
-                    {
-                        new()
-                        {
-                            Status = new Application.Actions.GetStatusesByAction.Status
-                            {
-                                Name = "Unavailable",
-                            },
-                        },
-                    },
+                    OrganisationId = organisation.Id,
+                    Status = "Approved",
+                    Errors = 1,
+                    Queries = 2,
+                    UpdatedAt = new DateTime(2026, 10, 1, 9, 0, 0, DateTimeKind.Utc),
                 },
-            },
+            ],
         };
 
         _handler
@@ -174,13 +156,9 @@ public class GetStatusesByActionEndpointTests : IClassFixture<WebApplicationFact
 
         result.ShouldNotBeNull();
 
-        OrganisationStatus organisationResult = result.Details[0];
-        organisationResult.Id.ShouldBe(stubbedStatusResponse.Details[0].Id);
-        organisationResult.Name.ShouldBe(stubbedStatusResponse.Details[0].Name);
-        organisationResult.CategoryId.ShouldBe(stubbedStatusResponse.Details[0].CategoryId);
-        organisationResult.Ukprn.ShouldBe(stubbedStatusResponse.Details[0].Ukprn);
-        organisationResult.Laestab.ShouldBe(stubbedStatusResponse.Details[0].Laestab);
-        organisationResult.Actions.ShouldNotBeNull();
+        result.ActionId.ShouldBe(_actionId);
+        OrganisationStatus statusResult = result.Statuses.ShouldHaveSingleItem();
+        statusResult.ShouldBe(stubbedStatusResponse.Statuses[0]);
     }
 
     [Fact]
