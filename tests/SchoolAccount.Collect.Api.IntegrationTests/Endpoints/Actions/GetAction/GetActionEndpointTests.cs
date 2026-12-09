@@ -86,6 +86,7 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
 
         result.ShouldNotBeNull();
         result.ActionName.ShouldBe(stubbedActionResponse.ActionName);
+        result.GuidanceUrl.ShouldBe(stubbedActionResponse.GuidanceUrl);
 
         Phase[] phases = result.Timeline.ToArray();
         Phase[] stubbedPhases = stubbedActionResponse.Timeline.ToArray();
@@ -177,6 +178,11 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
 
     private static GetActionResponse CreateActionResponse(params List<Phase> phases)
     {
-        return new GetActionResponse { ActionName = _actionId, Timeline = phases };
+        return new GetActionResponse
+        {
+            ActionName = _actionId,
+            Timeline = phases,
+            GuidanceUrl = new Uri("https://example.test/guidance/test-action-id.json"),
+        };
     }
 }
