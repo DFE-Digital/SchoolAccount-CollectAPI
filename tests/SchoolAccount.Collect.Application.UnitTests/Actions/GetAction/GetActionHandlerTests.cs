@@ -2,7 +2,6 @@ using Microsoft.Extensions.Options;
 using NSubstitute;
 using SchoolAccount.Collect.Application.Actions.GetAction;
 using SchoolAccount.Collect.Application.Configuration;
-using SchoolAccount.Collect.Application.Helpers;
 using SchoolAccount.Collect.SharedKernel;
 using Shouldly;
 
@@ -50,7 +49,7 @@ public class GetActionHandlerTests
     }
 
     [Fact]
-    public async Task Handler_returns_timeline_built_from_collection_dates()
+    public async Task Handler_returns_response_mapped_from_collection_dates()
     {
         // Arrange
         GetActionQuery query = CreateQuery();
@@ -59,19 +58,25 @@ public class GetActionHandlerTests
         _collectionDatesReader
             .GetCollectionDates(Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(collectionDates);
+        _guidanceSettings.Value.Returns(new GuidanceSettings { BaseUrl = _guidanceBaseUrl });
+
+        // The mapping rules (phases, dates, current state) belong to GetActionMapper and
+        // are covered by its own tests; here we only check the handler hands its output back.
+        GetActionResponse expected = GetActionMapper.MapToGetActionResponse(
+            _actionId,
+            collectionDates,
+            new Uri(_expectedGuidanceUrl)
+        );
 
         // Act
         Result<GetActionResponse> result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
         result.IsSuccess.ShouldBeTrue();
-        result
-            .Value.Timeline.Select(phase => phase.DateFrom)
-            .ShouldBe([
-                collectionDates.OpenDate.ToLondonTime(),
-                collectionDates.DueDate.ToLondonTime(),
-                collectionDates.CloseDate.ToLondonTime(),
-            ]);
+        result.Value.ActionName.ShouldBe(expected.ActionName);
+        result.Value.GuidanceUrl.ShouldBe(expected.GuidanceUrl);
+        result.Value.CurrentState.ShouldBe(expected.CurrentState);
+        result.Value.Timeline.ShouldBe(expected.Timeline);
     }
 
     [Fact]
@@ -111,7 +116,9 @@ public class GetActionHandlerTests
         result.IsFailure.ShouldBeTrue();
         result.Error.Type.ShouldBe(ErrorType.NotFound);
         result.Error.Code.ShouldBe("GetAction");
-        result.Error.Description.ShouldContain(_actionId);
+        result.Error.Description.ShouldBe(
+            $"No collection dates were found for action: {_actionId}"
+        );
     }
 
     [Theory]
@@ -139,6 +146,28 @@ public class GetActionHandlerTests
         // Assert
         result.IsSuccess.ShouldBeTrue();
         result.Value.GuidanceUrl?.ToString().ShouldBe(expectedGuidance);
+    }
+
+    [Fact]
+    public async Task Handler_escapes_the_action_id_in_the_guidance_url()
+    {
+        // Arrange
+        GetActionQuery query = new("action id/with spaces");
+
+        _collectionDatesReader
+            .GetCollectionDates(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(CreateCollectionDates());
+        _guidanceSettings.Value.Returns(new GuidanceSettings { BaseUrl = _guidanceBaseUrl });
+
+        // Act
+        Result<GetActionResponse> result = await _handler.Handle(query, CancellationToken.None);
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.GuidanceUrl.ShouldNotBeNull();
+        result.Value.GuidanceUrl.AbsoluteUri.ShouldBe(
+            "https://example.test/guidance/action%20id%2Fwith%20spaces.json"
+        );
     }
 
     private static GetActionQuery CreateQuery()

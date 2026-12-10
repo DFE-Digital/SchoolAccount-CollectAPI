@@ -50,8 +50,9 @@ public class CollectionDatesToggleTests(WebApplicationFactory<Program> factory)
         HttpClient client = WithUseDatabase("false").CreateClient();
 
         // Act
-        HttpResponseMessage response = await client.GetAsync(
+        HttpResponseMessage response = await client.PostAsync(
             new Uri("/actions/SchoolCensus2026_Autumn", UriKind.Relative),
+            content: null,
             TestContext.Current.CancellationToken
         );
 

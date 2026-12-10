@@ -46,15 +46,22 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
     {
         // Arrange
         GetActionResponse stubbedActionResponse = CreateActionResponse(
+            PhaseState.Open,
             new Phase
             {
-                Key = "Open",
-                State = PhaseState.Open,
+                Key = "Upcoming",
+                State = PhaseState.Upcoming,
+                DateFrom = new DateTimeOffset(2025, 12, 1, 9, 0, 0, TimeSpan.Zero),
+            },
+            new Phase
+            {
+                Key = "Familiarisation",
+                State = PhaseState.Familiarisation,
                 DateFrom = new DateTimeOffset(2026, 1, 5, 9, 0, 0, TimeSpan.Zero),
             },
             new Phase
             {
-                Key = "Due",
+                Key = "Open",
                 State = PhaseState.Open,
                 DateFrom = new DateTimeOffset(2026, 2, 10, 17, 0, 0, TimeSpan.Zero),
             },
@@ -71,8 +78,9 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
             .Returns(Result.Success(stubbedActionResponse));
 
         // Act
-        HttpResponseMessage response = await _client.GetAsync(
+        HttpResponseMessage response = await _client.PostAsync(
             $"/actions/{_actionId}",
+            content: null,
             _cancellationToken
         );
 
@@ -87,18 +95,43 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
         result.ShouldNotBeNull();
         result.ActionName.ShouldBe(stubbedActionResponse.ActionName);
         result.GuidanceUrl.ShouldBe(stubbedActionResponse.GuidanceUrl);
+        result.CurrentState.ShouldBe(stubbedActionResponse.CurrentState);
 
-        Phase[] phases = result.Timeline.ToArray();
-        Phase[] stubbedPhases = stubbedActionResponse.Timeline.ToArray();
+        // Phase is a record, so the timeline can be compared element-by-element by value.
+        result.Timeline.ShouldBe(stubbedActionResponse.Timeline);
+    }
 
-        phases.Length.ShouldBe(stubbedPhases.Length);
+    [Theory]
+    [InlineData(PhaseState.Upcoming)]
+    [InlineData(PhaseState.Familiarisation)]
+    [InlineData(PhaseState.Open)]
+    [InlineData(PhaseState.Close)]
+    public async Task Action_endpoint_should_return_current_state_from_handler(
+        PhaseState currentState
+    )
+    {
+        // Arrange
+        _handler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(Result.Success(CreateActionResponse(currentState)));
 
-        for (int i = 0; i < stubbedPhases.Length; i++)
-        {
-            phases[i].Key.ShouldBe(stubbedPhases[i].Key);
-            phases[i].State.ShouldBe(stubbedPhases[i].State);
-            phases[i].DateFrom.ShouldBe(stubbedPhases[i].DateFrom);
-        }
+        // Act
+        HttpResponseMessage response = await _client.PostAsync(
+            $"/actions/{_actionId}",
+            content: null,
+            _cancellationToken
+        );
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        GetActionResponse? result = await response.Content.ReadFromJsonAsync<GetActionResponse>(
+            _jsonOptions,
+            _cancellationToken
+        );
+
+        result.ShouldNotBeNull();
+        result.CurrentState.ShouldBe(currentState);
     }
 
     [Fact]
@@ -107,11 +140,12 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
         // Arrange
         _handler
             .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
-            .Returns(Result.Success(CreateActionResponse()));
+            .Returns(Result.Success(CreateActionResponse(PhaseState.Open)));
 
         // Act
-        HttpResponseMessage response = await _client.GetAsync(
+        HttpResponseMessage response = await _client.PostAsync(
             $"/actions/{_actionId}",
+            content: null,
             _cancellationToken
         );
 
@@ -142,8 +176,9 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
             );
 
         // Act
-        HttpResponseMessage response = await _client.GetAsync(
+        HttpResponseMessage response = await _client.PostAsync(
             $"/actions/{_actionId}",
+            content: null,
             _cancellationToken
         );
 
@@ -155,7 +190,11 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
     public async Task Action_endpoint_should_return_error_message_for_blank_action_id()
     {
         // Act
-        HttpResponseMessage response = await _client.GetAsync("/actions/%20", _cancellationToken);
+        HttpResponseMessage response = await _client.PostAsync(
+            "/actions/%20",
+            content: null,
+            _cancellationToken
+        );
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
@@ -176,13 +215,17 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
             .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>());
     }
 
-    private static GetActionResponse CreateActionResponse(params List<Phase> phases)
+    private static GetActionResponse CreateActionResponse(
+        PhaseState currentState,
+        params List<Phase> phases
+    )
     {
         return new GetActionResponse
         {
             ActionName = _actionId,
             Timeline = phases,
             GuidanceUrl = new Uri("https://example.test/guidance/test-action-id.json"),
+            CurrentState = currentState,
         };
     }
 }

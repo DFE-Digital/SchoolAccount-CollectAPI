@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using SchoolAccount.Collect.Application.Abstractions.Messaging;
 using SchoolAccount.Collect.Application.Configuration;
 using SchoolAccount.Collect.SharedKernel;
+using static SchoolAccount.Collect.Application.Actions.GetAction.GetActionMapper;
 
 namespace SchoolAccount.Collect.Application.Actions.GetAction;
 
@@ -32,12 +33,9 @@ public class GetActionHandler(
             );
         }
 
-        var response = new GetActionResponse
-        {
-            ActionName = actionId,
-            Timeline = TimelineMapper.Map(collectionDates),
-            GuidanceUrl = GetGuidanceUrl(actionId),
-        };
+        Uri? guidanceUrl = GetGuidanceUrl(actionId);
+
+        GetActionResponse response = MapToGetActionResponse(actionId, collectionDates, guidanceUrl);
 
         return Result.Success(response);
     }

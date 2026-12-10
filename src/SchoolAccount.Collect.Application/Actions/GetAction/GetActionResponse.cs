@@ -3,8 +3,12 @@ namespace SchoolAccount.Collect.Application.Actions.GetAction;
 public sealed class GetActionResponse
 {
     public required string ActionName { get; init; }
+
     public required List<Phase> Timeline { get; init; }
+
     public Uri? GuidanceUrl { get; init; }
+
+    public PhaseState CurrentState { get; init; }
 }
 
 public sealed record Phase
@@ -18,6 +22,8 @@ public sealed record Phase
 
 public enum PhaseState
 {
-    Open = 1,
-    Close = 2,
+    Upcoming = 1,
+    Familiarisation = 2,
+    Open = 3,
+    Close = 4,
 }
