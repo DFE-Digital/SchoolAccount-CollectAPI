@@ -5,7 +5,6 @@ using SchoolAccount.Collect.Application.Abstractions.Data;
 using SchoolAccount.Collect.Application.Actions.GetAction;
 using SchoolAccount.Collect.Application.Configuration;
 using SchoolAccount.Collect.Application.Shared;
-using SchoolAccount.Collect.SharedKernel;
 using Shouldly;
 
 namespace SchoolAccount.Collect.Application.UnitTests.Actions.GetAction;
@@ -68,7 +67,8 @@ public class GetActionHandlerTests
         var expected = GetActionMapper.MapToGetActionResponse(
             _actionId,
             ActionTimelineCalculator.Calculate(actionDates, _now),
-            new Uri(_expectedGuidanceUrl)
+            new Uri(_expectedGuidanceUrl),
+            interested: true
         );
 
         // Act
@@ -79,6 +79,7 @@ public class GetActionHandlerTests
         result.Value.ActionName.ShouldBe(expected.ActionName);
         result.Value.GuidanceUrl.ShouldBe(expected.GuidanceUrl);
         result.Value.CurrentState.ShouldBe(expected.CurrentState);
+        result.Value.Interested.ShouldBe(expected.Interested);
         result
             .Value.Timeline.Select(phase => (phase.Key, phase.State, phase.DateFrom.ToString("O")))
             .ShouldBe(
@@ -135,23 +136,38 @@ public class GetActionHandlerTests
     }
 
     [Fact]
-    public async Task Handler_returns_not_found_when_action_dates_cannot_be_found()
+    public async Task Handler_returns_interested_when_the_action_has_dates()
     {
         // Arrange
-        var query = CreateQuery();
+        _actionDatesReader
+            .GetActionDates(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(CreateActionDates());
 
+        // Act
+        var result = await _handler.Handle(CreateQuery(), CancellationToken.None);
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.Interested.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Handler_returns_not_interested_with_an_empty_timeline_when_the_action_has_no_dates()
+    {
+        // Arrange
         _actionDatesReader
             .GetActionDates(Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(null as ActionDates);
 
         // Act
-        var result = await _handler.Handle(query, CancellationToken.None);
+        var result = await _handler.Handle(CreateQuery(), CancellationToken.None);
 
         // Assert
-        result.IsFailure.ShouldBeTrue();
-        result.Error.Type.ShouldBe(ErrorType.NotFound);
-        result.Error.Code.ShouldBe("GetAction");
-        result.Error.Description.ShouldBe($"No dates were found for action: {_actionId}");
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.ActionName.ShouldBe(_actionId);
+        result.Value.Interested.ShouldBeFalse();
+        result.Value.Timeline.ShouldBeEmpty();
+        result.Value.CurrentState.ShouldBe(PhaseState.Upcoming);
     }
 
     [Theory]

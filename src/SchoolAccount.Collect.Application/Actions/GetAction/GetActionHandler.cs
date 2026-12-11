@@ -22,18 +22,15 @@ public class GetActionHandler(
 
         var actionDates = await actionDatesReader.GetActionDates(actionId, cancellationToken);
 
-        if (actionDates is null)
-        {
-            return Result.Failure<GetActionResponse>(
-                Error.NotFound("GetAction", $"No dates were found for action: {actionId}")
-            );
-        }
-
         var guidanceUrl = GetGuidanceUrl(actionId);
 
-        var timeline = ActionTimelineCalculator.Calculate(actionDates, timeProvider.GetUtcNow());
+        var timeline = actionDates is null
+            ? ActionTimeline.Empty
+            : ActionTimelineCalculator.Calculate(actionDates, timeProvider.GetUtcNow());
 
-        var response = MapToGetActionResponse(actionId, timeline, guidanceUrl);
+        var interested = actionDates is not null;
+
+        var response = MapToGetActionResponse(actionId, timeline, guidanceUrl, interested);
 
         return Result.Success(response);
     }

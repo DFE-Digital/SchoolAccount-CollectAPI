@@ -19,7 +19,8 @@ public class GetActionMapperTests
         var response = GetActionMapper.MapToGetActionResponse(
             _actionId,
             CreateTimeline(),
-            _guidanceUrl
+            _guidanceUrl,
+            interested: true
         );
 
         // Assert
@@ -33,7 +34,8 @@ public class GetActionMapperTests
         var response = GetActionMapper.MapToGetActionResponse(
             _actionId,
             CreateTimeline(),
-            _guidanceUrl
+            _guidanceUrl,
+            interested: true
         );
 
         // Assert
@@ -59,7 +61,12 @@ public class GetActionMapperTests
         };
 
         // Act
-        var response = GetActionMapper.MapToGetActionResponse(_actionId, timeline, _guidanceUrl);
+        var response = GetActionMapper.MapToGetActionResponse(
+            _actionId,
+            timeline,
+            _guidanceUrl,
+            interested: true
+        );
 
         // Assert
         response.CurrentState.ShouldBe(currentState);
@@ -82,10 +89,32 @@ public class GetActionMapperTests
         );
 
         // Act
-        var response = GetActionMapper.MapToGetActionResponse(_actionId, timeline, _guidanceUrl);
+        var response = GetActionMapper.MapToGetActionResponse(
+            _actionId,
+            timeline,
+            _guidanceUrl,
+            interested: true
+        );
 
         // Assert
         Format(response.Timeline.ShouldHaveSingleItem().DateFrom).ShouldBe(expectedDate);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Uses_the_given_interested_flag(bool interested)
+    {
+        // Act
+        var response = GetActionMapper.MapToGetActionResponse(
+            _actionId,
+            CreateTimeline(),
+            _guidanceUrl,
+            interested
+        );
+
+        // Assert
+        response.Interested.ShouldBe(interested);
     }
 
     [Fact]
@@ -95,7 +124,8 @@ public class GetActionMapperTests
         var response = GetActionMapper.MapToGetActionResponse(
             _actionId,
             CreateTimeline(),
-            _guidanceUrl
+            _guidanceUrl,
+            interested: true
         );
 
         // Assert
@@ -109,7 +139,8 @@ public class GetActionMapperTests
         var response = GetActionMapper.MapToGetActionResponse(
             _actionId,
             CreateTimeline(),
-            guidanceUrl: null
+            guidanceUrl: null,
+            interested: true
         );
 
         // Assert

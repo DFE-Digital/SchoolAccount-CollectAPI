@@ -142,23 +142,6 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
             );
     }
 
-    [Fact]
-    public async Task Action_endpoint_should_return_not_found_when_handler_cannot_find_action()
-    {
-        // Arrange
-        HandlerReturns(
-            Result.Failure<GetActionResponse>(
-                Error.NotFound("GetAction", $"No dates were found for action: {_actionId}")
-            )
-        );
-
-        // Act
-        var response = await PostAction(_actionId);
-
-        // Assert
-        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
-    }
-
     [Theory]
     [InlineData("%20")]
     [InlineData("%20%20%20")]

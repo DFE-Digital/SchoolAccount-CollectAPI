@@ -9,7 +9,8 @@ public static class GetActionMapper
     public static GetActionResponse MapToGetActionResponse(
         string actionId,
         ActionTimeline timeline,
-        Uri? guidanceUrl
+        Uri? guidanceUrl,
+        bool interested
     )
     {
         return new GetActionResponse
@@ -18,6 +19,7 @@ public static class GetActionMapper
             Timeline = timeline.Phases.Select(ToPhase).ToList(),
             GuidanceUrl = guidanceUrl,
             CurrentState = timeline.CurrentState,
+            Interested = interested,
         };
     }
 
