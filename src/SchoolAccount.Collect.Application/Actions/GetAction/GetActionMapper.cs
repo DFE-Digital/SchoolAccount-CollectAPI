@@ -34,10 +34,6 @@ public static class GetActionMapper
         ];
     }
 
-    /// <summary>
-    /// Anchors each date to Europe/London, so the response always carries the London offset (GMT or
-    /// BST) for that date, whatever offset it was stored with.
-    /// </summary>
     private static Phase ToPhase(string key, DateTimeOffset dateFrom, PhaseState state)
     {
         return new Phase
