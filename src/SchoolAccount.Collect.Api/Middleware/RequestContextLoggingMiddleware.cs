@@ -17,10 +17,7 @@ public class RequestContextLoggingMiddleware(RequestDelegate next)
 
     private static string GetCorrelationId(HttpContext context)
     {
-        context.Request.Headers.TryGetValue(
-            _correlationIdHeaderName,
-            out StringValues correlationId
-        );
+        context.Request.Headers.TryGetValue(_correlationIdHeaderName, out var correlationId);
 
         return correlationId.FirstOrDefault() ?? context.TraceIdentifier;
     }

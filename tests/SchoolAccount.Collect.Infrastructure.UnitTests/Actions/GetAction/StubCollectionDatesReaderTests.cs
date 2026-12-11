@@ -14,7 +14,7 @@ public class StubCollectionDatesReaderTests
     public async Task Returns_collection_dates_for_any_action(string actionId)
     {
         // Act
-        CollectionDates? collectionDates = await _reader.GetCollectionDates(
+        var collectionDates = await _reader.GetCollectionDates(
             actionId,
             TestContext.Current.CancellationToken
         );
@@ -27,7 +27,7 @@ public class StubCollectionDatesReaderTests
     public async Task Returns_dates_in_timeline_order()
     {
         // Act
-        CollectionDates? collectionDates = await _reader.GetCollectionDates(
+        var collectionDates = await _reader.GetCollectionDates(
             "SchoolCensus2026_Autumn",
             TestContext.Current.CancellationToken
         );

@@ -22,9 +22,9 @@ internal sealed class GetStatusesByActionEndpoint : IEndpoint
                     CancellationToken cancellationToken
                 ) =>
                 {
-                    GetStatusesByActionQuery query = request.ToQuery(actionId);
+                    var query = request.ToQuery(actionId);
 
-                    Result<StatusResponse> result = await handler.Handle(query, cancellationToken);
+                    var result = await handler.Handle(query, cancellationToken);
 
                     return result.Match(Results.Ok, CustomResults.Problem);
                 }

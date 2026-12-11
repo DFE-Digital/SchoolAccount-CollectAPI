@@ -45,12 +45,12 @@ public class GetCensusActionsRequestTests
         };
 
         // Act
-        GetCensusActionsQuery query = request.ToQuery();
+        var query = request.ToQuery();
 
         // Assert
-        UserDetails userDetails = query.Request.UserDetails;
-        OrgDetails orgDetails = userDetails.OrgDetails[0];
-        Organisation firstOrganisation = request.User.Organisations[0];
+        var userDetails = query.Request.UserDetails;
+        var orgDetails = userDetails.OrgDetails[0];
+        var firstOrganisation = request.User.Organisations[0];
 
         query.Request.CensusId.ShouldBe(request.CensusId);
         userDetails.Id.ShouldBe(request.User.Id);

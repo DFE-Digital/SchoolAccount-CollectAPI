@@ -4,7 +4,7 @@
 ASP.NET Core 10, C# 14, Entity Framework Core.
 
 ## Language & Style
-- Favor explicit typing — only use `var` when the type is evident from the right-hand side
+- Use `var` for local variables (enforced by .editorconfig)
 - Make types `internal sealed` by default unless there's a reason for public/unsealed
 - Use `is null` / `is not null` instead of `== null` / `!= null`
 - Prefer `record` types for immutable data

@@ -34,14 +34,14 @@ public class GetActionHandlerTests
     public async Task Handler_returns_action_name_from_request()
     {
         // Arrange
-        GetActionQuery query = CreateQuery();
+        var query = CreateQuery();
 
         _collectionDatesReader
             .GetCollectionDates(Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(CreateCollectionDates());
 
         // Act
-        Result<GetActionResponse> result = await _handler.Handle(query, CancellationToken.None);
+        var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
         result.IsSuccess.ShouldBeTrue();
@@ -52,8 +52,8 @@ public class GetActionHandlerTests
     public async Task Handler_returns_response_mapped_from_collection_dates()
     {
         // Arrange
-        GetActionQuery query = CreateQuery();
-        CollectionDates collectionDates = CreateCollectionDates();
+        var query = CreateQuery();
+        var collectionDates = CreateCollectionDates();
 
         _collectionDatesReader
             .GetCollectionDates(Arg.Any<string>(), Arg.Any<CancellationToken>())
@@ -69,7 +69,7 @@ public class GetActionHandlerTests
         );
 
         // Act
-        Result<GetActionResponse> result = await _handler.Handle(query, CancellationToken.None);
+        var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
         result.IsSuccess.ShouldBeTrue();
@@ -83,7 +83,7 @@ public class GetActionHandlerTests
     public async Task Handler_reads_collection_dates_for_the_requested_action()
     {
         // Arrange
-        GetActionQuery query = CreateQuery();
+        var query = CreateQuery();
         using var cancellationTokenSource = new CancellationTokenSource();
 
         _collectionDatesReader
@@ -103,14 +103,14 @@ public class GetActionHandlerTests
     public async Task Handler_returns_not_found_when_collection_dates_cannot_be_found()
     {
         // Arrange
-        GetActionQuery query = CreateQuery();
+        var query = CreateQuery();
 
         _collectionDatesReader
             .GetCollectionDates(Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(null as CollectionDates);
 
         // Act
-        Result<GetActionResponse> result = await _handler.Handle(query, CancellationToken.None);
+        var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
         result.IsFailure.ShouldBeTrue();
@@ -133,7 +133,7 @@ public class GetActionHandlerTests
     )
     {
         // Arrange
-        GetActionQuery query = CreateQuery();
+        var query = CreateQuery();
 
         _collectionDatesReader
             .GetCollectionDates(Arg.Any<string>(), Arg.Any<CancellationToken>())
@@ -141,7 +141,7 @@ public class GetActionHandlerTests
         _guidanceSettings.Value.Returns(new GuidanceSettings { BaseUrl = configuredBase });
 
         // Act
-        Result<GetActionResponse> result = await _handler.Handle(query, CancellationToken.None);
+        var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
         result.IsSuccess.ShouldBeTrue();

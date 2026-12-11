@@ -14,7 +14,7 @@ public class AzureAppConfigurationExtensionsTests
     public void Does_not_register_the_refresh_services_when_app_configuration_is_disabled()
     {
         // Arrange
-        WebApplicationBuilder builder = CreateBuilder(enabled: false);
+        var builder = CreateBuilder(enabled: false);
 
         // Act
         builder.AddConfiguredAzureAppConfiguration();
@@ -29,10 +29,10 @@ public class AzureAppConfigurationExtensionsTests
     public void Loads_app_configuration_when_it_is_enabled()
     {
         // Arrange
-        WebApplicationBuilder builder = CreateBuilder(enabled: true);
+        var builder = CreateBuilder(enabled: true);
 
         // Act
-        InvalidOperationException exception = Should.Throw<InvalidOperationException>(
+        var exception = Should.Throw<InvalidOperationException>(
             builder.AddConfiguredAzureAppConfiguration
         );
 
@@ -42,9 +42,7 @@ public class AzureAppConfigurationExtensionsTests
 
     private static WebApplicationBuilder CreateBuilder(bool enabled)
     {
-        WebApplicationBuilder builder = WebApplication.CreateEmptyBuilder(
-            new WebApplicationOptions()
-        );
+        var builder = WebApplication.CreateEmptyBuilder(new WebApplicationOptions());
 
         builder.Configuration.AddInMemoryCollection(
             new Dictionary<string, string?> { [_enabledKey] = enabled.ToString() }

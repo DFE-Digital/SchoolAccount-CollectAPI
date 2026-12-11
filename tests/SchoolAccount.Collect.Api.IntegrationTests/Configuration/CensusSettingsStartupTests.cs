@@ -11,7 +11,7 @@ public class CensusSettingsStartupTests(WebApplicationFactory<Program> factory)
     public void Startup_fails_when_the_census_connection_string_is_missing()
     {
         // Arrange
-        WebApplicationFactory<Program> configuredFactory = factory.WithWebHostBuilder(builder =>
+        var configuredFactory = factory.WithWebHostBuilder(builder =>
             builder.ConfigureAppConfiguration(
                 (_, config) =>
                     config.AddInMemoryCollection(
@@ -21,7 +21,7 @@ public class CensusSettingsStartupTests(WebApplicationFactory<Program> factory)
         );
 
         // Act & Assert
-        OptionsValidationException exception = Should.Throw<OptionsValidationException>(() =>
+        var exception = Should.Throw<OptionsValidationException>(() =>
             configuredFactory.CreateClient()
         );
         exception.Message.ShouldContain("ConnectionString");

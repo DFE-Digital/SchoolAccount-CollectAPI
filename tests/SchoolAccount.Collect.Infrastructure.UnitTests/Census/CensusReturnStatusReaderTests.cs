@@ -21,10 +21,10 @@ public class CensusReturnStatusReaderTests
     public async Task Census_statuses_without_laestabs_return_the_current_open_census()
     {
         // Arrange
-        CensusReturnStatusReader reader = CreateReader();
+        var reader = CreateReader();
 
         // Act
-        CensusReturn result = await reader.GetCensusReturnStatuses(
+        var result = await reader.GetCensusReturnStatuses(
             [],
             TestContext.Current.CancellationToken
         );
@@ -39,10 +39,10 @@ public class CensusReturnStatusReaderTests
     public async Task Action_statuses_without_laestabs_return_the_requested_action()
     {
         // Arrange
-        CensusReturnStatusReader reader = CreateReader();
+        var reader = CreateReader();
 
         // Act
-        CensusReturn result = await reader.GetCensusReturnStatuses(
+        var result = await reader.GetCensusReturnStatuses(
             [],
             "SchoolCensus2027_Spring",
             TestContext.Current.CancellationToken
@@ -56,9 +56,7 @@ public class CensusReturnStatusReaderTests
 
     private static CensusReturnStatusReader CreateReader()
     {
-        IOptionsSnapshot<CensusSettings> censusSettings = Substitute.For<
-            IOptionsSnapshot<CensusSettings>
-        >();
+        var censusSettings = Substitute.For<IOptionsSnapshot<CensusSettings>>();
         censusSettings.Value.Returns(_censusSettings);
 
         return new CensusReturnStatusReader(

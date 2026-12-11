@@ -27,8 +27,8 @@ public static class OpenApiExtensions
     /// </summary>
     public static string? CreateSliceSchemaReferenceId(JsonTypeInfo typeInfo)
     {
-        string? defaultId = OpenApiOptions.CreateDefaultSchemaReferenceId(typeInfo);
-        string? typeNamespace = typeInfo.Type.Namespace;
+        var defaultId = OpenApiOptions.CreateDefaultSchemaReferenceId(typeInfo);
+        var typeNamespace = typeInfo.Type.Namespace;
 
         if (
             defaultId is null
@@ -39,7 +39,7 @@ public static class OpenApiExtensions
             return defaultId;
         }
 
-        string slice = typeNamespace[(typeNamespace.LastIndexOf('.') + 1)..];
+        var slice = typeNamespace[(typeNamespace.LastIndexOf('.') + 1)..];
 
         if (
             slice == _sharedNamespaceSegment

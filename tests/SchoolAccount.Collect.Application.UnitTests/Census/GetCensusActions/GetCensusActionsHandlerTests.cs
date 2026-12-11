@@ -16,7 +16,7 @@ public class GetCensusActionsHandlerTests
     public async Task Handler_takes_a_request_model_and_returns_a_response_model()
     {
         // Arrange
-        GetCensusActionsQuery query = CreateQuery();
+        var query = CreateQuery();
 
         _returnStatusReader
             .GetReturnStatusCode(Arg.Any<string>(), Arg.Any<CancellationToken>())
@@ -24,10 +24,10 @@ public class GetCensusActionsHandlerTests
 
         var handler = new GetCensusActionsHandler(_returnStatusReader);
 
-        CensusActionsResponse censusResponse = StubbedCensusResponse.Create();
+        var censusResponse = StubbedCensusResponse.Create();
 
         // Act
-        Result<CensusActionsResponse> result = await handler.Handle(query, CancellationToken.None);
+        var result = await handler.Handle(query, CancellationToken.None);
 
         // Assert
         result.IsSuccess.ShouldBeTrue();
@@ -47,7 +47,7 @@ public class GetCensusActionsHandlerTests
     public async Task Handler_uses_database_when_database_is_enabled()
     {
         // Arrange
-        GetCensusActionsQuery query = CreateQuery();
+        var query = CreateQuery();
 
         _returnStatusReader
             .GetReturnStatusCode(Arg.Any<string>(), Arg.Any<CancellationToken>())
@@ -56,7 +56,7 @@ public class GetCensusActionsHandlerTests
         var handler = new GetCensusActionsHandler(_returnStatusReader);
 
         // Act
-        Result<CensusActionsResponse> result = await handler.Handle(query, CancellationToken.None);
+        var result = await handler.Handle(query, CancellationToken.None);
 
         // Assert
         result.IsSuccess.ShouldBeTrue();

@@ -17,9 +17,9 @@ public sealed class GetStatusesByActionQueryHandler(
         CancellationToken cancellationToken
     )
     {
-        string actionId = getStatusesByActionQuery.ActionId;
+        var actionId = getStatusesByActionQuery.ActionId;
 
-        CollectionDates? collectionDates = await collectionDatesReader.GetCollectionDates(
+        var collectionDates = await collectionDatesReader.GetCollectionDates(
             actionId,
             cancellationToken
         );
@@ -36,15 +36,12 @@ public sealed class GetStatusesByActionQueryHandler(
             .Where(x => !string.IsNullOrEmpty(x))
             .ToList();
 
-        CensusReturn censusReturn = await returnStatusReader.GetCensusReturnStatuses(
+        var censusReturn = await returnStatusReader.GetCensusReturnStatuses(
             laestabs,
             actionId,
             cancellationToken
         );
-        StatusResponse response = StatusResponseMapper.Map(
-            getStatusesByActionQuery.OrgDetails,
-            censusReturn
-        );
+        var response = StatusResponseMapper.Map(getStatusesByActionQuery.OrgDetails, censusReturn);
         return Result.Success(response);
     }
 }

@@ -17,10 +17,10 @@ public class LondonTimeTests
     public void Input_time_and_LondonTime_match(string input)
     {
         // Arrange
-        DateTime inputDateTime = ParseInput(input);
+        var inputDateTime = ParseInput(input);
 
         // Act
-        DateTimeOffset londonTime = inputDateTime.ToLondonTime();
+        var londonTime = inputDateTime.ToLondonTime();
 
         // Assert
         londonTime.DateTime.ShouldBe(inputDateTime);
@@ -34,10 +34,10 @@ public class LondonTimeTests
     public void LondonTime_has_an_hour_offset_during_British_Summer_Time(string input)
     {
         // Arrange
-        DateTime inputDateTime = ParseInput(input);
+        var inputDateTime = ParseInput(input);
 
         // Act
-        DateTimeOffset londonTime = inputDateTime.ToLondonTime();
+        var londonTime = inputDateTime.ToLondonTime();
 
         // Assert
         londonTime.Offset.ShouldBe(TimeSpan.FromHours(1));
@@ -50,10 +50,10 @@ public class LondonTimeTests
     public void LondonTime_does_not_have_an_offset_outside_of_British_Summer_Time(string input)
     {
         // Arrange
-        DateTime inputDateTime = ParseInput(input);
+        var inputDateTime = ParseInput(input);
 
         // Act
-        DateTimeOffset londonTime = inputDateTime.ToLondonTime();
+        var londonTime = inputDateTime.ToLondonTime();
 
         // Assert
         londonTime.Offset.ShouldBe(TimeSpan.FromHours(0));

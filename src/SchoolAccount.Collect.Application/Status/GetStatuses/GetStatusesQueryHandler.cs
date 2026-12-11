@@ -19,14 +19,12 @@ public sealed class GetStatusesQueryHandler(ICensusReturnStatusReader returnStat
             .Where(x => !string.IsNullOrEmpty(x))
             .ToList();
 
-        CensusReturn censusReturn = await returnStatusReader.GetCensusReturnStatuses(
+        var censusReturn = await returnStatusReader.GetCensusReturnStatuses(
             laestabs,
             cancellationToken
         );
         var responseBuilder = new StatusResponseBuilder(censusReturn);
-        StatusResponse response = responseBuilder.BuildResponse(
-            getStatusesQuery.Request.OrgDetails
-        );
+        var response = responseBuilder.BuildResponse(getStatusesQuery.Request.OrgDetails);
         return await Task.FromResult(Result.Success(response));
     }
 }

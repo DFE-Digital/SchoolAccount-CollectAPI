@@ -9,7 +9,7 @@ public static class ConfigurationExtensions
     )
     {
         IConfiguration configuration = configurationBuilder.Build();
-        string endpoint =
+        var endpoint =
             configuration["AzureAppConfiguration:Endpoint"]
             ?? throw new InvalidOperationException(
                 "The setting `AzureAppConfiguration:Endpoint` was not found."

@@ -17,12 +17,12 @@ public class CensusReturnStatusReader(
     public async Task<int?> GetReturnStatusCode(string laestab, CancellationToken cancellationToken)
     {
         await using var connection = new SqlConnection(_censusSettings.ConnectionString);
-        string sql =
+        var sql =
             "SELECT ReturnStatusCode FROM CollectStateLedger.dbo.CollectReturnStatus WHERE LAEStab = @laestab AND Collection = @collection ORDER BY UpdatedAt DESC";
 
         logger.ExecutingReturnStatusQuery(_censusSettings.CurrentOpenCensus, sql);
 
-        int? returnStatusCode = await connection.ExecuteScalarAsync<int?>(
+        var returnStatusCode = await connection.ExecuteScalarAsync<int?>(
             new CommandDefinition(
                 sql,
                 new { LAEStab = laestab, Collection = _censusSettings.CurrentOpenCensus },
@@ -52,7 +52,7 @@ public class CensusReturnStatusReader(
         }
 
         await using var connection = new SqlConnection(_censusSettings.ConnectionString);
-        string sql =
+        var sql =
             @"
             SELECT ReturnStatusCode, Errors, Queries, UpdatedAt, LAEStab
             FROM (
@@ -77,7 +77,7 @@ public class CensusReturnStatusReader(
             sql
         );
 
-        IEnumerable<StatusRow> result = await connection.QueryAsync<StatusRow>(sql, queryParams);
+        var result = await connection.QueryAsync<StatusRow>(sql, queryParams);
         censusReturn.StatusRows = result.ToList();
 
         logger.CompletedCensusReturnStatusQuery(censusReturn.StatusRows.Count);
@@ -99,7 +99,7 @@ public class CensusReturnStatusReader(
         }
 
         await using var connection = new SqlConnection(_censusSettings.ConnectionString);
-        string sql =
+        var sql =
             @"
                 SELECT ReturnStatusCode, Errors, Queries, UpdatedAt, LAEStab
                 FROM (
@@ -118,7 +118,7 @@ public class CensusReturnStatusReader(
 
         logger.ExecutingCensusReturnStatusQuery(laestabs.Count, actionId, sql);
 
-        IEnumerable<StatusRow> result = await connection.QueryAsync<StatusRow>(sql, queryParams);
+        var result = await connection.QueryAsync<StatusRow>(sql, queryParams);
         censusReturn.StatusRows = result.ToList();
 
         logger.CompletedCensusReturnStatusQuery(censusReturn.StatusRows.Count);
