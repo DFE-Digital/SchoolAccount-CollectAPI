@@ -4,16 +4,16 @@
 ### Get action
 # Returns the action's timeline and guidance URL ({Guidance:BaseUrl}/{actionId}.json).
 # The timeline uses stubbed dates unless CollectionDates:UseDatabase is true.
-GET {{API_HostAddress}}/actions/{{Action_Id}}
+POST {{API_HostAddress}}/actions/{{Action_Id}}
 Accept: application/json
 
 ### Get action that does not exist
 # Returns 404 when CollectionDates:UseDatabase is true. The stub returns dates for any action.
-GET {{API_HostAddress}}/actions/unknown-action
+POST {{API_HostAddress}}/actions/unknown-action
 Accept: application/json
 
 ### Validation error for GetAction with a blank action id
-GET {{API_HostAddress}}/actions/%20
+POST {{API_HostAddress}}/actions/%20
 Accept: application/json
 
 ### Get statuses by action for school with Single School
