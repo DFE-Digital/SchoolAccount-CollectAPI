@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -9,6 +10,7 @@ using SchoolAccount.Collect.Application.Abstractions.Messaging;
 using SchoolAccount.Collect.Application.Actions.GetAction;
 using SchoolAccount.Collect.SharedKernel;
 using Shouldly;
+using static SchoolAccount.Collect.Application.Actions.GetAction.PhaseState;
 
 namespace SchoolAccount.Collect.Api.IntegrationTests.Endpoints.Actions.GetAction;
 
@@ -46,91 +48,47 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
     {
         // Arrange
         var stubbedActionResponse = CreateActionResponse(
-            PhaseState.Open,
-            new Phase
-            {
-                Key = "Upcoming",
-                State = PhaseState.Upcoming,
-                DateFrom = new DateTimeOffset(2025, 12, 1, 9, 0, 0, TimeSpan.Zero),
-            },
-            new Phase
-            {
-                Key = "Familiarisation",
-                State = PhaseState.Familiarisation,
-                DateFrom = new DateTimeOffset(2026, 1, 5, 9, 0, 0, TimeSpan.Zero),
-            },
-            new Phase
-            {
-                Key = "Open",
-                State = PhaseState.Open,
-                DateFrom = new DateTimeOffset(2026, 2, 10, 17, 0, 0, TimeSpan.Zero),
-            },
-            new Phase
-            {
-                Key = "Closed",
-                State = PhaseState.Close,
-                DateFrom = new DateTimeOffset(2026, 3, 20, 23, 59, 0, TimeSpan.Zero),
-            }
+            Open,
+            CreatePhase("Upcoming", Upcoming, "2025-12-01T09:00:00+00:00"),
+            CreatePhase("Familiarisation", Familiarisation, "2026-01-05T09:00:00+00:00"),
+            CreatePhase("Open", Open, "2026-02-10T17:00:00+00:00"),
+            CreatePhase("Closed", Close, "2026-06-20T23:59:00+01:00")
         );
 
-        _handler
-            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
-            .Returns(Result.Success(stubbedActionResponse));
+        HandlerReturns(Result.Success(stubbedActionResponse));
 
         // Act
-        var response = await _client.PostAsync(
-            $"/actions/{_actionId}",
-            content: null,
-            _cancellationToken
-        );
+        var response = await PostAction(_actionId);
 
         // Assert
-        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var result = await ReadActionResponse(response);
 
-        var result = await response.Content.ReadFromJsonAsync<GetActionResponse>(
-            _jsonOptions,
-            _cancellationToken
-        );
-
-        result.ShouldNotBeNull();
         result.ActionName.ShouldBe(stubbedActionResponse.ActionName);
         result.GuidanceUrl.ShouldBe(stubbedActionResponse.GuidanceUrl);
         result.CurrentState.ShouldBe(stubbedActionResponse.CurrentState);
 
-        // Phase is a record, so the timeline can be compared element-by-element by value.
-        result.Timeline.ShouldBe(stubbedActionResponse.Timeline);
+        // DateTimeOffset equality ignores the offset, so compare the ISO 8601 text.
+        result.Timeline.Select(Describe).ShouldBe(stubbedActionResponse.Timeline.Select(Describe));
     }
 
     [Theory]
-    [InlineData(PhaseState.Upcoming)]
-    [InlineData(PhaseState.Familiarisation)]
-    [InlineData(PhaseState.Open)]
-    [InlineData(PhaseState.Close)]
+    [InlineData(Upcoming)]
+    [InlineData(Familiarisation)]
+    [InlineData(Open)]
+    [InlineData(Close)]
     public async Task Action_endpoint_should_return_current_state_from_handler(
         PhaseState currentState
     )
     {
         // Arrange
-        _handler
-            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
-            .Returns(Result.Success(CreateActionResponse(currentState)));
+        HandlerReturns(Result.Success(CreateActionResponse(currentState)));
 
         // Act
-        var response = await _client.PostAsync(
-            $"/actions/{_actionId}",
-            content: null,
-            _cancellationToken
-        );
+        var response = await PostAction(_actionId);
 
         // Assert
-        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var result = await ReadActionResponse(response);
 
-        var result = await response.Content.ReadFromJsonAsync<GetActionResponse>(
-            _jsonOptions,
-            _cancellationToken
-        );
-
-        result.ShouldNotBeNull();
         result.CurrentState.ShouldBe(currentState);
     }
 
@@ -138,16 +96,10 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
     public async Task Action_endpoint_should_pass_action_id_from_route_to_handler()
     {
         // Arrange
-        _handler
-            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
-            .Returns(Result.Success(CreateActionResponse(PhaseState.Open)));
+        HandlerReturns(Result.Success(CreateActionResponse(Open)));
 
         // Act
-        var response = await _client.PostAsync(
-            $"/actions/{_actionId}",
-            content: null,
-            _cancellationToken
-        );
+        var response = await PostAction(_actionId);
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
@@ -164,51 +116,75 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
     public async Task Action_endpoint_should_return_not_found_when_handler_cannot_find_action()
     {
         // Arrange
-        _handler
-            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
-            .Returns(
-                Result.Failure<GetActionResponse>(
-                    Error.NotFound(
-                        "GetAction",
-                        $"No collection dates were found for action: {_actionId}"
-                    )
+        HandlerReturns(
+            Result.Failure<GetActionResponse>(
+                Error.NotFound(
+                    "GetAction",
+                    $"No collection dates were found for action: {_actionId}"
                 )
-            );
+            )
+        );
 
         // Act
-        var response = await _client.PostAsync(
-            $"/actions/{_actionId}",
-            content: null,
-            _cancellationToken
-        );
+        var response = await PostAction(_actionId);
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 
-    [Fact]
-    public async Task Action_endpoint_should_return_error_message_for_blank_action_id()
+    [Theory]
+    [InlineData("%20")]
+    [InlineData("%20%20%20")]
+    [InlineData("%09")]
+    public async Task Action_endpoint_should_return_validation_problem_for_blank_action_id(
+        string blankActionId
+    )
     {
         // Act
-        var response = await _client.PostAsync("/actions/%20", content: null, _cancellationToken);
+        var response = await PostAction(blankActionId);
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        response.Content.Headers.ContentType?.MediaType.ShouldBe("application/problem+json");
 
-        var validationProblemDetails =
-            await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(_cancellationToken);
-        validationProblemDetails.ShouldNotBeNull();
-        validationProblemDetails.Title.ShouldBe("One or more validation errors occurred.");
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(
+            _cancellationToken
+        );
 
-        validationProblemDetails.Errors.Count.ShouldBe(1);
-        validationProblemDetails.Errors.ShouldContainKey("ActionId");
-        validationProblemDetails
-            .Errors["ActionId"]
-            .ShouldContain("The ActionId field is required.");
+        problem.ShouldNotBeNull();
+        problem.Status.ShouldBe(StatusCodes.Status400BadRequest);
+        problem.Title.ShouldBe("One or more validation errors occurred.");
+
+        var error = problem.Errors.ShouldHaveSingleItem();
+        error.Key.ShouldBe("ActionId");
+        error.Value.ShouldBe(["The ActionId field is required."]);
 
         await _handler
             .DidNotReceive()
             .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>());
+    }
+
+    private void HandlerReturns(Result<GetActionResponse> result)
+    {
+        _handler.Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>()).Returns(result);
+    }
+
+    private Task<HttpResponseMessage> PostAction(string actionId)
+    {
+        return _client.PostAsync($"/actions/{actionId}", content: null, _cancellationToken);
+    }
+
+    private async Task<GetActionResponse> ReadActionResponse(HttpResponseMessage response)
+    {
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        var result = await response.Content.ReadFromJsonAsync<GetActionResponse>(
+            _jsonOptions,
+            _cancellationToken
+        );
+
+        result.ShouldNotBeNull();
+        return result;
     }
 
     private static GetActionResponse CreateActionResponse(
@@ -223,5 +199,20 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
             GuidanceUrl = new Uri("https://example.test/guidance/test-action-id.json"),
             CurrentState = currentState,
         };
+    }
+
+    private static Phase CreatePhase(string key, PhaseState state, string dateFrom)
+    {
+        return new Phase
+        {
+            Key = key,
+            State = state,
+            DateFrom = DateTimeOffset.Parse(dateFrom, CultureInfo.InvariantCulture),
+        };
+    }
+
+    private static (string Key, PhaseState State, string DateFrom) Describe(Phase phase)
+    {
+        return (phase.Key, phase.State, phase.DateFrom.ToString("O", CultureInfo.InvariantCulture));
     }
 }
