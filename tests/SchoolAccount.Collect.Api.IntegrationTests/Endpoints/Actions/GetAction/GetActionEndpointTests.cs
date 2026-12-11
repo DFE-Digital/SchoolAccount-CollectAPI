@@ -45,7 +45,7 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
     public async Task Action_endpoint_should_return_action_response_for_valid_action_id()
     {
         // Arrange
-        GetActionResponse stubbedActionResponse = CreateActionResponse(
+        var stubbedActionResponse = CreateActionResponse(
             new Phase
             {
                 Key = "Open",
@@ -71,15 +71,12 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
             .Returns(Result.Success(stubbedActionResponse));
 
         // Act
-        HttpResponseMessage response = await _client.GetAsync(
-            $"/actions/{_actionId}",
-            _cancellationToken
-        );
+        var response = await _client.GetAsync($"/actions/{_actionId}", _cancellationToken);
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        GetActionResponse? result = await response.Content.ReadFromJsonAsync<GetActionResponse>(
+        var result = await response.Content.ReadFromJsonAsync<GetActionResponse>(
             _jsonOptions,
             _cancellationToken
         );
@@ -88,12 +85,12 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
         result.ActionName.ShouldBe(stubbedActionResponse.ActionName);
         result.GuidanceUrl.ShouldBe(stubbedActionResponse.GuidanceUrl);
 
-        Phase[] phases = result.Timeline.ToArray();
-        Phase[] stubbedPhases = stubbedActionResponse.Timeline.ToArray();
+        var phases = result.Timeline.ToArray();
+        var stubbedPhases = stubbedActionResponse.Timeline.ToArray();
 
         phases.Length.ShouldBe(stubbedPhases.Length);
 
-        for (int i = 0; i < stubbedPhases.Length; i++)
+        for (var i = 0; i < stubbedPhases.Length; i++)
         {
             phases[i].Key.ShouldBe(stubbedPhases[i].Key);
             phases[i].State.ShouldBe(stubbedPhases[i].State);
@@ -110,10 +107,7 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
             .Returns(Result.Success(CreateActionResponse()));
 
         // Act
-        HttpResponseMessage response = await _client.GetAsync(
-            $"/actions/{_actionId}",
-            _cancellationToken
-        );
+        var response = await _client.GetAsync($"/actions/{_actionId}", _cancellationToken);
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
@@ -142,10 +136,7 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
             );
 
         // Act
-        HttpResponseMessage response = await _client.GetAsync(
-            $"/actions/{_actionId}",
-            _cancellationToken
-        );
+        var response = await _client.GetAsync($"/actions/{_actionId}", _cancellationToken);
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
@@ -155,12 +146,12 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
     public async Task Action_endpoint_should_return_error_message_for_blank_action_id()
     {
         // Act
-        HttpResponseMessage response = await _client.GetAsync("/actions/%20", _cancellationToken);
+        var response = await _client.GetAsync("/actions/%20", _cancellationToken);
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
-        ValidationProblemDetails? validationProblemDetails =
+        var validationProblemDetails =
             await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(_cancellationToken);
         validationProblemDetails.ShouldNotBeNull();
         validationProblemDetails.Title.ShouldBe("One or more validation errors occurred.");

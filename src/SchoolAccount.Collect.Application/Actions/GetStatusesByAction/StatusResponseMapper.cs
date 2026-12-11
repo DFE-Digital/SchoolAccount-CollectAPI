@@ -28,7 +28,7 @@ public static class StatusResponseMapper
             };
         }
 
-        StatusRow? statusRow = censusReturn.StatusRows.FirstOrDefault(s =>
+        var statusRow = censusReturn.StatusRows.FirstOrDefault(s =>
             s.LAEStab == orgDetails.Laestab
         );
 

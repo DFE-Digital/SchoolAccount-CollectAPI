@@ -35,7 +35,7 @@ public class GetStatusesByActionQueryHandlerTests
     public async Task Correct_organisations_are_returned_from_valid_input()
     {
         // Arrange
-        GetStatusesByActionQuery query = CreateQuery(_actionId);
+        var query = CreateQuery(_actionId);
 
         _mockReturnStatusReader
             .GetCensusReturnStatuses(
@@ -58,7 +58,7 @@ public class GetStatusesByActionQueryHandlerTests
             );
 
         // Act
-        Result<StatusResponse> result = await _handler.Handle(query, CancellationToken.None);
+        var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
         result.IsSuccess.ShouldBeTrue();
@@ -71,13 +71,13 @@ public class GetStatusesByActionQueryHandlerTests
     public async Task Action_without_collection_dates_returns_not_found_without_querying_statuses()
     {
         // Arrange
-        GetStatusesByActionQuery query = CreateQuery("unknown-action-id");
+        var query = CreateQuery("unknown-action-id");
         _collectionDatesReader
             .GetCollectionDates("unknown-action-id", Arg.Any<CancellationToken>())
             .Returns(null as CollectionDates);
 
         // Act
-        Result<StatusResponse> result = await _handler.Handle(query, CancellationToken.None);
+        var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
         result.IsFailure.ShouldBeTrue();

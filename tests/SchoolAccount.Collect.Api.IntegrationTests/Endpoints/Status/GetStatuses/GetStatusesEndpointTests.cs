@@ -37,8 +37,8 @@ public class GetStatusesEndpointTests : IClassFixture<WebApplicationFactory<Prog
     public async Task Status_endpoint_should_return_status_response_with_required_parameters_for_valid_trust_school_input()
     {
         // Arrange
-        string id = "test-user-id";
-        string email = "test.user@email.com";
+        var id = "test-user-id";
+        var email = "test.user@email.com";
         var organisation = new Organisation
         {
             Id = "test-organisation-id",
@@ -75,22 +75,18 @@ public class GetStatusesEndpointTests : IClassFixture<WebApplicationFactory<Prog
             .Returns(Result.Success(stubbedStatusResponse));
 
         // Act
-        HttpResponseMessage response = await _client.PostAsJsonAsync(
-            "/status",
-            request,
-            CancellationToken.None
-        );
+        var response = await _client.PostAsJsonAsync("/status", request, CancellationToken.None);
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        StatusResponse result = await response.Content.ReadFromJsonAsync<StatusResponse>(
+        var result = await response.Content.ReadFromJsonAsync<StatusResponse>(
             CancellationToken.None
         );
 
         result.ShouldNotBeNull();
 
-        OrganisationResponse organisationResult = result.Details[0];
+        var organisationResult = result.Details[0];
         result.Details.Count.ShouldBe(1);
         organisationResult.Id.ShouldBe(stubbedStatusResponse.Details[0].Id);
         organisationResult.Name.ShouldBe(stubbedStatusResponse.Details[0].Name);
@@ -104,8 +100,8 @@ public class GetStatusesEndpointTests : IClassFixture<WebApplicationFactory<Prog
     [Fact]
     public async Task Status_endpoint_should_return_status_response_with_all_parameters_for_valid_academy_input()
     {
-        string id = "test-user-id";
-        string email = "test.user@email.com";
+        var id = "test-user-id";
+        var email = "test.user@email.com";
         var organisation = new Organisation
         {
             Id = "test-organisation-id",
@@ -160,22 +156,18 @@ public class GetStatusesEndpointTests : IClassFixture<WebApplicationFactory<Prog
             .Returns(Result.Success(stubbedStatusResponse));
 
         // Act
-        HttpResponseMessage response = await _client.PostAsJsonAsync(
-            "/status",
-            request,
-            CancellationToken.None
-        );
+        var response = await _client.PostAsJsonAsync("/status", request, CancellationToken.None);
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        StatusResponse result = await response.Content.ReadFromJsonAsync<StatusResponse>(
+        var result = await response.Content.ReadFromJsonAsync<StatusResponse>(
             CancellationToken.None
         );
 
         result.ShouldNotBeNull();
 
-        OrganisationResponse organisationResult = result.Details[0];
+        var organisationResult = result.Details[0];
         organisationResult.Id.ShouldBe(stubbedStatusResponse.Details[0].Id);
         organisationResult.Name.ShouldBe(stubbedStatusResponse.Details[0].Name);
         organisationResult.CategoryId.ShouldBe(stubbedStatusResponse.Details[0].CategoryId);
@@ -191,16 +183,12 @@ public class GetStatusesEndpointTests : IClassFixture<WebApplicationFactory<Prog
         var request = new { Organisations = new[] { new { } } };
 
         // Act
-        HttpResponseMessage response = await _client.PostAsJsonAsync(
-            "/status",
-            request,
-            CancellationToken.None
-        );
+        var response = await _client.PostAsJsonAsync("/status", request, CancellationToken.None);
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
-        ValidationProblemDetails? validationProblemDetails =
+        var validationProblemDetails =
             await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(
                 CancellationToken.None
             );
@@ -237,16 +225,12 @@ public class GetStatusesEndpointTests : IClassFixture<WebApplicationFactory<Prog
         var request = new { Organisations = new[] { new { Category = new { } } } };
 
         // Act
-        HttpResponseMessage response = await _client.PostAsJsonAsync(
-            "/status",
-            request,
-            CancellationToken.None
-        );
+        var response = await _client.PostAsJsonAsync("/status", request, CancellationToken.None);
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
-        ValidationProblemDetails? validationProblemDetails =
+        var validationProblemDetails =
             await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(
                 CancellationToken.None
             );
@@ -290,16 +274,12 @@ public class GetStatusesEndpointTests : IClassFixture<WebApplicationFactory<Prog
         };
 
         // Act
-        HttpResponseMessage response = await _client.PostAsJsonAsync(
-            "/status",
-            request,
-            CancellationToken.None
-        );
+        var response = await _client.PostAsJsonAsync("/status", request, CancellationToken.None);
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
-        ValidationProblemDetails? validationProblemDetails =
+        var validationProblemDetails =
             await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(
                 CancellationToken.None
             );

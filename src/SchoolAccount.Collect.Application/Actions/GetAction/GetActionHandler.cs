@@ -15,9 +15,9 @@ public class GetActionHandler(
         CancellationToken cancellationToken
     )
     {
-        string actionId = query.ActionId;
+        var actionId = query.ActionId;
 
-        CollectionDates? collectionDates = await collectionDatesReader.GetCollectionDates(
+        var collectionDates = await collectionDatesReader.GetCollectionDates(
             actionId,
             cancellationToken
         );
@@ -44,14 +44,14 @@ public class GetActionHandler(
 
     private Uri? GetGuidanceUrl(string actionId)
     {
-        string? baseUrl = guidanceSettings.Value.BaseUrl;
+        var baseUrl = guidanceSettings.Value.BaseUrl;
 
-        if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out Uri? baseUri))
+        if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out var baseUri))
         {
             return null;
         }
 
-        string directory = baseUri.AbsoluteUri.EndsWith('/')
+        var directory = baseUri.AbsoluteUri.EndsWith('/')
             ? baseUri.AbsoluteUri
             : $"{baseUri.AbsoluteUri}/";
 

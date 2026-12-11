@@ -15,7 +15,7 @@ public class StatusResponseBuilder(CensusReturn censusReturn)
 
     private OrganisationResponse CreateOrganisationResponse(OrgDetails orgDetails)
     {
-        bool interesting = !string.IsNullOrEmpty(orgDetails.Laestab);
+        var interesting = !string.IsNullOrEmpty(orgDetails.Laestab);
         return new OrganisationResponse
         {
             Id = orgDetails.Id,
@@ -30,7 +30,7 @@ public class StatusResponseBuilder(CensusReturn censusReturn)
 
     private List<Action> GetActions(string laestab)
     {
-        StatusRow? statusRow = censusReturn.StatusRows.FirstOrDefault(s => s.LAEStab == laestab);
+        var statusRow = censusReturn.StatusRows.FirstOrDefault(s => s.LAEStab == laestab);
         return
         [
             new Action

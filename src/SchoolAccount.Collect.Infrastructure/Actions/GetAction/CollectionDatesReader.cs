@@ -17,7 +17,7 @@ public class CollectionDatesReader(IOptionsSnapshot<CensusSettings> settings)
     )
     {
         await using var connection = new SqlConnection(_settings.ConnectionString);
-        string sql =
+        var sql =
             "SELECT OpenDate, DueDate, CloseDate FROM CollectStateLedger.dbo.CollectionDates WHERE Collection = @actionId";
 
         return await connection.QuerySingleOrDefaultAsync<CollectionDates>(

@@ -41,7 +41,7 @@ public class StatusDescriptionsTests
     )
     {
         // Arrange and Act
-        string statusDescription = StatusDescriptions.Get(returnCode);
+        var statusDescription = StatusDescriptions.Get(returnCode);
 
         // Assert
         statusDescription.ShouldBe(expectedDescription);
@@ -54,7 +54,7 @@ public class StatusDescriptionsTests
     public void Returns_unavailable_for_an_unknown_status_code(int returnCode)
     {
         // Arrange and Act
-        string statusDescription = StatusDescriptions.Get(returnCode);
+        var statusDescription = StatusDescriptions.Get(returnCode);
 
         // Assert
         statusDescription.ShouldBe(StatusDescriptions.Unavailable);

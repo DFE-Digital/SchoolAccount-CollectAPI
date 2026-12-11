@@ -13,7 +13,7 @@ public class GuidanceSettingsBindingTests(WebApplicationFactory<Program> factory
     public void Guidance_base_url_binds_from_configuration()
     {
         // Arrange
-        WebApplicationFactory<Program> configuredFactory = factory.WithWebHostBuilder(builder =>
+        var configuredFactory = factory.WithWebHostBuilder(builder =>
             builder.ConfigureAppConfiguration(
                 (_, config) =>
                     config.AddInMemoryCollection(
@@ -26,7 +26,7 @@ public class GuidanceSettingsBindingTests(WebApplicationFactory<Program> factory
         );
 
         // Act
-        GuidanceSettings settings = configuredFactory
+        var settings = configuredFactory
             .Services.GetRequiredService<IOptions<GuidanceSettings>>()
             .Value;
 

@@ -10,10 +10,10 @@ public class TimelineMapperTests
     public void Response_contains_open_due_and_closed_phases_in_order()
     {
         // Arrange
-        CollectionDates collectionDates = CreateCollectionDates();
+        var collectionDates = CreateCollectionDates();
 
         // Act
-        List<Phase> response = TimelineMapper.Map(collectionDates);
+        var response = TimelineMapper.Map(collectionDates);
 
         // Assert
         response.Select(phase => phase.Key).ShouldBe(["Open", "Due", "Closed"]);
@@ -23,10 +23,10 @@ public class TimelineMapperTests
     public void Phases_have_the_correct_states()
     {
         // Arrange
-        CollectionDates collectionDates = CreateCollectionDates();
+        var collectionDates = CreateCollectionDates();
 
         // Act
-        List<Phase> response = TimelineMapper.Map(collectionDates);
+        var response = TimelineMapper.Map(collectionDates);
 
         // Assert
         response
@@ -38,10 +38,10 @@ public class TimelineMapperTests
     public void Phase_dates_are_mapped_from_collection_dates_in_london_time()
     {
         // Arrange
-        CollectionDates collectionDates = CreateCollectionDates();
+        var collectionDates = CreateCollectionDates();
 
         // Act
-        List<Phase> response = TimelineMapper.Map(collectionDates);
+        var response = TimelineMapper.Map(collectionDates);
 
         // Assert
         response[0].DateFrom.ShouldBe(collectionDates.OpenDate.ToLondonTime());

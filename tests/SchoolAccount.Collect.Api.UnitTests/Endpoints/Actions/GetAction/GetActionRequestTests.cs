@@ -14,7 +14,7 @@ public class GetActionRequestTests
         var request = new GetActionRequest { ActionId = "test-action-id" };
 
         // Act
-        GetActionQuery query = request.ToQuery();
+        var query = request.ToQuery();
 
         // Assert
         query.ShouldNotBeNull();
@@ -28,7 +28,7 @@ public class GetActionRequestTests
         var request = new GetActionRequest { ActionId = "test-action-id" };
 
         // Act
-        bool isValid = TryValidate(request, out List<ValidationResult> results);
+        var isValid = TryValidate(request, out var results);
 
         // Assert
         isValid.ShouldBeTrue();
@@ -45,7 +45,7 @@ public class GetActionRequestTests
         var request = new GetActionRequest { ActionId = actionId! };
 
         // Act
-        bool isValid = TryValidate(request, out List<ValidationResult> results);
+        var isValid = TryValidate(request, out var results);
 
         // Assert
         isValid.ShouldBeFalse();

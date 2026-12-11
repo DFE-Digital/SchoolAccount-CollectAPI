@@ -20,7 +20,7 @@ public static class ServiceCollectionExtensions
         IHostEnvironment environment
     )
     {
-        TelemetryDestination destination = TelemetrySettings.From(configuration).Destination;
+        var destination = TelemetrySettings.From(configuration).Destination;
 
         switch (destination)
         {
