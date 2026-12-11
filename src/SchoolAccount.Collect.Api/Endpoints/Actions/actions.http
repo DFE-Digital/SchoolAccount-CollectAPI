@@ -31,7 +31,8 @@ Content-Type: application/json
 }
 
 ### Get action that does not exist
-# Returns 404 when CollectionDates:UseDatabase is true. The stub returns dates for any action.
+# When CollectionDates:UseDatabase is true, returns 200 with an empty timeline, currentState
+# Upcoming and interested false. The stub returns dates for any action.
 POST {{API_HostAddress}}/actions/unknown-action
 Accept: application/json
 Content-Type: application/json
