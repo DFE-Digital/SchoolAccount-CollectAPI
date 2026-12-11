@@ -9,7 +9,8 @@ public static class GetActionMapper
     public static GetActionResponse MapToGetActionResponse(
         string actionId,
         CollectionDates collectionDates,
-        Uri? guidanceUrl
+        Uri? guidanceUrl,
+        DateTimeOffset now
     )
     {
         var timeline = ToTimeline(collectionDates);
@@ -19,7 +20,7 @@ public static class GetActionMapper
             ActionName = actionId,
             Timeline = timeline,
             GuidanceUrl = guidanceUrl,
-            CurrentState = GetCurrentState(timeline, DateTimeOffset.UtcNow),
+            CurrentState = GetCurrentState(timeline, now),
         };
     }
 

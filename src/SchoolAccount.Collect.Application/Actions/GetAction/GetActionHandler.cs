@@ -8,7 +8,8 @@ namespace SchoolAccount.Collect.Application.Actions.GetAction;
 
 public class GetActionHandler(
     ICollectionDatesReader collectionDatesReader,
-    IOptionsSnapshot<GuidanceSettings> guidanceSettings
+    IOptionsSnapshot<GuidanceSettings> guidanceSettings,
+    TimeProvider timeProvider
 ) : IQueryHandler<GetActionQuery, GetActionResponse>
 {
     public async Task<Result<GetActionResponse>> Handle(
@@ -35,7 +36,8 @@ public class GetActionHandler(
 
         var guidanceUrl = GetGuidanceUrl(actionId);
 
-        var response = MapToGetActionResponse(actionId, collectionDates, guidanceUrl);
+        var utcNow = timeProvider.GetUtcNow();
+        var response = MapToGetActionResponse(actionId, collectionDates, guidanceUrl, utcNow);
 
         return Result.Success(response);
     }

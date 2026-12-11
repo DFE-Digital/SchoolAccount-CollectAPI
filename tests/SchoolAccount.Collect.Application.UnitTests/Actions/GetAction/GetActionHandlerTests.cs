@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using SchoolAccount.Collect.Application.Actions.GetAction;
 using SchoolAccount.Collect.Application.Configuration;
@@ -10,24 +11,25 @@ namespace SchoolAccount.Collect.Application.UnitTests.Actions.GetAction;
 public class GetActionHandlerTests
 {
     private const string _actionId = "test-action-id";
-
     private const string _guidanceBaseUrl = "https://example.test/guidance";
-
     private const string _expectedGuidanceUrl = "https://example.test/guidance/test-action-id.json";
 
+    private static readonly DateTimeOffset _now = new(2026, 3, 1, 12, 0, 0, TimeSpan.Zero);
+
+    // Dependencies, in the handler's constructor order
     private readonly ICollectionDatesReader _collectionDatesReader =
         Substitute.For<ICollectionDatesReader>();
-
     private readonly IOptionsSnapshot<GuidanceSettings> _guidanceSettings = Substitute.For<
         IOptionsSnapshot<GuidanceSettings>
     >();
+    private readonly FakeTimeProvider _timeProvider = new(_now);
 
     private readonly GetActionHandler _handler;
 
     public GetActionHandlerTests()
     {
         _guidanceSettings.Value.Returns(new GuidanceSettings());
-        _handler = new GetActionHandler(_collectionDatesReader, _guidanceSettings);
+        _handler = new GetActionHandler(_collectionDatesReader, _guidanceSettings, _timeProvider);
     }
 
     [Fact]
@@ -65,7 +67,8 @@ public class GetActionHandlerTests
         var expected = GetActionMapper.MapToGetActionResponse(
             _actionId,
             collectionDates,
-            new Uri(_expectedGuidanceUrl)
+            new Uri(_expectedGuidanceUrl),
+            _now
         );
 
         // Act
@@ -76,7 +79,39 @@ public class GetActionHandlerTests
         result.Value.ActionName.ShouldBe(expected.ActionName);
         result.Value.GuidanceUrl.ShouldBe(expected.GuidanceUrl);
         result.Value.CurrentState.ShouldBe(expected.CurrentState);
-        result.Value.Timeline.ShouldBe(expected.Timeline);
+        result
+            .Value.Timeline.Select(phase => (phase.Key, phase.State, phase.DateFrom.ToString("O")))
+            .ShouldBe(
+                expected.Timeline.Select(phase =>
+                    (phase.Key, phase.State, phase.DateFrom.ToString("O"))
+                )
+            );
+    }
+
+    [Theory]
+    [InlineData("2026-01-05T08:59:59+00:00", PhaseState.Upcoming)]
+    [InlineData("2026-01-05T09:00:00+00:00", PhaseState.Open)]
+    [InlineData("2026-06-20T22:59:00+00:00", PhaseState.Close)]
+    public async Task Handler_works_out_the_current_state_from_the_time_provider(
+        string now,
+        PhaseState expectedState
+    )
+    {
+        // Arrange
+        var timeProvider = new FakeTimeProvider(
+            DateTimeOffset.Parse(now, System.Globalization.CultureInfo.InvariantCulture)
+        );
+        var handler = new GetActionHandler(_collectionDatesReader, _guidanceSettings, timeProvider);
+        _collectionDatesReader
+            .GetCollectionDates(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(CreateCollectionDates());
+
+        // Act
+        var result = await handler.Handle(CreateQuery(), CancellationToken.None);
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.CurrentState.ShouldBe(expectedState);
     }
 
     [Fact]
@@ -152,7 +187,7 @@ public class GetActionHandlerTests
     public async Task Handler_escapes_the_action_id_in_the_guidance_url()
     {
         // Arrange
-        GetActionQuery query = new("action id/with spaces");
+        var query = new GetActionQuery("action id/with spaces");
 
         _collectionDatesReader
             .GetCollectionDates(Arg.Any<string>(), Arg.Any<CancellationToken>())
