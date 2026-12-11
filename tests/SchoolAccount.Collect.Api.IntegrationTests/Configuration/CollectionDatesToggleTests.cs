@@ -2,8 +2,11 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using SchoolAccount.Collect.Api.Endpoints.Shared;
+using SchoolAccount.Collect.Api.Endpoints.Status.GetStatuses;
+using SchoolAccount.Collect.Application.Abstractions.Data;
 using SchoolAccount.Collect.Application.Actions.GetAction;
-using SchoolAccount.Collect.Infrastructure.Actions.GetAction;
+using SchoolAccount.Collect.Infrastructure.Actions;
 using Shouldly;
 
 namespace SchoolAccount.Collect.Api.IntegrationTests.Configuration;
@@ -21,7 +24,7 @@ public class CollectionDatesToggleTests(WebApplicationFactory<Program> factory)
         using var scope = configuredFactory.Services.CreateScope();
 
         // Act
-        var reader = scope.ServiceProvider.GetRequiredService<ICollectionDatesReader>();
+        var reader = scope.ServiceProvider.GetRequiredService<IActionDatesReader>();
 
         // Assert
         reader.ShouldBeOfType(expectedReader);
@@ -35,7 +38,7 @@ public class CollectionDatesToggleTests(WebApplicationFactory<Program> factory)
         using var scope = configuredFactory.Services.CreateScope();
 
         // Act
-        var reader = scope.ServiceProvider.GetRequiredService<ICollectionDatesReader>();
+        var reader = scope.ServiceProvider.GetRequiredService<IActionDatesReader>();
 
         // Assert
         reader.ShouldBeOfType<StubCollectionDatesReader>();
@@ -48,8 +51,9 @@ public class CollectionDatesToggleTests(WebApplicationFactory<Program> factory)
         var client = WithUseDatabase("false").CreateClient();
 
         // Act
-        var response = await client.GetAsync(
+        var response = await client.PostAsJsonAsync(
             new Uri("/actions/SchoolCensus2026_Autumn", UriKind.Relative),
+            ValidUser(),
             TestContext.Current.CancellationToken
         );
 
@@ -59,7 +63,34 @@ public class CollectionDatesToggleTests(WebApplicationFactory<Program> factory)
         using var body = JsonDocument.Parse(
             await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)
         );
-        body.RootElement.GetProperty("timeline").GetArrayLength().ShouldBe(3);
+
+        var timeline = body.RootElement.GetProperty("timeline");
+        timeline.GetArrayLength().ShouldBe(3);
+        timeline[0].GetProperty("dateFrom").GetString().ShouldBe("2026-10-01T09:00:00+01:00");
+        timeline[1].GetProperty("dateFrom").GetString().ShouldBe("2026-10-28T17:00:00+00:00");
+    }
+
+    private static User ValidUser()
+    {
+        return new User
+        {
+            Id = "test-user-id",
+            Email = "test.user@email.com",
+            Organisations =
+            [
+                new Organisation
+                {
+                    Id = "test-organisation-id",
+                    Name = "test-organisation-name",
+                    Category = new Category
+                    {
+                        Id = "test-category-id",
+                        Name = "test-category-name",
+                    },
+                    Ukprn = "test-ukprn",
+                },
+            ],
+        };
     }
 
     private WebApplicationFactory<Program> WithUseDatabase(string? useDatabase)

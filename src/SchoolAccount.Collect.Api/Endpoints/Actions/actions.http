@@ -4,17 +4,87 @@
 ### Get action
 # Returns the action's timeline and guidance URL ({Guidance:BaseUrl}/{actionId}.json).
 # The timeline uses stubbed dates unless CollectionDates:UseDatabase is true.
-GET {{API_HostAddress}}/actions/{{Action_Id}}
+POST {{API_HostAddress}}/actions/{{Action_Id}}
 Accept: application/json
+Content-Type: application/json
+
+{
+  "id": "user-1",
+  "email": "test.user@email.com",
+  "organisations": [
+    {
+      "id": "2E774B32-E4DB-445B-B915-736C777FF5A4",
+      "name": "East Herrington Primary Academy",
+      "category": {
+        "id": "001",
+        "name": "Establishment"
+      },
+      "ukprn": "10037611",
+      "establishmentNumber": "2091",
+      "localAuthority": {
+        "id": "502EF2E9-2CA6-4905-9BF7-E80695BD5717",
+        "name": "SUNDERLAND CITY METROPOLITAN BOROUGH COUNCIL",
+        "code": "394"
+      }
+    }
+  ]
+}
 
 ### Get action that does not exist
-# Returns 404 when CollectionDates:UseDatabase is true. The stub returns dates for any action.
-GET {{API_HostAddress}}/actions/unknown-action
+# When CollectionDates:UseDatabase is true, returns 200 with an empty timeline, currentState
+# Upcoming and interested false. The stub returns dates for any action.
+POST {{API_HostAddress}}/actions/unknown-action
 Accept: application/json
+Content-Type: application/json
+
+{
+  "id": "user-1",
+  "email": "test.user@email.com",
+  "organisations": [
+    {
+      "id": "2E774B32-E4DB-445B-B915-736C777FF5A4",
+      "name": "East Herrington Primary Academy",
+      "category": {
+        "id": "001",
+        "name": "Establishment"
+      },
+      "ukprn": "10037611",
+      "establishmentNumber": "2091",
+      "localAuthority": {
+        "id": "502EF2E9-2CA6-4905-9BF7-E80695BD5717",
+        "name": "SUNDERLAND CITY METROPOLITAN BOROUGH COUNCIL",
+        "code": "394"
+      }
+    }
+  ]
+}
 
 ### Validation error for GetAction with a blank action id
-GET {{API_HostAddress}}/actions/%20
+POST {{API_HostAddress}}/actions/%20
 Accept: application/json
+Content-Type: application/json
+
+{
+  "id": "user-1",
+  "email": "test.user@email.com",
+  "organisations": [
+    {
+      "id": "2E774B32-E4DB-445B-B915-736C777FF5A4",
+      "name": "East Herrington Primary Academy",
+      "category": {
+        "id": "001",
+        "name": "Establishment"
+      },
+      "ukprn": "10037611",
+      "establishmentNumber": "2091",
+      "localAuthority": {
+        "id": "502EF2E9-2CA6-4905-9BF7-E80695BD5717",
+        "name": "SUNDERLAND CITY METROPOLITAN BOROUGH COUNCIL",
+        "code": "394"
+      }
+    }
+  ]
+}
 
 ### Get statuses by action for school with Single School
 POST {{API_HostAddress}}/actions/{{Action_Id}}/statuses

@@ -9,7 +9,7 @@ namespace SchoolAccount.Collect.Application.Actions.GetStatusesByAction;
 [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.AllConstructors)]
 public sealed class GetStatusesByActionQueryHandler(
     ICensusReturnStatusReader returnStatusReader,
-    ICollectionDatesReader collectionDatesReader
+    IActionDatesReader actionDatesReader
 ) : IQueryHandler<GetStatusesByActionQuery, StatusResponse>
 {
     public async Task<Result<StatusResponse>> Handle(
@@ -19,12 +19,9 @@ public sealed class GetStatusesByActionQueryHandler(
     {
         var actionId = getStatusesByActionQuery.ActionId;
 
-        var collectionDates = await collectionDatesReader.GetCollectionDates(
-            actionId,
-            cancellationToken
-        );
+        var actionDates = await actionDatesReader.GetActionDates(actionId, cancellationToken);
 
-        if (collectionDates is null)
+        if (actionDates is null)
         {
             return Result.Failure<StatusResponse>(
                 Error.NotFound("Actions.NotFound", $"The action '{actionId}' was not found.")

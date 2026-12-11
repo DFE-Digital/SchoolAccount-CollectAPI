@@ -1,13 +1,16 @@
 using Microsoft.Extensions.Options;
+using SchoolAccount.Collect.Application.Abstractions.Data;
 using SchoolAccount.Collect.Application.Abstractions.Messaging;
 using SchoolAccount.Collect.Application.Configuration;
 using SchoolAccount.Collect.SharedKernel;
+using static SchoolAccount.Collect.Application.Actions.GetAction.GetActionMapper;
 
 namespace SchoolAccount.Collect.Application.Actions.GetAction;
 
 public class GetActionHandler(
-    ICollectionDatesReader collectionDatesReader,
-    IOptionsSnapshot<GuidanceSettings> guidanceSettings
+    IActionDatesReader actionDatesReader,
+    IOptionsSnapshot<GuidanceSettings> guidanceSettings,
+    TimeProvider timeProvider
 ) : IQueryHandler<GetActionQuery, GetActionResponse>
 {
     public async Task<Result<GetActionResponse>> Handle(
@@ -17,27 +20,17 @@ public class GetActionHandler(
     {
         var actionId = query.ActionId;
 
-        var collectionDates = await collectionDatesReader.GetCollectionDates(
-            actionId,
-            cancellationToken
-        );
+        var actionDates = await actionDatesReader.GetActionDates(actionId, cancellationToken);
 
-        if (collectionDates is null)
-        {
-            return Result.Failure<GetActionResponse>(
-                Error.NotFound(
-                    "GetAction",
-                    $"No collection dates were found for action: {actionId}"
-                )
-            );
-        }
+        var guidanceUrl = GetGuidanceUrl(actionId);
 
-        var response = new GetActionResponse
-        {
-            ActionName = actionId,
-            Timeline = TimelineMapper.Map(collectionDates),
-            GuidanceUrl = GetGuidanceUrl(actionId),
-        };
+        var timeline = actionDates is null
+            ? ActionTimeline.Empty
+            : ActionTimelineCalculator.Calculate(actionDates, timeProvider.GetUtcNow());
+
+        var interested = actionDates is not null;
+
+        var response = MapToGetActionResponse(actionId, timeline, guidanceUrl, interested);
 
         return Result.Success(response);
     }
