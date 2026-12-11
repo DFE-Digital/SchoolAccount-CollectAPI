@@ -22,7 +22,7 @@ feature/SAB-456-add-school-search-feature
 
 ```csharp
 task/fix-login-redirect         # no issue key — won't link to Jira
-feature/SA-456                  # no description — hard to scan in a branch list
+feature/SAB-456                  # no description — hard to scan in a branch list
 my-branch                       # no type prefix, no key
 ```
 
@@ -49,7 +49,7 @@ show the branch, commit, or PR. Include the key in the branch name as the minimu
 ### Good
 
 ```csharp
-SA-123 Add null reference check on login redirect
+SAB-123 Add null reference check on login redirect
 ```
 
 ### Avoid
@@ -57,7 +57,7 @@ SA-123 Add null reference check on login redirect
 ```csharp
 fixed stuff
 WIP
-SA-123 changed the login controller and also tidied the CSS and bumped the package version
+SAB-123 changed the login controller and also tidied the CSS and bumped the package version
 ```
 
 For further guidance on [how to write a good commit message](https://cbea.ms/git-commit/).
@@ -66,7 +66,7 @@ For further guidance on [how to write a good commit message](https://cbea.ms/git
 
 1. Open a PR in the [github project repository](https://github.com/DFE-Digital/SchoolAccount-CollectAPI/pulls) against main
 2. Keep the PR focused on a single ticket where possible
-3. Include the Jira key in the PR title (e.g. SA-123 Add school search filter)
+3. Include the Jira key in the PR title (e.g. SAB-123 Add school search filter)
 4. Add a description explaining what the PR does, along with the acceptance criteria from the associated ticket
 5. Tests are written and pass for the changes, maintaining at least 70% code coverage
 6. Build workflow passes 

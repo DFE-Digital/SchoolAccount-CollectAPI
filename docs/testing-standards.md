@@ -102,7 +102,8 @@ public void Laestab_is_separated_into_localAuthorityCode_and_establishmentNumber
 }
 ```
 
-Use and ampersand when joining two stages together i.e when the Act is a single expression, Act and Assert can be combined on one line:
+When the Act is a single expression, Act and Assert can be combined into one step. Join the two stage names with an
+ampersand in the comment (`// Act & Assert`):
 
 ```csharp
 [Fact]
@@ -143,7 +144,7 @@ Assertions should never be skipped by null-conditional calls such as `?.ShouldBe
 
 ```csharp
 // Good
-context.Organisation.EstablishmentNumber!.ShouldBe("2091");
+context.Organisation.ShouldNotBeNull().EstablishmentNumber.ShouldBe("2091");
 
 // Avoid
 context.Organisation.EstablishmentNumber?.ShouldBe("2091");
@@ -170,12 +171,12 @@ var localAuthority = organisation.LocalAuthority.ShouldNotBeNull();
 
 context.ShouldSatisfyAllConditions(
     user => user.IsAuthenticated.ShouldBeTrue(),
-    user => user.GivenName.ShouldBe(givenName),
+    user => user.GivenName.ShouldBe(givenName)
 );
 
 organisation.ShouldSatisfyAllConditions(
     org => org.Id.ShouldBe("2E774B32-E4DB-445B-B915-736C777FF5A4"),
-    org => org.Name.ShouldBe("East Herrington Primary Academy"),
+    org => org.Name.ShouldBe("East Herrington Primary Academy")
 );
 
 localAuthority.ShouldSatisfyAllConditions(
@@ -185,18 +186,15 @@ localAuthority.ShouldSatisfyAllConditions(
 
 // Avoid
 context.ShouldSatisfyAllConditions(
-            user => user.IsAuthenticated.ShouldBeTrue(),
-            user => user.GivenName.ShouldBe(givenName),
-            user => user.Organisation.ShouldNotBeNull(),
-            user => user.Organisation!.Id.ShouldBe("2E774B32-E4DB-445B-B915-736C777FF5A4"),
-            user => user.Organisation!.Name.ShouldBe("East Herrington Primary Academy"),
-            user => user.Organisation!.LocalAuthority.ShouldNotBeNull(),
-            user =>
-                user.Organisation!.LocalAuthority!.Id.ShouldBe(
-                    "502EF2E9-2CA6-4905-9BF7-E80695BD5717"
-                ),
-            user => user.Organisation!.LocalAuthority!.Code.ShouldBe("394")
-        );
+    user => user.IsAuthenticated.ShouldBeTrue(),
+    user => user.GivenName.ShouldBe(givenName),
+    user => user.Organisation.ShouldNotBeNull(),
+    user => user.Organisation!.Id.ShouldBe("2E774B32-E4DB-445B-B915-736C777FF5A4"),
+    user => user.Organisation!.Name.ShouldBe("East Herrington Primary Academy"),
+    user => user.Organisation!.LocalAuthority.ShouldNotBeNull(),
+    user => user.Organisation!.LocalAuthority!.Id.ShouldBe("502EF2E9-2CA6-4905-9BF7-E80695BD5717"),
+    user => user.Organisation!.LocalAuthority!.Code.ShouldBe("394")
+);
 ```
 
 ---
@@ -255,16 +253,16 @@ When a value is nullable, use the return value of Shouldly’s `ShouldNotBeNull(
 // Good
 var organisation = context.Organisation.ShouldNotBeNull();
 organisation.ShouldSatisfyAllConditions(
-            org => org.Id.ShouldBe("2E774B32-E4DB-445B-B915-736C777FF5A4"),
-            org => org.Name.ShouldBe("East Herrington Primary Academy"),
-        );
+    org => org.Id.ShouldBe("2E774B32-E4DB-445B-B915-736C777FF5A4"),
+    org => org.Name.ShouldBe("East Herrington Primary Academy")
+);
 
 // Avoid
 context.ShouldSatisfyAllConditions(
-            user => user.Organisation.ShouldNotBeNull(),
-            user => user.Organisation!.Id.ShouldBe("2E774B32-E4DB-445B-B915-736C777FF5A4"),
-            user => user.Organisation!.Name.ShouldBe("East Herrington Primary Academy"),
-        );
+    user => user.Organisation.ShouldNotBeNull(),
+    user => user.Organisation!.Id.ShouldBe("2E774B32-E4DB-445B-B915-736C777FF5A4"),
+    user => user.Organisation!.Name.ShouldBe("East Herrington Primary Academy")
+);
 ```
 
 From the above example the not null assertion happens on a variable which allows us to remove the `!` null suppression from within the `ShouldSatisfyAllConditions` block.
