@@ -62,7 +62,7 @@ public class GetActionHandlerTests
 
         // The mapping rules (phases, dates, current state) belong to GetActionMapper and
         // are covered by its own tests; here we only check the handler hands its output back.
-        GetActionResponse expected = GetActionMapper.MapToGetActionResponse(
+        var expected = GetActionMapper.MapToGetActionResponse(
             _actionId,
             collectionDates,
             new Uri(_expectedGuidanceUrl)
@@ -160,7 +160,7 @@ public class GetActionHandlerTests
         _guidanceSettings.Value.Returns(new GuidanceSettings { BaseUrl = _guidanceBaseUrl });
 
         // Act
-        Result<GetActionResponse> result = await _handler.Handle(query, CancellationToken.None);
+        var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
         result.IsSuccess.ShouldBeTrue();

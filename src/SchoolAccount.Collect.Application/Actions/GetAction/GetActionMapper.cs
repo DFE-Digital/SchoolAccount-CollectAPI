@@ -10,9 +10,9 @@ public static class GetActionMapper
         Uri? guidanceUrl
     )
     {
-        List<Phase> timeline = ToTimeline(collectionDates);
+        var timeline = ToTimeline(collectionDates);
 
-        DateTimeOffset currentTime = DateTime.UtcNow.ToLondonTime();
+        var currentTime = DateTime.UtcNow.ToLondonTime();
 
         return new GetActionResponse
         {
@@ -45,7 +45,7 @@ public static class GetActionMapper
 
     private static PhaseState GetCurrentState(List<Phase> timeline, DateTimeOffset now)
     {
-        Phase? currentPhase = timeline
+        var currentPhase = timeline
             .Where(phase => phase.DateFrom <= now)
             .MaxBy(phase => phase.DateFrom);
 

@@ -33,9 +33,9 @@ public class GetActionHandler(
             );
         }
 
-        Uri? guidanceUrl = GetGuidanceUrl(actionId);
+        var guidanceUrl = GetGuidanceUrl(actionId);
 
-        GetActionResponse response = MapToGetActionResponse(actionId, collectionDates, guidanceUrl);
+        var response = MapToGetActionResponse(actionId, collectionDates, guidanceUrl);
 
         return Result.Success(response);
     }

@@ -18,10 +18,10 @@ public class GetActionMapperTests
     public void Response_contains_open_due_and_closed_phases_in_order()
     {
         // Arrange
-        CollectionDates collectionDates = CreateCollectionDates();
+        var collectionDates = CreateCollectionDates();
 
         // Act
-        List<Phase> response = GetActionMapper.ToTimeline(collectionDates);
+        var response = GetActionMapper.ToTimeline(collectionDates);
 
         // Assert
         response.Select(phase => phase.Key).ShouldBe(["Open", "Due", "Closed"]);
@@ -31,10 +31,10 @@ public class GetActionMapperTests
     public void Phases_have_the_correct_states()
     {
         // Arrange
-        CollectionDates collectionDates = CreateCollectionDates();
+        var collectionDates = CreateCollectionDates();
 
         // Act
-        List<Phase> response = GetActionMapper.ToTimeline(collectionDates);
+        var response = GetActionMapper.ToTimeline(collectionDates);
 
         // Assert
         response
@@ -46,10 +46,10 @@ public class GetActionMapperTests
     public void Phase_dates_are_mapped_from_collection_dates_in_london_time()
     {
         // Arrange
-        CollectionDates collectionDates = CreateCollectionDates();
+        var collectionDates = CreateCollectionDates();
 
         // Act
-        List<Phase> response = GetActionMapper.ToTimeline(collectionDates);
+        var response = GetActionMapper.ToTimeline(collectionDates);
 
         // Assert
         response
@@ -67,7 +67,7 @@ public class GetActionMapperTests
     public void Response_uses_the_action_id_as_the_action_name()
     {
         // Act
-        GetActionResponse response = GetActionMapper.MapToGetActionResponse(
+        var response = GetActionMapper.MapToGetActionResponse(
             _actionId,
             CreateCollectionDates(),
             _guidanceUrl
@@ -81,10 +81,10 @@ public class GetActionMapperTests
     public void Response_contains_the_timeline_built_from_collection_dates()
     {
         // Arrange
-        CollectionDates collectionDates = CreateCollectionDates();
+        var collectionDates = CreateCollectionDates();
 
         // Act
-        GetActionResponse response = GetActionMapper.MapToGetActionResponse(
+        var response = GetActionMapper.MapToGetActionResponse(
             _actionId,
             collectionDates,
             _guidanceUrl
@@ -98,7 +98,7 @@ public class GetActionMapperTests
     public void Response_contains_the_guidance_url_when_one_is_given()
     {
         // Act
-        GetActionResponse response = GetActionMapper.MapToGetActionResponse(
+        var response = GetActionMapper.MapToGetActionResponse(
             _actionId,
             CreateCollectionDates(),
             _guidanceUrl
@@ -112,7 +112,7 @@ public class GetActionMapperTests
     public void Response_has_no_guidance_url_when_none_is_given()
     {
         // Act
-        GetActionResponse response = GetActionMapper.MapToGetActionResponse(
+        var response = GetActionMapper.MapToGetActionResponse(
             _actionId,
             CreateCollectionDates(),
             guidanceUrl: null
@@ -135,7 +135,7 @@ public class GetActionMapperTests
     )
     {
         // Arrange
-        DateTime now = DateTime.UtcNow;
+        var now = DateTime.UtcNow;
 
         CollectionDates collectionDates = new()
         {
@@ -145,7 +145,7 @@ public class GetActionMapperTests
         };
 
         // Act
-        GetActionResponse response = GetActionMapper.MapToGetActionResponse(
+        var response = GetActionMapper.MapToGetActionResponse(
             _actionId,
             collectionDates,
             _guidanceUrl
