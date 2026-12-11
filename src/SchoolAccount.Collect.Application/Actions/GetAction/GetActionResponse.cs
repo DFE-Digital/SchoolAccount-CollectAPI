@@ -33,5 +33,5 @@ public enum PhaseState
     Upcoming = 1,
     Familiarisation = 2,
     Open = 3,
-    Close = 4,
+    Closed = 4,
 }

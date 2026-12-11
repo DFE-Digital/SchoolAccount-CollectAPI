@@ -1,5 +1,3 @@
-using SchoolAccount.Collect.Application.Abstractions.Data;
-
 namespace SchoolAccount.Collect.Application.Actions.GetAction;
 
 public static class GetActionMapper
@@ -32,7 +30,7 @@ public static class GetActionMapper
         [
             ToPhase("Open", collectionDates.OpenDate, PhaseState.Open),
             ToPhase("Due", collectionDates.DueDate, PhaseState.Open),
-            ToPhase("Closed", collectionDates.CloseDate, PhaseState.Close),
+            ToPhase("Closed", collectionDates.CloseDate, PhaseState.Closed),
         ];
     }
 

@@ -54,7 +54,7 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
             CreatePhase("Upcoming", Upcoming, "2025-12-01T09:00:00+00:00"),
             CreatePhase("Familiarisation", Familiarisation, "2026-01-05T09:00:00+00:00"),
             CreatePhase("Open", Open, "2026-02-10T17:00:00+00:00"),
-            CreatePhase("Closed", Close, "2026-06-20T23:59:00+01:00")
+            CreatePhase("Closed", Closed, "2026-06-20T23:59:00+01:00")
         );
 
         HandlerReturns(Result.Success(stubbedActionResponse));
@@ -77,7 +77,7 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
     [InlineData(Upcoming)]
     [InlineData(Familiarisation)]
     [InlineData(Open)]
-    [InlineData(Close)]
+    [InlineData(Closed)]
     public async Task Action_endpoint_should_return_current_state_from_handler(
         PhaseState currentState
     )

@@ -42,7 +42,7 @@ public static class GetActionMapperTests
             // Assert
             response
                 .Select(phase => phase.State)
-                .ShouldBe([PhaseState.Open, PhaseState.Open, PhaseState.Close]);
+                .ShouldBe([PhaseState.Open, PhaseState.Open, PhaseState.Closed]);
         }
 
         [Fact]
@@ -166,7 +166,7 @@ public static class GetActionMapperTests
         [InlineData(1, 2, 3, PhaseState.Upcoming)]
         [InlineData(-1, 2, 3, PhaseState.Open)]
         [InlineData(-2, -1, 3, PhaseState.Open)]
-        [InlineData(-3, -2, -1, PhaseState.Close)]
+        [InlineData(-3, -2, -1, PhaseState.Closed)]
         public void Current_state_is_the_state_of_the_latest_phase_that_has_started(
             int openOffsetDays,
             int dueOffsetDays,
@@ -200,8 +200,8 @@ public static class GetActionMapperTests
         [InlineData("2026-06-01T08:00:00+00:00", PhaseState.Open)]
         [InlineData("2026-06-01T08:30:00+00:00", PhaseState.Open)]
         [InlineData("2026-06-30T15:59:59+00:00", PhaseState.Open)]
-        [InlineData("2026-06-30T16:00:00+00:00", PhaseState.Close)]
-        [InlineData("2026-06-30T16:30:00+00:00", PhaseState.Close)]
+        [InlineData("2026-06-30T16:00:00+00:00", PhaseState.Closed)]
+        [InlineData("2026-06-30T16:30:00+00:00", PhaseState.Closed)]
         public void Current_state_changes_at_the_london_time_of_each_phase_during_bst(
             string now,
             PhaseState expectedState

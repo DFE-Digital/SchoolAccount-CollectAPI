@@ -93,7 +93,7 @@ public class GetActionHandlerTests
     [Theory]
     [InlineData("2026-01-05T08:59:59+00:00", PhaseState.Upcoming)]
     [InlineData("2026-01-05T09:00:00+00:00", PhaseState.Open)]
-    [InlineData("2026-06-20T22:59:00+00:00", PhaseState.Close)]
+    [InlineData("2026-06-20T22:59:00+00:00", PhaseState.Closed)]
     public async Task Handler_works_out_the_current_state_from_the_time_provider(
         string now,
         PhaseState expectedState
