@@ -20,12 +20,23 @@ public static class ActionTimelineCalculator
     }
 
     /// <summary>
-    /// The state of the last phase, in timeline order, that has started. When two phases start
-    /// at the same moment, the later one in the timeline wins.
+    /// The state of the phase that started most recently. When two phases start at the same
+    /// moment, the later one in the timeline wins.
     /// </summary>
     private static PhaseState GetCurrentState(List<TimelinePhase> phases, DateTimeOffset now)
     {
-        var currentPhase = phases.LastOrDefault(phase => phase.DateFrom <= now);
+        TimelinePhase? currentPhase = null;
+
+        foreach (var phase in phases)
+        {
+            var hasStarted = phase.DateFrom <= now;
+            var startedLater = currentPhase is null || phase.DateFrom >= currentPhase.DateFrom;
+
+            if (hasStarted && startedLater)
+            {
+                currentPhase = phase;
+            }
+        }
 
         return currentPhase?.State ?? PhaseState.Upcoming;
     }

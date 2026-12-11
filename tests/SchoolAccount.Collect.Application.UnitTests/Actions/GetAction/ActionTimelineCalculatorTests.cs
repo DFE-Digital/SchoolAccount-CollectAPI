@@ -143,6 +143,24 @@ public class ActionTimelineCalculatorTests
         timeline.CurrentState.ShouldBe(PhaseState.Closed);
     }
 
+    [Fact]
+    public void Current_state_is_from_the_most_recently_started_phase_when_dates_are_out_of_order()
+    {
+        // Arrange
+        var actionDates = new ActionDates
+        {
+            OpenDate = _now.AddDays(-1),
+            DueDate = _now.AddDays(1),
+            CloseDate = _now.AddDays(-5),
+        };
+
+        // Act
+        var timeline = ActionTimelineCalculator.Calculate(actionDates, _now);
+
+        // Assert
+        timeline.CurrentState.ShouldBe(PhaseState.Open);
+    }
+
     private static ActionDates CreateActionDates()
     {
         return new ActionDates
