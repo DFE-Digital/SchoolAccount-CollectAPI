@@ -1,6 +1,7 @@
+using SchoolAccount.Collect.Application.Abstractions.Data;
 using SchoolAccount.Collect.Application.Actions.GetAction;
 
-namespace SchoolAccount.Collect.Infrastructure.Actions.GetAction;
+namespace SchoolAccount.Collect.Infrastructure.Actions;
 
 /// <summary>
 /// Returns fixed collection dates for any action until the CollectionDates table is ready and

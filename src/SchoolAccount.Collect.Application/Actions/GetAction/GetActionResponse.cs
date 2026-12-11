@@ -11,6 +11,8 @@ public sealed class GetActionResponse
     public Uri? GuidanceUrl { get; init; }
 
     public PhaseState CurrentState { get; init; }
+
+    public bool Interested { get; init; }
 }
 
 public sealed record Phase

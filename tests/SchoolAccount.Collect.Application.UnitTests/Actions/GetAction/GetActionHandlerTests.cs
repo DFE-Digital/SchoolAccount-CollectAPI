@@ -1,8 +1,10 @@
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
+using SchoolAccount.Collect.Application.Abstractions.Data;
 using SchoolAccount.Collect.Application.Actions.GetAction;
 using SchoolAccount.Collect.Application.Configuration;
+using SchoolAccount.Collect.Application.Shared;
 using SchoolAccount.Collect.SharedKernel;
 using Shouldly;
 
@@ -187,7 +189,7 @@ public class GetActionHandlerTests
     public async Task Handler_escapes_the_action_id_in_the_guidance_url()
     {
         // Arrange
-        var query = new GetActionQuery("action id/with spaces");
+        var query = new GetActionQuery("action id/with spaces", CreateUserDetails());
 
         _collectionDatesReader
             .GetCollectionDates(Arg.Any<string>(), Arg.Any<CancellationToken>())
@@ -207,7 +209,17 @@ public class GetActionHandlerTests
 
     private static GetActionQuery CreateQuery()
     {
-        return new GetActionQuery(_actionId);
+        return new GetActionQuery(_actionId, CreateUserDetails());
+    }
+
+    private static UserDetails CreateUserDetails()
+    {
+        return new UserDetails
+        {
+            Id = "test-user-id",
+            Email = "test.user@email.com",
+            OrgDetails = [],
+        };
     }
 
     private static CollectionDates CreateCollectionDates()

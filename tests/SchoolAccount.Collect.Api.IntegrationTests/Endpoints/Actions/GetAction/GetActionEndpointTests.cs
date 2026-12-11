@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using NSubstitute;
+using SchoolAccount.Collect.Api.Endpoints.Shared;
+using SchoolAccount.Collect.Api.Endpoints.Status.GetStatuses;
 using SchoolAccount.Collect.Application.Abstractions.Messaging;
 using SchoolAccount.Collect.Application.Actions.GetAction;
 using SchoolAccount.Collect.SharedKernel;
@@ -92,8 +94,32 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
         result.CurrentState.ShouldBe(currentState);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Action_endpoint_should_return_interested_from_handler(bool interested)
+    {
+        // Arrange
+        var stubbedActionResponse = new GetActionResponse
+        {
+            ActionName = _actionId,
+            Timeline = [],
+            CurrentState = PhaseState.Open,
+            Interested = interested,
+        };
+        HandlerReturns(Result.Success(stubbedActionResponse));
+
+        // Act
+        var response = await PostAction(_actionId);
+
+        // Assert
+        var result = await ReadActionResponse(response);
+
+        result.Interested.ShouldBe(interested);
+    }
+
     [Fact]
-    public async Task Action_endpoint_should_pass_action_id_from_route_to_handler()
+    public async Task Action_endpoint_should_pass_action_id_and_user_to_handler()
     {
         // Arrange
         HandlerReturns(Result.Success(CreateActionResponse(Open)));
@@ -107,7 +133,11 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
         await _handler
             .Received(1)
             .Handle(
-                Arg.Is<GetActionQuery>(query => query.ActionId == _actionId),
+                Arg.Is<GetActionQuery>(query =>
+                    query.ActionId == _actionId
+                    && query.UserDetails.Id == "test-user-id"
+                    && query.UserDetails.OrgDetails.Count == 1
+                ),
                 Arg.Any<CancellationToken>()
             );
     }
@@ -164,6 +194,31 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
             .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>());
     }
 
+    [Fact]
+    public async Task Action_endpoint_should_return_validation_problem_without_a_user()
+    {
+        // Act
+        var response = await _client.PostAsJsonAsync(
+            $"/actions/{_actionId}",
+            new { },
+            _cancellationToken
+        );
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(
+            _cancellationToken
+        );
+
+        problem.ShouldNotBeNull();
+        problem.Errors.Keys.ShouldContain("User.Email");
+
+        await _handler
+            .DidNotReceive()
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>());
+    }
+
     private void HandlerReturns(Result<GetActionResponse> result)
     {
         _handler.Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>()).Returns(result);
@@ -171,7 +226,7 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
 
     private Task<HttpResponseMessage> PostAction(string actionId)
     {
-        return _client.PostAsync($"/actions/{actionId}", content: null, _cancellationToken);
+        return _client.PostAsJsonAsync($"/actions/{actionId}", ValidUser(), _cancellationToken);
     }
 
     private async Task<GetActionResponse> ReadActionResponse(HttpResponseMessage response)
@@ -185,6 +240,29 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
 
         result.ShouldNotBeNull();
         return result;
+    }
+
+    private static User ValidUser()
+    {
+        return new User
+        {
+            Id = "test-user-id",
+            Email = "test.user@email.com",
+            Organisations =
+            [
+                new Organisation
+                {
+                    Id = "test-organisation-id",
+                    Name = "test-organisation-name",
+                    Category = new Category
+                    {
+                        Id = "test-category-id",
+                        Name = "test-category-name",
+                    },
+                    Ukprn = "test-ukprn",
+                },
+            ],
+        };
     }
 
     private static GetActionResponse CreateActionResponse(

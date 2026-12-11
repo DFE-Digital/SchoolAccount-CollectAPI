@@ -1,8 +1,8 @@
 using SchoolAccount.Collect.Application.Actions.GetAction;
-using SchoolAccount.Collect.Infrastructure.Actions.GetAction;
+using SchoolAccount.Collect.Infrastructure.Actions;
 using Shouldly;
 
-namespace SchoolAccount.Collect.Infrastructure.UnitTests.Actions.GetAction;
+namespace SchoolAccount.Collect.Infrastructure.UnitTests.Actions;
 
 public class StubCollectionDatesReaderTests
 {

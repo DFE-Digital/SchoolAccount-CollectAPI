@@ -1,3 +1,5 @@
+using SchoolAccount.Collect.Application.Abstractions.Data;
+
 namespace SchoolAccount.Collect.Application.Actions.GetAction;
 
 public static class GetActionMapper
