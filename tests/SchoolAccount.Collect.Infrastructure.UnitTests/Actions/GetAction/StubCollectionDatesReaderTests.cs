@@ -37,4 +37,20 @@ public class StubCollectionDatesReaderTests
         collectionDates.OpenDate.ShouldBeLessThan(collectionDates.DueDate);
         collectionDates.DueDate.ShouldBeLessThan(collectionDates.CloseDate);
     }
+
+    [Fact]
+    public async Task Returns_dates_with_their_london_offset()
+    {
+        // Act
+        var collectionDates = await _reader.GetCollectionDates(
+            "SchoolCensus2026_Autumn",
+            TestContext.Current.CancellationToken
+        );
+
+        // Assert
+        collectionDates.ShouldNotBeNull();
+        collectionDates.OpenDate.Offset.ShouldBe(TimeSpan.FromHours(1));
+        collectionDates.DueDate.Offset.ShouldBe(TimeSpan.Zero);
+        collectionDates.CloseDate.Offset.ShouldBe(TimeSpan.Zero);
+    }
 }

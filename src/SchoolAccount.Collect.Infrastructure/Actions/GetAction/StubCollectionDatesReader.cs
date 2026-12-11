@@ -5,7 +5,8 @@ namespace SchoolAccount.Collect.Infrastructure.Actions.GetAction;
 /// <summary>
 /// Returns fixed collection dates for any action until the CollectionDates table is ready and
 /// CollectionDates:UseDatabase is turned on.
-/// The dates are London wall-clock times, matching what the database returns.
+/// The dates carry their Europe/London offset (BST until 25 October, GMT after), matching
+/// what the database returns.
 /// </summary>
 public sealed class StubCollectionDatesReader : ICollectionDatesReader
 {
@@ -16,9 +17,9 @@ public sealed class StubCollectionDatesReader : ICollectionDatesReader
     {
         var collectionDates = new CollectionDates
         {
-            OpenDate = new DateTime(2026, 10, 1, 9, 0, 0, DateTimeKind.Unspecified),
-            DueDate = new DateTime(2026, 10, 28, 17, 0, 0, DateTimeKind.Unspecified),
-            CloseDate = new DateTime(2026, 12, 18, 17, 0, 0, DateTimeKind.Unspecified),
+            OpenDate = new DateTimeOffset(2026, 10, 1, 9, 0, 0, TimeSpan.FromHours(1)),
+            DueDate = new DateTimeOffset(2026, 10, 28, 17, 0, 0, TimeSpan.Zero),
+            CloseDate = new DateTimeOffset(2026, 12, 18, 17, 0, 0, TimeSpan.Zero),
         };
 
         return Task.FromResult<CollectionDates?>(collectionDates);

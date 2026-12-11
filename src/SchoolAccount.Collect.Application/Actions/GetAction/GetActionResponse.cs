@@ -1,3 +1,5 @@
+using System.ComponentModel;
+
 namespace SchoolAccount.Collect.Application.Actions.GetAction;
 
 public sealed class GetActionResponse
@@ -17,6 +19,10 @@ public sealed record Phase
 
     public PhaseState State { get; init; }
 
+    [Description(
+        "When the phase starts, as an ISO 8601 date and time with its Europe/London offset "
+            + "(+00:00 in GMT, +01:00 in BST). Display it in Europe/London time."
+    )]
     public DateTimeOffset DateFrom { get; init; }
 }
 

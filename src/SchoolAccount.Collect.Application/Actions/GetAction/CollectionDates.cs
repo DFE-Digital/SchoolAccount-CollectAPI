@@ -1,10 +1,14 @@
 namespace SchoolAccount.Collect.Application.Actions.GetAction;
 
+/// <summary>
+/// Collection dates as stored in the CollectStateLedger database, with the Europe/London offset
+/// (GMT or BST) for each date.
+/// </summary>
 public class CollectionDates
 {
-    public DateTime OpenDate { get; set; }
+    public DateTimeOffset OpenDate { get; init; }
 
-    public DateTime DueDate { get; set; }
+    public DateTimeOffset DueDate { get; init; }
 
-    public DateTime CloseDate { get; set; }
+    public DateTimeOffset CloseDate { get; init; }
 }

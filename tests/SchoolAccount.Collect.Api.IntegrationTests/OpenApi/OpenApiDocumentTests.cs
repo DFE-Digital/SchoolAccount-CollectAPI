@@ -65,6 +65,26 @@ public class OpenApiDocumentTests(WebApplicationFactory<Program> factory)
     }
 
     [Fact]
+    public async Task Get_action_phase_date_is_described_as_europe_london_time()
+    {
+        // Arrange
+        var document = await GetDocument();
+        var schemas = document.GetProperty("components").GetProperty("schemas");
+
+        // Act
+        var description = schemas
+            .GetProperty("GetActionPhase")
+            .GetProperty("properties")
+            .GetProperty("dateFrom")
+            .GetProperty("description")
+            .GetString();
+
+        // Assert
+        description.ShouldNotBeNull();
+        description.ShouldContain("Europe/London");
+    }
+
+    [Fact]
     public async Task Shared_types_keep_their_own_name()
     {
         // Arrange

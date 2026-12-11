@@ -1,5 +1,4 @@
 using SchoolAccount.Collect.Application.Actions.GetAction;
-using SchoolAccount.Collect.Application.Helpers;
 using Shouldly;
 
 namespace SchoolAccount.Collect.Application.UnitTests.Actions.GetAction;
@@ -43,7 +42,7 @@ public class GetActionMapperTests
     }
 
     [Fact]
-    public void Phase_dates_are_mapped_from_collection_dates_in_london_time()
+    public void Phase_dates_keep_the_offset_from_collection_dates()
     {
         // Arrange
         var collectionDates = CreateCollectionDates();
@@ -55,10 +54,41 @@ public class GetActionMapperTests
         response
             .Select(phase => phase.DateFrom)
             .ShouldBe([
-                collectionDates.OpenDate.ToLondonTime(),
-                collectionDates.DueDate.ToLondonTime(),
-                collectionDates.CloseDate.ToLondonTime(),
+                collectionDates.OpenDate,
+                collectionDates.DueDate,
+                collectionDates.CloseDate,
             ]);
+    }
+
+    [Theory]
+    [InlineData(2026, 6, 1, 8, 0, 9, 1)]
+    [InlineData(2026, 12, 1, 17, 0, 17, 0)]
+    public void Phase_dates_are_anchored_to_london_time(
+        int year,
+        int month,
+        int day,
+        int utcHour,
+        int utcMinute,
+        int expectedLondonHour,
+        int expectedOffsetHours
+    )
+    {
+        // Arrange
+        var utcDate = new DateTimeOffset(year, month, day, utcHour, utcMinute, 0, TimeSpan.Zero);
+        var collectionDates = new CollectionDates
+        {
+            OpenDate = utcDate,
+            DueDate = utcDate.AddDays(1),
+            CloseDate = utcDate.AddDays(2),
+        };
+
+        // Act
+        var response = GetActionMapper.ToTimeline(collectionDates);
+
+        // Assert
+        response[0].DateFrom.ShouldBe(utcDate);
+        response[0].DateFrom.Hour.ShouldBe(expectedLondonHour);
+        response[0].DateFrom.Offset.ShouldBe(TimeSpan.FromHours(expectedOffsetHours));
     }
 
     // MapToGetActionResponse
@@ -135,9 +165,9 @@ public class GetActionMapperTests
     )
     {
         // Arrange
-        var now = DateTime.UtcNow;
+        var now = DateTimeOffset.UtcNow;
 
-        CollectionDates collectionDates = new()
+        var collectionDates = new CollectionDates
         {
             OpenDate = now.AddDays(openOffsetDays),
             DueDate = now.AddDays(dueOffsetDays),
@@ -155,13 +185,38 @@ public class GetActionMapperTests
         response.CurrentState.ShouldBe(expectedState);
     }
 
+    [Fact]
+    public void Current_state_compares_dates_by_instant_regardless_of_offset()
+    {
+        // Arrange
+        var bst = TimeSpan.FromHours(1);
+        var now = DateTimeOffset.UtcNow;
+
+        var collectionDates = new CollectionDates
+        {
+            OpenDate = now.AddMinutes(-30).ToOffset(bst),
+            DueDate = now.AddDays(1).ToOffset(bst),
+            CloseDate = now.AddDays(2).ToOffset(bst),
+        };
+
+        // Act
+        var response = GetActionMapper.MapToGetActionResponse(
+            _actionId,
+            collectionDates,
+            _guidanceUrl
+        );
+
+        // Assert
+        response.CurrentState.ShouldBe(PhaseState.Open);
+    }
+
     private static CollectionDates CreateCollectionDates()
     {
         return new CollectionDates
         {
-            OpenDate = new DateTime(2026, 1, 5, 9, 0, 0, DateTimeKind.Utc),
-            DueDate = new DateTime(2026, 2, 10, 17, 0, 0, DateTimeKind.Utc),
-            CloseDate = new DateTime(2026, 3, 20, 23, 59, 0, DateTimeKind.Utc),
+            OpenDate = new DateTimeOffset(2026, 1, 5, 9, 0, 0, TimeSpan.Zero),
+            DueDate = new DateTimeOffset(2026, 2, 10, 17, 0, 0, TimeSpan.Zero),
+            CloseDate = new DateTimeOffset(2026, 6, 20, 23, 59, 0, TimeSpan.FromHours(1)),
         };
     }
 }

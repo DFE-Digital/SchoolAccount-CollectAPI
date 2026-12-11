@@ -60,7 +60,11 @@ public class CollectionDatesToggleTests(WebApplicationFactory<Program> factory)
         using var body = JsonDocument.Parse(
             await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)
         );
-        body.RootElement.GetProperty("timeline").GetArrayLength().ShouldBe(3);
+
+        var timeline = body.RootElement.GetProperty("timeline");
+        timeline.GetArrayLength().ShouldBe(3);
+        timeline[0].GetProperty("dateFrom").GetString().ShouldBe("2026-10-01T09:00:00+01:00");
+        timeline[1].GetProperty("dateFrom").GetString().ShouldBe("2026-10-28T17:00:00+00:00");
     }
 
     private WebApplicationFactory<Program> WithUseDatabase(string? useDatabase)
