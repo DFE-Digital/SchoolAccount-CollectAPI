@@ -15,10 +15,7 @@ public class CensusSettingsValidationTests
     public void Validate_fails_when_connection_string_is_missing(string? connectionString)
     {
         // Act
-        ValidateOptionsResult result = _sut.Validate(
-            Options.DefaultName,
-            CreateSettings(connectionString)
-        );
+        var result = _sut.Validate(Options.DefaultName, CreateSettings(connectionString));
 
         // Assert
         result.Failed.ShouldBeTrue();
@@ -29,10 +26,7 @@ public class CensusSettingsValidationTests
     public void Validate_succeeds_when_connection_string_is_provided()
     {
         // Act
-        ValidateOptionsResult result = _sut.Validate(
-            Options.DefaultName,
-            CreateSettings("test-connection-string")
-        );
+        var result = _sut.Validate(Options.DefaultName, CreateSettings("test-connection-string"));
 
         // Assert
         result.Succeeded.ShouldBeTrue();

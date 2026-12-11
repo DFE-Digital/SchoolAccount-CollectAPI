@@ -7,7 +7,7 @@ using SchoolAccount.Collect.Api.Extensions;
 using SchoolAccount.Collect.Application;
 using SchoolAccount.Collect.Infrastructure;
 
-WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+var builder = WebApplication.CreateBuilder(args);
 
 builder.AddConfiguredAzureAppConfiguration();
 
@@ -20,7 +20,7 @@ builder
     .AddInfrastructure();
 
 builder.Services.AddEndpoints(Assembly.GetExecutingAssembly());
-WebApplication app = builder.Build();
+var app = builder.Build();
 
 app.MapEndpoints();
 

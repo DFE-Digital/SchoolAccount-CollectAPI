@@ -13,16 +13,16 @@ public class GetCensusActionsHandler(ICensusReturnStatusReader returnStatusReade
         CancellationToken cancellationToken
     )
     {
-        OrgDetails firstOrganisation =
+        var firstOrganisation =
             query.Request.UserDetails.OrgDetails.FirstOrDefault()
             ?? throw new ArgumentException("No organisation has been provided.");
 
-        int? status = await returnStatusReader.GetReturnStatusCode(
+        var status = await returnStatusReader.GetReturnStatusCode(
             firstOrganisation.Laestab,
             cancellationToken
         );
 
-        CensusActionsResponse response = StubbedCensusResponse.Create(status);
+        var response = StubbedCensusResponse.Create(status);
 
         return await Task.FromResult(Result.Success(response));
     }

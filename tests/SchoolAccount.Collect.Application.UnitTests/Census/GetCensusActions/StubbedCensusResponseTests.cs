@@ -9,7 +9,7 @@ public class StubbedCensusResponseTests
     public void Create_without_statusCode_should_return_unavailable_status()
     {
         // Act
-        CensusActionsResponse response = StubbedCensusResponse.Create();
+        var response = StubbedCensusResponse.Create();
 
         // Assert
         response.Status.Name.ShouldBe("unavailable");
@@ -28,7 +28,7 @@ public class StubbedCensusResponseTests
     )
     {
         // Act
-        CensusActionsResponse response = StubbedCensusResponse.Create(statusCode);
+        var response = StubbedCensusResponse.Create(statusCode);
 
         // Assert
         response.Status.Name.ShouldBe(expectedName);
@@ -39,7 +39,7 @@ public class StubbedCensusResponseTests
     public void Create_with_invalid_statusCode_should_return_unavailable_status()
     {
         // Act & Assert
-        CensusActionsResponse response = StubbedCensusResponse.Create(100);
+        var response = StubbedCensusResponse.Create(100);
         response.Status.Name.ShouldBe("Unavailable");
     }
 }

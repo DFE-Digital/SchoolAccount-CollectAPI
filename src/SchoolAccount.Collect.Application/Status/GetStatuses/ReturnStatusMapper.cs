@@ -39,7 +39,7 @@ public static class ReturnStatusMapper
 
     public static string GetStatusDescription(int statusCode)
     {
-        return _statusDescriptions.TryGetValue(statusCode, out string? description)
+        return _statusDescriptions.TryGetValue(statusCode, out var description)
             ? description
             : Unavailable;
     }

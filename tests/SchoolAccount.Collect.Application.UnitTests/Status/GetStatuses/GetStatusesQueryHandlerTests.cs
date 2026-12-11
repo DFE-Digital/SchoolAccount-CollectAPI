@@ -29,8 +29,7 @@ public class GetStatusesQueryHandlerTests
 
         var query = new GetStatusesQuery(requestModel);
 
-        ICensusReturnStatusReader mockReturnStatusReader =
-            Substitute.For<ICensusReturnStatusReader>();
+        var mockReturnStatusReader = Substitute.For<ICensusReturnStatusReader>();
         mockReturnStatusReader
             .GetCensusReturnStatuses(Arg.Any<List<string>>(), Arg.Any<CancellationToken>())
             .Returns(
@@ -49,7 +48,7 @@ public class GetStatusesQueryHandlerTests
         var handler = new GetStatusesQueryHandler(mockReturnStatusReader);
 
         // Act
-        Result<StatusResponse> result = await handler.Handle(query, CancellationToken.None);
+        var result = await handler.Handle(query, CancellationToken.None);
 
         // Assert
         result.IsSuccess.ShouldBeTrue();

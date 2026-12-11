@@ -41,7 +41,7 @@ public class ReturnStatusMappperTests
     )
     {
         // Arrange and Act
-        string statusDescription = ReturnStatusMapper.GetStatusDescription(returnCode);
+        var statusDescription = ReturnStatusMapper.GetStatusDescription(returnCode);
 
         // Assert
         statusDescription.ShouldBe(expectedDescription);

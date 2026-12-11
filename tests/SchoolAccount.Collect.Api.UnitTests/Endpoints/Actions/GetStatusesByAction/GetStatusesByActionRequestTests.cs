@@ -31,7 +31,7 @@ public class GetStatusesByActionRequestTests
         };
 
         // Act
-        GetStatusesByActionQuery query = request.ToQuery("test-action-id");
+        var query = request.ToQuery("test-action-id");
 
         // Assert
         query.OrgDetails[0].Id.ShouldBe(request.Organisations[0].Id);
@@ -75,7 +75,7 @@ public class GetStatusesByActionRequestTests
         };
 
         // Act
-        GetStatusesByActionQuery query = request.ToQuery("test-action-id");
+        var query = request.ToQuery("test-action-id");
 
         // Assert
         query.OrgDetails[0].Id.ShouldBe(request.Organisations[0].Id);

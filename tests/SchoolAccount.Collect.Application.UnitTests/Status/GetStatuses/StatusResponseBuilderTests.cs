@@ -42,18 +42,18 @@ public class StatusResponseBuilderTests
             EstablishmentNumber = "4567",
         };
 
-        StatusResponse response = responseBuilder.BuildResponse([testSchoolDetails]);
+        var response = responseBuilder.BuildResponse([testSchoolDetails]);
 
         // Assert
         response.Details.Count.ShouldBe(1);
-        OrganisationResponse responseDetail = response.Details[0];
+        var responseDetail = response.Details[0];
         responseDetail.Laestab.ShouldBe("1234567");
         responseDetail.Name.ShouldBe(testSchoolDetails.Name);
         responseDetail.CategoryId.ShouldBe(testSchoolDetails.CategoryId);
         responseDetail.Ukprn.ShouldBe(testSchoolDetails.Ukprn);
         responseDetail.Interesting.ShouldBeTrue();
         responseDetail.Actions.Count.ShouldBe(1);
-        Action action = responseDetail.Actions[0];
+        var action = responseDetail.Actions[0];
         action.Name.ShouldBe(censusReturn.CollectionName);
         action.Id.ShouldBe(censusReturn.CollectionId);
         action.Status.Name.ShouldBe("Approved");
@@ -86,18 +86,18 @@ public class StatusResponseBuilderTests
             EstablishmentNumber = "4567",
         };
 
-        StatusResponse response = responseBuilder.BuildResponse([testSchoolDetails]);
+        var response = responseBuilder.BuildResponse([testSchoolDetails]);
 
         // Assert
         response.Details.Count.ShouldBe(1);
-        OrganisationResponse responseDetail = response.Details[0];
+        var responseDetail = response.Details[0];
         responseDetail.Laestab.ShouldBe("1234567");
         responseDetail.Name.ShouldBe(testSchoolDetails.Name);
         responseDetail.CategoryId.ShouldBe(testSchoolDetails.CategoryId);
         responseDetail.Ukprn.ShouldBe(testSchoolDetails.Ukprn);
         responseDetail.Interesting.ShouldBeTrue();
         responseDetail.Actions.Count.ShouldBe(1);
-        Action action = responseDetail.Actions[0];
+        var action = responseDetail.Actions[0];
         action.Name.ShouldBe(censusReturn.CollectionName);
         action.Id.ShouldBe(censusReturn.CollectionId);
         action.Status.Name.ShouldBe("Unavailable");
@@ -129,11 +129,11 @@ public class StatusResponseBuilderTests
             LocalAuthorityCode = "",
             EstablishmentNumber = "",
         };
-        StatusResponse response = responseBuilder.BuildResponse([testTrustDetails]);
+        var response = responseBuilder.BuildResponse([testTrustDetails]);
 
         // Assert
         response.Details.Count.ShouldBe(1);
-        OrganisationResponse responseDetail = response.Details[0];
+        var responseDetail = response.Details[0];
         responseDetail.Laestab.ShouldBe(string.Empty);
         responseDetail.Name.ShouldBe(testTrustDetails.Name);
         responseDetail.CategoryId.ShouldBe(testTrustDetails.CategoryId);
@@ -166,11 +166,11 @@ public class StatusResponseBuilderTests
             EstablishmentNumber = null,
         };
 
-        StatusResponse response = responseBuilder.BuildResponse([testTrustDetails]);
+        var response = responseBuilder.BuildResponse([testTrustDetails]);
 
         // Assert
         response.Details.Count.ShouldBe(1);
-        OrganisationResponse responseDetail = response.Details[0];
+        var responseDetail = response.Details[0];
         responseDetail.Laestab.ShouldBe(string.Empty);
     }
 }

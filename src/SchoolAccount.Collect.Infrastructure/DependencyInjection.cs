@@ -32,7 +32,7 @@ public static class DependencyInjection
         IServiceProvider serviceProvider
     )
     {
-        bool useDatabase = serviceProvider
+        var useDatabase = serviceProvider
             .GetRequiredService<IOptionsSnapshot<CollectionDatesSettings>>()
             .Value.UseDatabase;
 

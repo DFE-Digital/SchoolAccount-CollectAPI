@@ -32,7 +32,7 @@ public class ServiceCollectionExtensionsTests
         // Arrange
         ServiceCollection services = new();
 
-        using ConfigurationManager configuration = BuildConfiguration(
+        using var configuration = BuildConfiguration(
             (_destination, nameof(TelemetryDestination.AzureMonitor)),
             (ConnectionStringEnvironmentVariable, _connectionString)
         );
@@ -55,7 +55,7 @@ public class ServiceCollectionExtensionsTests
         // Arrange
         ServiceCollection services = new();
 
-        using ConfigurationManager configuration = BuildConfiguration(
+        using var configuration = BuildConfiguration(
             (_destination, nameof(TelemetryDestination.Otlp)),
             (OtlpEndpointEnvironmentVariable, _otlpEndpoint)
         );
@@ -78,7 +78,7 @@ public class ServiceCollectionExtensionsTests
         // Arrange
         ServiceCollection services = new();
 
-        using ConfigurationManager configuration = BuildConfiguration(
+        using var configuration = BuildConfiguration(
             (_destination, nameof(TelemetryDestination.Otlp)),
             (OtlpEndpointEnvironmentVariable, _otlpEndpoint),
             (ConnectionStringEnvironmentVariable, _connectionString)
@@ -102,7 +102,7 @@ public class ServiceCollectionExtensionsTests
         // Arrange
         ServiceCollection services = new();
 
-        using ConfigurationManager configuration = BuildConfiguration(
+        using var configuration = BuildConfiguration(
             (_destination, nameof(TelemetryDestination.AzureMonitor)),
             (ConnectionStringEnvironmentVariable, _connectionString),
             (OtlpEndpointEnvironmentVariable, _otlpEndpoint)
@@ -125,13 +125,13 @@ public class ServiceCollectionExtensionsTests
 
         try
         {
-            using ConfigurationManager configuration = BuildConfiguration(
+            using var configuration = BuildConfiguration(
                 (_destination, nameof(TelemetryDestination.AzureMonitor)),
                 (ConnectionStringEnvironmentVariable, _connectionString)
             );
 
             // Act
-            object? serviceName = GetResourceAttribute(configuration, "service.name");
+            var serviceName = GetResourceAttribute(configuration, "service.name");
 
             // Assert
             serviceName.ShouldBe("detected-container-app");
@@ -148,7 +148,7 @@ public class ServiceCollectionExtensionsTests
         // Arrange
         ServiceCollection services = new();
 
-        using ConfigurationManager configuration = BuildConfiguration(
+        using var configuration = BuildConfiguration(
             (_destination, nameof(TelemetryDestination.Otlp)),
             (OtlpEndpointEnvironmentVariable, _otlpEndpoint)
         );
@@ -157,12 +157,10 @@ public class ServiceCollectionExtensionsTests
         services.AddLogging();
         services.AddConfiguredOpenTelemetry(configuration, HostEnvironment("Development"));
 
-        using ServiceProvider provider = services.BuildServiceProvider();
+        using var provider = services.BuildServiceProvider();
 
         // Act
-        OpenTelemetryLoggerOptions options = provider
-            .GetRequiredService<IOptions<OpenTelemetryLoggerOptions>>()
-            .Value;
+        var options = provider.GetRequiredService<IOptions<OpenTelemetryLoggerOptions>>().Value;
 
         // Assert
         options.IncludeFormattedMessage.ShouldBeTrue();
@@ -176,7 +174,7 @@ public class ServiceCollectionExtensionsTests
         // Arrange
         ServiceCollection services = new();
 
-        using ConfigurationManager configuration = BuildConfiguration(
+        using var configuration = BuildConfiguration(
             (_destination, destination),
             (ConnectionStringEnvironmentVariable, _connectionString),
             (OtlpEndpointEnvironmentVariable, _otlpEndpoint)
@@ -200,7 +198,7 @@ public class ServiceCollectionExtensionsTests
         // Arrange
         ServiceCollection services = new();
 
-        using ConfigurationManager configuration = BuildConfiguration(
+        using var configuration = BuildConfiguration(
             (_destination, nameof(TelemetryDestination.AzureMonitor)),
             (ConnectionStringEnvironmentVariable, connectionString)
         );
@@ -219,7 +217,7 @@ public class ServiceCollectionExtensionsTests
         // Arrange
         ServiceCollection services = new();
 
-        using ConfigurationManager configuration = BuildConfiguration(
+        using var configuration = BuildConfiguration(
             (_destination, nameof(TelemetryDestination.Otlp))
         );
 
@@ -242,7 +240,7 @@ public class ServiceCollectionExtensionsTests
         // Arrange
         ServiceCollection services = new();
 
-        using ConfigurationManager configuration = BuildConfiguration(
+        using var configuration = BuildConfiguration(
             (_destination, nameof(TelemetryDestination.Otlp)),
             (OtlpEndpointEnvironmentVariable, endpoint)
         );
@@ -262,7 +260,7 @@ public class ServiceCollectionExtensionsTests
         services.AddLogging();
         services.AddConfiguredOpenTelemetry(configuration, HostEnvironment("Prod"));
 
-        using ServiceProvider provider = services.BuildServiceProvider();
+        using var provider = services.BuildServiceProvider();
 
         return provider
             .GetRequiredService<LoggerProvider>()
@@ -273,7 +271,7 @@ public class ServiceCollectionExtensionsTests
 
     private static IHostEnvironment HostEnvironment(string name)
     {
-        IHostEnvironment environment = Substitute.For<IHostEnvironment>();
+        var environment = Substitute.For<IHostEnvironment>();
         environment.EnvironmentName.Returns(name);
 
         return environment;

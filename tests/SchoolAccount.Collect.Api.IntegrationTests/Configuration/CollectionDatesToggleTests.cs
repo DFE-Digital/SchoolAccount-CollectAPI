@@ -17,12 +17,11 @@ public class CollectionDatesToggleTests(WebApplicationFactory<Program> factory)
     public void Toggle_selects_the_collection_dates_reader(string useDatabase, Type expectedReader)
     {
         // Arrange
-        WebApplicationFactory<Program> configuredFactory = WithUseDatabase(useDatabase);
-        using IServiceScope scope = configuredFactory.Services.CreateScope();
+        var configuredFactory = WithUseDatabase(useDatabase);
+        using var scope = configuredFactory.Services.CreateScope();
 
         // Act
-        ICollectionDatesReader reader =
-            scope.ServiceProvider.GetRequiredService<ICollectionDatesReader>();
+        var reader = scope.ServiceProvider.GetRequiredService<ICollectionDatesReader>();
 
         // Assert
         reader.ShouldBeOfType(expectedReader);
@@ -32,12 +31,11 @@ public class CollectionDatesToggleTests(WebApplicationFactory<Program> factory)
     public void Stub_is_used_when_the_toggle_is_not_configured()
     {
         // Arrange
-        WebApplicationFactory<Program> configuredFactory = WithUseDatabase(null);
-        using IServiceScope scope = configuredFactory.Services.CreateScope();
+        var configuredFactory = WithUseDatabase(null);
+        using var scope = configuredFactory.Services.CreateScope();
 
         // Act
-        ICollectionDatesReader reader =
-            scope.ServiceProvider.GetRequiredService<ICollectionDatesReader>();
+        var reader = scope.ServiceProvider.GetRequiredService<ICollectionDatesReader>();
 
         // Assert
         reader.ShouldBeOfType<StubCollectionDatesReader>();
@@ -47,10 +45,10 @@ public class CollectionDatesToggleTests(WebApplicationFactory<Program> factory)
     public async Task Get_action_returns_the_stubbed_timeline_without_a_database()
     {
         // Arrange
-        HttpClient client = WithUseDatabase("false").CreateClient();
+        var client = WithUseDatabase("false").CreateClient();
 
         // Act
-        HttpResponseMessage response = await client.GetAsync(
+        var response = await client.GetAsync(
             new Uri("/actions/SchoolCensus2026_Autumn", UriKind.Relative),
             TestContext.Current.CancellationToken
         );

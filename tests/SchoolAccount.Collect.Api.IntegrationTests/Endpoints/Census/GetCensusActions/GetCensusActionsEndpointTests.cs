@@ -38,16 +38,16 @@ public class GetCensusActionsEndpointTests : IClassFixture<WebApplicationFactory
     public async Task CensusActions_endpoint_should_return_census_actions_response()
     {
         // Arrange
-        User user = ValidUser();
+        var user = ValidUser();
 
-        CensusActionsResponse stubbedCensusResponse = StubbedCensusResponse.Create();
+        var stubbedCensusResponse = StubbedCensusResponse.Create();
 
         _handler
             .Handle(Arg.Any<GetCensusActionsQuery>(), Arg.Any<CancellationToken>())
             .Returns(Result.Success(stubbedCensusResponse));
 
         // Act
-        HttpResponseMessage response = await _client.PostAsJsonAsync(
+        var response = await _client.PostAsJsonAsync(
             $"/census/{_censusId}",
             user,
             CancellationToken.None
@@ -56,8 +56,9 @@ public class GetCensusActionsEndpointTests : IClassFixture<WebApplicationFactory
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        CensusActionsResponse result =
-            await response.Content.ReadFromJsonAsync<CensusActionsResponse>(CancellationToken.None);
+        var result = await response.Content.ReadFromJsonAsync<CensusActionsResponse>(
+            CancellationToken.None
+        );
 
         result.ShouldNotBeNull();
         result.Title.ShouldBe(stubbedCensusResponse.Title);
@@ -82,7 +83,7 @@ public class GetCensusActionsEndpointTests : IClassFixture<WebApplicationFactory
     public async Task CensusActions_endpoint_should_pass_the_census_id_and_user_to_the_handler()
     {
         // Arrange
-        User user = ValidUser();
+        var user = ValidUser();
 
         _handler
             .Handle(Arg.Any<GetCensusActionsQuery>(), Arg.Any<CancellationToken>())
@@ -108,7 +109,7 @@ public class GetCensusActionsEndpointTests : IClassFixture<WebApplicationFactory
     public async Task CensusActions_endpoint_should_return_validation_problem_without_a_user()
     {
         // Act
-        HttpResponseMessage response = await _client.PostAsJsonAsync(
+        var response = await _client.PostAsJsonAsync(
             $"/census/{_censusId}",
             new { },
             CancellationToken.None
@@ -117,10 +118,9 @@ public class GetCensusActionsEndpointTests : IClassFixture<WebApplicationFactory
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
-        ValidationProblemDetails problem =
-            await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(
-                CancellationToken.None
-            );
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(
+            CancellationToken.None
+        );
 
         problem.ShouldNotBeNull();
         problem.Errors.Keys.ShouldContain("User.Email");
