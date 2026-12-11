@@ -148,10 +148,7 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
         // Arrange
         HandlerReturns(
             Result.Failure<GetActionResponse>(
-                Error.NotFound(
-                    "GetAction",
-                    $"No collection dates were found for action: {_actionId}"
-                )
+                Error.NotFound("GetAction", $"No dates were found for action: {_actionId}")
             )
         );
 

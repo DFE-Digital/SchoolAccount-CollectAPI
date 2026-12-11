@@ -24,7 +24,7 @@ public class CollectionDatesToggleTests(WebApplicationFactory<Program> factory)
         using var scope = configuredFactory.Services.CreateScope();
 
         // Act
-        var reader = scope.ServiceProvider.GetRequiredService<ICollectionDatesReader>();
+        var reader = scope.ServiceProvider.GetRequiredService<IActionDatesReader>();
 
         // Assert
         reader.ShouldBeOfType(expectedReader);
@@ -38,7 +38,7 @@ public class CollectionDatesToggleTests(WebApplicationFactory<Program> factory)
         using var scope = configuredFactory.Services.CreateScope();
 
         // Act
-        var reader = scope.ServiceProvider.GetRequiredService<ICollectionDatesReader>();
+        var reader = scope.ServiceProvider.GetRequiredService<IActionDatesReader>();
 
         // Assert
         reader.ShouldBeOfType<StubCollectionDatesReader>();

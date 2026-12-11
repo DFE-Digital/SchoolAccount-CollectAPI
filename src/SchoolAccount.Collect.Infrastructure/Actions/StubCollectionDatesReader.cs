@@ -9,20 +9,17 @@ namespace SchoolAccount.Collect.Infrastructure.Actions;
 /// The dates carry their Europe/London offset (BST until 25 October, GMT after), matching
 /// what the database returns.
 /// </summary>
-public sealed class StubCollectionDatesReader : ICollectionDatesReader
+public sealed class StubCollectionDatesReader : IActionDatesReader
 {
-    public Task<CollectionDates?> GetCollectionDates(
-        string actionId,
-        CancellationToken cancellationToken
-    )
+    public Task<ActionDates?> GetActionDates(string actionId, CancellationToken cancellationToken)
     {
-        var collectionDates = new CollectionDates
+        var collectionDates = new ActionDates
         {
             OpenDate = new DateTimeOffset(2026, 10, 1, 9, 0, 0, TimeSpan.FromHours(1)),
             DueDate = new DateTimeOffset(2026, 10, 28, 17, 0, 0, TimeSpan.Zero),
             CloseDate = new DateTimeOffset(2026, 12, 18, 17, 0, 0, TimeSpan.Zero),
         };
 
-        return Task.FromResult<CollectionDates?>(collectionDates);
+        return Task.FromResult<ActionDates?>(collectionDates);
     }
 }

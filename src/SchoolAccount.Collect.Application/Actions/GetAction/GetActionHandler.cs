@@ -8,7 +8,7 @@ using static SchoolAccount.Collect.Application.Actions.GetAction.GetActionMapper
 namespace SchoolAccount.Collect.Application.Actions.GetAction;
 
 public class GetActionHandler(
-    ICollectionDatesReader collectionDatesReader,
+    IActionDatesReader actionDatesReader,
     IOptionsSnapshot<GuidanceSettings> guidanceSettings,
     TimeProvider timeProvider
 ) : IQueryHandler<GetActionQuery, GetActionResponse>
@@ -20,25 +20,20 @@ public class GetActionHandler(
     {
         var actionId = query.ActionId;
 
-        var collectionDates = await collectionDatesReader.GetCollectionDates(
-            actionId,
-            cancellationToken
-        );
+        var actionDates = await actionDatesReader.GetActionDates(actionId, cancellationToken);
 
-        if (collectionDates is null)
+        if (actionDates is null)
         {
             return Result.Failure<GetActionResponse>(
-                Error.NotFound(
-                    "GetAction",
-                    $"No collection dates were found for action: {actionId}"
-                )
+                Error.NotFound("GetAction", $"No dates were found for action: {actionId}")
             );
         }
 
         var guidanceUrl = GetGuidanceUrl(actionId);
 
-        var utcNow = timeProvider.GetUtcNow();
-        var response = MapToGetActionResponse(actionId, collectionDates, guidanceUrl, utcNow);
+        var timeline = ActionTimelineCalculator.Calculate(actionDates, timeProvider.GetUtcNow());
+
+        var response = MapToGetActionResponse(actionId, timeline, guidanceUrl);
 
         return Result.Success(response);
     }

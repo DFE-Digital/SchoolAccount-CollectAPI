@@ -28,9 +28,7 @@ public static class DependencyInjection
         return services;
     }
 
-    private static ICollectionDatesReader ResolveCollectionDatesReader(
-        IServiceProvider serviceProvider
-    )
+    private static IActionDatesReader ResolveCollectionDatesReader(IServiceProvider serviceProvider)
     {
         var useDatabase = serviceProvider
             .GetRequiredService<IOptionsSnapshot<CollectionDatesSettings>>()
