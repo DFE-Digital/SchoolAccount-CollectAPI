@@ -3,8 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using NSubstitute;
-using SchoolAccount.Collect.Api.Endpoints.Shared;
-using SchoolAccount.Collect.Api.Endpoints.Status.GetStatuses;
+using SchoolAccount.Collect.Api.IntegrationTests.TestData;
 using SchoolAccount.Collect.Application.Abstractions.Messaging;
 using SchoolAccount.Collect.Application.Census.GetCensusActions;
 using SchoolAccount.Collect.SharedKernel;
@@ -38,7 +37,7 @@ public class GetCensusActionsEndpointTests : IClassFixture<WebApplicationFactory
     public async Task CensusActions_endpoint_should_return_census_actions_response()
     {
         // Arrange
-        var user = ValidUser();
+        var user = TestUsers.ValidUser();
 
         var stubbedCensusResponse = StubbedCensusResponse.Create();
 
@@ -83,7 +82,7 @@ public class GetCensusActionsEndpointTests : IClassFixture<WebApplicationFactory
     public async Task CensusActions_endpoint_should_pass_the_census_id_and_user_to_the_handler()
     {
         // Arrange
-        var user = ValidUser();
+        var user = TestUsers.ValidUser();
 
         _handler
             .Handle(Arg.Any<GetCensusActionsQuery>(), Arg.Any<CancellationToken>())
@@ -128,28 +127,5 @@ public class GetCensusActionsEndpointTests : IClassFixture<WebApplicationFactory
         await _handler
             .DidNotReceive()
             .Handle(Arg.Any<GetCensusActionsQuery>(), Arg.Any<CancellationToken>());
-    }
-
-    private static User ValidUser()
-    {
-        return new User
-        {
-            Id = "test-user-id",
-            Email = "test.user@email.com",
-            Organisations =
-            [
-                new Organisation
-                {
-                    Id = "test-organisation-id",
-                    Name = "test-organisation-name",
-                    Category = new Category
-                    {
-                        Id = "test-category-id",
-                        Name = "test-category-name",
-                    },
-                    Ukprn = "test-ukprn",
-                },
-            ],
-        };
     }
 }

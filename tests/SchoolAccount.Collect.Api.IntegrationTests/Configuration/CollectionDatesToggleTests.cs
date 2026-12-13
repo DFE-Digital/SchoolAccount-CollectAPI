@@ -2,8 +2,7 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
-using SchoolAccount.Collect.Api.Endpoints.Shared;
-using SchoolAccount.Collect.Api.Endpoints.Status.GetStatuses;
+using SchoolAccount.Collect.Api.IntegrationTests.TestData;
 using SchoolAccount.Collect.Application.Abstractions.Data;
 using SchoolAccount.Collect.Application.Actions.GetAction;
 using SchoolAccount.Collect.Infrastructure.Actions;
@@ -15,8 +14,8 @@ public class CollectionDatesToggleTests(WebApplicationFactory<Program> factory)
     : IClassFixture<WebApplicationFactory<Program>>
 {
     [Theory]
-    [InlineData("true", typeof(CollectionDatesReader))]
-    [InlineData("false", typeof(StubCollectionDatesReader))]
+    [InlineData("true", typeof(ActionDatesReader))]
+    [InlineData("false", typeof(StubActionDatesReader))]
     public void Toggle_selects_the_collection_dates_reader(string useDatabase, Type expectedReader)
     {
         // Arrange
@@ -41,7 +40,7 @@ public class CollectionDatesToggleTests(WebApplicationFactory<Program> factory)
         var reader = scope.ServiceProvider.GetRequiredService<IActionDatesReader>();
 
         // Assert
-        reader.ShouldBeOfType<StubCollectionDatesReader>();
+        reader.ShouldBeOfType<StubActionDatesReader>();
     }
 
     [Fact]
@@ -53,7 +52,7 @@ public class CollectionDatesToggleTests(WebApplicationFactory<Program> factory)
         // Act
         var response = await client.PostAsJsonAsync(
             new Uri("/actions/SchoolCensus2026_Autumn", UriKind.Relative),
-            ValidUser(),
+            TestUsers.ValidUser(),
             TestContext.Current.CancellationToken
         );
 
@@ -68,29 +67,6 @@ public class CollectionDatesToggleTests(WebApplicationFactory<Program> factory)
         timeline.GetArrayLength().ShouldBe(3);
         timeline[0].GetProperty("dateFrom").GetString().ShouldBe("2026-10-01T09:00:00+01:00");
         timeline[1].GetProperty("dateFrom").GetString().ShouldBe("2026-10-28T17:00:00+00:00");
-    }
-
-    private static User ValidUser()
-    {
-        return new User
-        {
-            Id = "test-user-id",
-            Email = "test.user@email.com",
-            Organisations =
-            [
-                new Organisation
-                {
-                    Id = "test-organisation-id",
-                    Name = "test-organisation-name",
-                    Category = new Category
-                    {
-                        Id = "test-category-id",
-                        Name = "test-category-name",
-                    },
-                    Ukprn = "test-ukprn",
-                },
-            ],
-        };
     }
 
     private WebApplicationFactory<Program> WithUseDatabase(string? useDatabase)

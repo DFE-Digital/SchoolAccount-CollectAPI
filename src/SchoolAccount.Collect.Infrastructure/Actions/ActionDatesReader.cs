@@ -2,12 +2,11 @@ using Dapper;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;
 using SchoolAccount.Collect.Application.Abstractions.Data;
-using SchoolAccount.Collect.Application.Actions.GetAction;
 using SchoolAccount.Collect.Application.Configuration;
 
 namespace SchoolAccount.Collect.Infrastructure.Actions;
 
-public class CollectionDatesReader(IOptionsSnapshot<CensusSettings> settings) : IActionDatesReader
+public class ActionDatesReader(IOptionsSnapshot<CensusSettings> settings) : IActionDatesReader
 {
     private readonly CensusSettings _settings = settings.Value;
 

@@ -4,53 +4,53 @@ using Shouldly;
 
 namespace SchoolAccount.Collect.Infrastructure.UnitTests.Actions;
 
-public class StubCollectionDatesReaderTests
+public class StubActionDatesReaderTests
 {
-    private readonly StubCollectionDatesReader _reader = new();
+    private readonly StubActionDatesReader _reader = new();
 
     [Theory]
     [InlineData("SchoolCensus2026_Autumn")]
     [InlineData("any-other-action")]
-    public async Task Returns_collection_dates_for_any_action(string actionId)
+    public async Task Returns_dates_for_any_action(string actionId)
     {
         // Act
-        var collectionDates = await _reader.GetActionDates(
+        var actionDates = await _reader.GetActionDates(
             actionId,
             TestContext.Current.CancellationToken
         );
 
         // Assert
-        collectionDates.ShouldNotBeNull();
+        actionDates.ShouldNotBeNull();
     }
 
     [Fact]
     public async Task Returns_dates_in_timeline_order()
     {
         // Act
-        var collectionDates = await _reader.GetActionDates(
+        var actionDates = await _reader.GetActionDates(
             "SchoolCensus2026_Autumn",
             TestContext.Current.CancellationToken
         );
 
         // Assert
-        collectionDates.ShouldNotBeNull();
-        collectionDates.OpenDate.ShouldBeLessThan(collectionDates.DueDate);
-        collectionDates.DueDate.ShouldBeLessThan(collectionDates.CloseDate);
+        actionDates.ShouldNotBeNull();
+        actionDates.OpenDate.ShouldBeLessThan(actionDates.DueDate);
+        actionDates.DueDate.ShouldBeLessThan(actionDates.CloseDate);
     }
 
     [Fact]
     public async Task Returns_dates_with_their_london_offset()
     {
         // Act
-        var collectionDates = await _reader.GetActionDates(
+        var actionDates = await _reader.GetActionDates(
             "SchoolCensus2026_Autumn",
             TestContext.Current.CancellationToken
         );
 
         // Assert
-        collectionDates.ShouldNotBeNull();
-        collectionDates.OpenDate.Offset.ShouldBe(TimeSpan.FromHours(1));
-        collectionDates.DueDate.Offset.ShouldBe(TimeSpan.Zero);
-        collectionDates.CloseDate.Offset.ShouldBe(TimeSpan.Zero);
+        actionDates.ShouldNotBeNull();
+        actionDates.OpenDate.Offset.ShouldBe(TimeSpan.FromHours(1));
+        actionDates.DueDate.Offset.ShouldBe(TimeSpan.Zero);
+        actionDates.CloseDate.Offset.ShouldBe(TimeSpan.Zero);
     }
 }

@@ -1,5 +1,4 @@
 using SchoolAccount.Collect.Application.Abstractions.Data;
-using SchoolAccount.Collect.Application.Actions.GetAction;
 
 namespace SchoolAccount.Collect.Infrastructure.Actions;
 
@@ -9,17 +8,17 @@ namespace SchoolAccount.Collect.Infrastructure.Actions;
 /// The dates carry their Europe/London offset (BST until 25 October, GMT after), matching
 /// what the database returns.
 /// </summary>
-public sealed class StubCollectionDatesReader : IActionDatesReader
+public sealed class StubActionDatesReader : IActionDatesReader
 {
     public Task<ActionDates?> GetActionDates(string actionId, CancellationToken cancellationToken)
     {
-        var collectionDates = new ActionDates
+        var actionDates = new ActionDates
         {
             OpenDate = new DateTimeOffset(2026, 10, 1, 9, 0, 0, TimeSpan.FromHours(1)),
             DueDate = new DateTimeOffset(2026, 10, 28, 17, 0, 0, TimeSpan.Zero),
             CloseDate = new DateTimeOffset(2026, 12, 18, 17, 0, 0, TimeSpan.Zero),
         };
 
-        return Task.FromResult<ActionDates?>(collectionDates);
+        return Task.FromResult<ActionDates?>(actionDates);
     }
 }

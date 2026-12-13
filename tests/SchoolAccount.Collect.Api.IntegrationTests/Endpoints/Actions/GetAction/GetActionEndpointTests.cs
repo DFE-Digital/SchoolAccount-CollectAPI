@@ -6,8 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using NSubstitute;
-using SchoolAccount.Collect.Api.Endpoints.Shared;
-using SchoolAccount.Collect.Api.Endpoints.Status.GetStatuses;
+using SchoolAccount.Collect.Api.IntegrationTests.TestData;
 using SchoolAccount.Collect.Application.Abstractions.Messaging;
 using SchoolAccount.Collect.Application.Actions.GetAction;
 using SchoolAccount.Collect.SharedKernel;
@@ -231,7 +230,11 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
 
     private Task<HttpResponseMessage> PostAction(string actionId)
     {
-        return _client.PostAsJsonAsync($"/actions/{actionId}", ValidUser(), _cancellationToken);
+        return _client.PostAsJsonAsync(
+            $"/actions/{actionId}",
+            TestUsers.ValidUser(),
+            _cancellationToken
+        );
     }
 
     private async Task<GetActionResponse> ReadActionResponse(HttpResponseMessage response)
@@ -245,29 +248,6 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
 
         result.ShouldNotBeNull();
         return result;
-    }
-
-    private static User ValidUser()
-    {
-        return new User
-        {
-            Id = "test-user-id",
-            Email = "test.user@email.com",
-            Organisations =
-            [
-                new Organisation
-                {
-                    Id = "test-organisation-id",
-                    Name = "test-organisation-name",
-                    Category = new Category
-                    {
-                        Id = "test-category-id",
-                        Name = "test-category-name",
-                    },
-                    Ukprn = "test-ukprn",
-                },
-            ],
-        };
     }
 
     private static GetActionResponse CreateActionResponse(
