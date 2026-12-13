@@ -1,9 +1,8 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using SchoolAccount.Collect.Application.Abstractions.Data;
-using SchoolAccount.Collect.Application.Actions.GetAction;
 using SchoolAccount.Collect.Application.Configuration;
-using SchoolAccount.Collect.Infrastructure.Actions.GetAction;
+using SchoolAccount.Collect.Infrastructure.Actions;
 using SchoolAccount.Collect.Infrastructure.Census;
 
 namespace SchoolAccount.Collect.Infrastructure;
@@ -21,16 +20,14 @@ public static class DependencyInjection
     {
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<ICensusReturnStatusReader, CensusReturnStatusReader>();
-        services.AddScoped<CollectionDatesReader>();
-        services.AddScoped<StubCollectionDatesReader>();
-        services.AddScoped(ResolveCollectionDatesReader);
+        services.AddScoped<ActionDatesReader>();
+        services.AddScoped<StubActionDatesReader>();
+        services.AddScoped(ResolveActionDatesReader);
 
         return services;
     }
 
-    private static ICollectionDatesReader ResolveCollectionDatesReader(
-        IServiceProvider serviceProvider
-    )
+    private static IActionDatesReader ResolveActionDatesReader(IServiceProvider serviceProvider)
     {
         var useDatabase = serviceProvider
             .GetRequiredService<IOptionsSnapshot<CollectionDatesSettings>>()
@@ -38,9 +35,9 @@ public static class DependencyInjection
 
         if (useDatabase)
         {
-            return serviceProvider.GetRequiredService<CollectionDatesReader>();
+            return serviceProvider.GetRequiredService<ActionDatesReader>();
         }
 
-        return serviceProvider.GetRequiredService<StubCollectionDatesReader>();
+        return serviceProvider.GetRequiredService<StubActionDatesReader>();
     }
 }

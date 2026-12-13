@@ -2,7 +2,6 @@ using SchoolAccount.Collect.Api.Extensions;
 using SchoolAccount.Collect.Api.Infrastructure;
 using SchoolAccount.Collect.Application.Abstractions.Messaging;
 using SchoolAccount.Collect.Application.Actions.GetAction;
-using SchoolAccount.Collect.SharedKernel;
 using static Microsoft.AspNetCore.Http.StatusCodes;
 
 namespace SchoolAccount.Collect.Api.Endpoints.Actions.GetAction;
@@ -11,7 +10,7 @@ public class GetActionEndpoint : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapGet(
+        app.MapPost(
                 "actions/{actionId}",
                 async (
                     [AsParameters] GetActionRequest request,

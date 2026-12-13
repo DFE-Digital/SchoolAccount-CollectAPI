@@ -22,6 +22,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Request bodies for the .http files: keep them out of the build and publish output. -->
+    <Content Remove="Endpoints\**\*.json" />
+    <None Include="Endpoints\**\*.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\SchoolAccount.Collect.Infrastructure\SchoolAccount.Collect.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

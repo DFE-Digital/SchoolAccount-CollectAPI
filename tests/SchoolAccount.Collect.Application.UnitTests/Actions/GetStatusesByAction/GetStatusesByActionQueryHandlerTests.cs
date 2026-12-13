@@ -15,20 +15,16 @@ public class GetStatusesByActionQueryHandlerTests
     private readonly ICensusReturnStatusReader _mockReturnStatusReader =
         Substitute.For<ICensusReturnStatusReader>();
 
-    private readonly ICollectionDatesReader _collectionDatesReader =
-        Substitute.For<ICollectionDatesReader>();
+    private readonly IActionDatesReader _actionDatesReader = Substitute.For<IActionDatesReader>();
 
     private readonly GetStatusesByActionQueryHandler _handler;
 
     public GetStatusesByActionQueryHandlerTests()
     {
-        _collectionDatesReader
-            .GetCollectionDates(_actionId, Arg.Any<CancellationToken>())
-            .Returns(new CollectionDates());
-        _handler = new GetStatusesByActionQueryHandler(
-            _mockReturnStatusReader,
-            _collectionDatesReader
-        );
+        _actionDatesReader
+            .GetActionDates(_actionId, Arg.Any<CancellationToken>())
+            .Returns(new ActionDates());
+        _handler = new GetStatusesByActionQueryHandler(_mockReturnStatusReader, _actionDatesReader);
     }
 
     [Fact]
@@ -68,13 +64,13 @@ public class GetStatusesByActionQueryHandlerTests
     }
 
     [Fact]
-    public async Task Action_without_collection_dates_returns_not_found_without_querying_statuses()
+    public async Task Action_without_dates_returns_not_found_without_querying_statuses()
     {
         // Arrange
         var query = CreateQuery("unknown-action-id");
-        _collectionDatesReader
-            .GetCollectionDates("unknown-action-id", Arg.Any<CancellationToken>())
-            .Returns(null as CollectionDates);
+        _actionDatesReader
+            .GetActionDates("unknown-action-id", Arg.Any<CancellationToken>())
+            .Returns(null as ActionDates);
 
         // Act
         var result = await _handler.Handle(query, CancellationToken.None);
