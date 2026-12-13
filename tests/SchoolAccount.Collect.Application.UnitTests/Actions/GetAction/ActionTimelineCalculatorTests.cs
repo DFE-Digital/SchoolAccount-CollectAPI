@@ -16,19 +16,44 @@ public class ActionTimelineCalculatorTests
         var timeline = ActionTimelineCalculator.Calculate(CreateActionDates(), _now);
 
         // Assert
-        timeline.Phases.Select(phase => phase.Key).ShouldBe(["Open", "Due", "Closed"]);
+        timeline
+            .Phases.Select(phase => phase.Key)
+            .ShouldBe([PhaseKey.Open, PhaseKey.Due, PhaseKey.Closed]);
+    }
+
+    [Theory]
+    [InlineData(PhaseKey.Open, ActionState.Open)]
+    [InlineData(PhaseKey.Due, ActionState.Open)]
+    [InlineData(PhaseKey.Closed, ActionState.Closed)]
+    public void Each_phase_puts_the_action_into_its_state(PhaseKey key, ActionState expectedState)
+    {
+        // Act
+        var state = ActionTimelineCalculator.GetStateFrom(key);
+
+        // Assert
+        state.ShouldBe(expectedState);
     }
 
     [Fact]
-    public void Phases_have_the_correct_states()
+    public void Every_phase_key_has_a_state()
+    {
+        // Fails when a PhaseKey is added without saying which state it puts the action into.
+        foreach (var key in Enum.GetValues<PhaseKey>())
+        {
+            Should.NotThrow(() => ActionTimelineCalculator.GetStateFrom(key));
+        }
+    }
+
+    [Fact]
+    public void Every_phase_key_is_on_the_timeline()
     {
         // Act
         var timeline = ActionTimelineCalculator.Calculate(CreateActionDates(), _now);
 
         // Assert
         timeline
-            .Phases.Select(phase => phase.State)
-            .ShouldBe([PhaseState.Open, PhaseState.Open, PhaseState.Closed]);
+            .Phases.Select(phase => phase.Key)
+            .ShouldBe(Enum.GetValues<PhaseKey>(), ignoreOrder: true);
     }
 
     [Fact]
@@ -49,15 +74,15 @@ public class ActionTimelineCalculatorTests
     }
 
     [Theory]
-    [InlineData(1, 2, 3, PhaseState.Upcoming)]
-    [InlineData(-1, 2, 3, PhaseState.Open)]
-    [InlineData(-2, -1, 3, PhaseState.Open)]
-    [InlineData(-3, -2, -1, PhaseState.Closed)]
+    [InlineData(1, 2, 3, ActionState.Upcoming)]
+    [InlineData(-1, 2, 3, ActionState.Open)]
+    [InlineData(-2, -1, 3, ActionState.Open)]
+    [InlineData(-3, -2, -1, ActionState.Closed)]
     public void Current_state_is_the_state_of_the_latest_phase_that_has_started(
         int openOffsetDays,
         int dueOffsetDays,
         int closeOffsetDays,
-        PhaseState expectedState
+        ActionState expectedState
     )
     {
         // Arrange
@@ -77,15 +102,15 @@ public class ActionTimelineCalculatorTests
 
     // The action opens at 09:00 and closes at 17:00 London time, during BST.
     [Theory]
-    [InlineData("2026-06-01T07:59:59+00:00", PhaseState.Upcoming)]
-    [InlineData("2026-06-01T08:00:00+00:00", PhaseState.Open)]
-    [InlineData("2026-06-01T08:30:00+00:00", PhaseState.Open)]
-    [InlineData("2026-06-30T15:59:59+00:00", PhaseState.Open)]
-    [InlineData("2026-06-30T16:00:00+00:00", PhaseState.Closed)]
-    [InlineData("2026-06-30T16:30:00+00:00", PhaseState.Closed)]
+    [InlineData("2026-06-01T07:59:59+00:00", ActionState.Upcoming)]
+    [InlineData("2026-06-01T08:00:00+00:00", ActionState.Open)]
+    [InlineData("2026-06-01T08:30:00+00:00", ActionState.Open)]
+    [InlineData("2026-06-30T15:59:59+00:00", ActionState.Open)]
+    [InlineData("2026-06-30T16:00:00+00:00", ActionState.Closed)]
+    [InlineData("2026-06-30T16:30:00+00:00", ActionState.Closed)]
     public void Current_state_changes_at_the_london_time_of_each_phase_during_bst(
         string now,
-        PhaseState expectedState
+        ActionState expectedState
     )
     {
         // Arrange
@@ -120,7 +145,7 @@ public class ActionTimelineCalculatorTests
         var timeline = ActionTimelineCalculator.Calculate(actionDates, _now);
 
         // Assert
-        timeline.CurrentState.ShouldBe(PhaseState.Open);
+        timeline.CurrentState.ShouldBe(ActionState.Open);
     }
 
     [Fact]
@@ -140,7 +165,7 @@ public class ActionTimelineCalculatorTests
         var timeline = ActionTimelineCalculator.Calculate(actionDates, _now);
 
         // Assert
-        timeline.CurrentState.ShouldBe(PhaseState.Closed);
+        timeline.CurrentState.ShouldBe(ActionState.Closed);
     }
 
     [Fact]
@@ -158,7 +183,7 @@ public class ActionTimelineCalculatorTests
         var timeline = ActionTimelineCalculator.Calculate(actionDates, _now);
 
         // Assert
-        timeline.CurrentState.ShouldBe(PhaseState.Open);
+        timeline.CurrentState.ShouldBe(ActionState.Open);
     }
 
     private static ActionDates CreateActionDates()

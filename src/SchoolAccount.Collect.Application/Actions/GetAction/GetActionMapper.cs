@@ -32,7 +32,6 @@ public static class GetActionMapper
         return new Phase
         {
             Key = phase.Key,
-            State = phase.State,
             DateFrom = TimeZoneInfo.ConvertTime(phase.DateFrom, _londonTimeZone),
         };
     }

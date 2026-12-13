@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Net;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -11,7 +10,7 @@ using SchoolAccount.Collect.Application.Abstractions.Messaging;
 using SchoolAccount.Collect.Application.Actions.GetAction;
 using SchoolAccount.Collect.SharedKernel;
 using Shouldly;
-using static SchoolAccount.Collect.Application.Actions.GetAction.PhaseState;
+using static SchoolAccount.Collect.Application.Actions.GetAction.ActionState;
 
 namespace SchoolAccount.Collect.Api.IntegrationTests.Endpoints.Actions.GetAction;
 
@@ -19,10 +18,8 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
 {
     private const string _actionId = "test-action-id";
 
-    private static readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web)
-    {
-        Converters = { new JsonStringEnumConverter() },
-    };
+    // No enum converter here: PhaseKey and ActionState carry their own, so the defaults are enough.
+    private static readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web);
 
     private readonly CancellationToken _cancellationToken = TestContext.Current.CancellationToken;
     private readonly HttpClient _client;
@@ -50,10 +47,9 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
         // Arrange
         var stubbedActionResponse = CreateActionResponse(
             Open,
-            CreatePhase("Upcoming", Upcoming, "2025-12-01T09:00:00+00:00"),
-            CreatePhase("Familiarisation", Familiarisation, "2026-01-05T09:00:00+00:00"),
-            CreatePhase("Open", Open, "2026-02-10T17:00:00+00:00"),
-            CreatePhase("Closed", Closed, "2026-06-20T23:59:00+01:00")
+            CreatePhase(PhaseKey.Open, "2026-01-05T09:00:00+00:00"),
+            CreatePhase(PhaseKey.Due, "2026-02-10T17:00:00+00:00"),
+            CreatePhase(PhaseKey.Closed, "2026-06-20T23:59:00+01:00")
         );
 
         HandlerReturns(Result.Success(stubbedActionResponse));
@@ -72,13 +68,49 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
         result.Timeline.Select(Describe).ShouldBe(stubbedActionResponse.Timeline.Select(Describe));
     }
 
+    [Fact]
+    public async Task Action_endpoint_should_write_phase_keys_and_current_state_as_strings()
+    {
+        // Arrange
+        HandlerReturns(
+            Result.Success(
+                CreateActionResponse(
+                    Open,
+                    CreatePhase(PhaseKey.Open, "2026-01-05T09:00:00+00:00"),
+                    CreatePhase(PhaseKey.Due, "2026-02-10T17:00:00+00:00"),
+                    CreatePhase(PhaseKey.Closed, "2026-06-20T23:59:00+01:00")
+                )
+            )
+        );
+
+        // Act
+        var response = await PostAction(_actionId);
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        using var body = JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync(_cancellationToken)
+        );
+
+        body.RootElement.GetProperty("currentState").GetString().ShouldBe("Open");
+
+        var timeline = body.RootElement.GetProperty("timeline").EnumerateArray().ToList();
+        timeline
+            .Select(phase => phase.GetProperty("key").GetString())
+            .ShouldBe(["Open", "Due", "Closed"]);
+        timeline
+            .Select(phase => phase.EnumerateObject().Select(property => property.Name).ToList())
+            .ShouldAllBe(properties => !properties.Contains("state"));
+    }
+
     [Theory]
     [InlineData(Upcoming)]
     [InlineData(Familiarisation)]
     [InlineData(Open)]
     [InlineData(Closed)]
     public async Task Action_endpoint_should_return_current_state_from_handler(
-        PhaseState currentState
+        ActionState currentState
     )
     {
         // Arrange
@@ -103,7 +135,7 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
         {
             ActionName = _actionId,
             Timeline = [],
-            CurrentState = PhaseState.Open,
+            CurrentState = ActionState.Open,
             Interested = interested,
         };
         HandlerReturns(Result.Success(stubbedActionResponse));
@@ -251,7 +283,7 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
     }
 
     private static GetActionResponse CreateActionResponse(
-        PhaseState currentState,
+        ActionState currentState,
         params List<Phase> phases
     )
     {
@@ -264,18 +296,17 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
         };
     }
 
-    private static Phase CreatePhase(string key, PhaseState state, string dateFrom)
+    private static Phase CreatePhase(PhaseKey key, string dateFrom)
     {
         return new Phase
         {
             Key = key,
-            State = state,
             DateFrom = DateTimeOffset.Parse(dateFrom, CultureInfo.InvariantCulture),
         };
     }
 
-    private static (string Key, PhaseState State, string DateFrom) Describe(Phase phase)
+    private static (PhaseKey Key, string DateFrom) Describe(Phase phase)
     {
-        return (phase.Key, phase.State, phase.DateFrom.ToString("O", CultureInfo.InvariantCulture));
+        return (phase.Key, phase.DateFrom.ToString("O", CultureInfo.InvariantCulture));
     }
 }

@@ -40,19 +40,15 @@ public class GetActionMapperTests
 
         // Assert
         response
-            .Timeline.Select(phase => (phase.Key, phase.State))
-            .ShouldBe([
-                ("Open", PhaseState.Open),
-                ("Due", PhaseState.Open),
-                ("Closed", PhaseState.Closed),
-            ]);
+            .Timeline.Select(phase => phase.Key)
+            .ShouldBe([PhaseKey.Open, PhaseKey.Due, PhaseKey.Closed]);
     }
 
     [Theory]
-    [InlineData(PhaseState.Upcoming)]
-    [InlineData(PhaseState.Open)]
-    [InlineData(PhaseState.Closed)]
-    public void Uses_the_current_state_from_the_timeline(PhaseState currentState)
+    [InlineData(ActionState.Upcoming)]
+    [InlineData(ActionState.Open)]
+    [InlineData(ActionState.Closed)]
+    public void Uses_the_current_state_from_the_timeline(ActionState currentState)
     {
         // Arrange
         var timeline = CreateTimeline() with
@@ -84,8 +80,8 @@ public class GetActionMapperTests
     {
         // Arrange
         var timeline = new ActionTimeline(
-            [new TimelinePhase("Open", PhaseState.Open, Parse(storedDate))],
-            PhaseState.Open
+            [new TimelinePhase(PhaseKey.Open, Parse(storedDate))],
+            ActionState.Open
         );
 
         // Act
@@ -151,11 +147,11 @@ public class GetActionMapperTests
     {
         return new ActionTimeline(
             [
-                new TimelinePhase("Open", PhaseState.Open, Parse("2026-01-05T09:00:00+00:00")),
-                new TimelinePhase("Due", PhaseState.Open, Parse("2026-02-10T17:00:00+00:00")),
-                new TimelinePhase("Closed", PhaseState.Closed, Parse("2026-06-20T23:59:00+01:00")),
+                new TimelinePhase(PhaseKey.Open, Parse("2026-01-05T09:00:00+00:00")),
+                new TimelinePhase(PhaseKey.Due, Parse("2026-02-10T17:00:00+00:00")),
+                new TimelinePhase(PhaseKey.Closed, Parse("2026-06-20T23:59:00+01:00")),
             ],
-            PhaseState.Open
+            ActionState.Open
         );
     }
 

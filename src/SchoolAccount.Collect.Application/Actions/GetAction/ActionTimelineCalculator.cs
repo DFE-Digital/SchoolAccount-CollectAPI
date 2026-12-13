@@ -3,7 +3,7 @@ using SchoolAccount.Collect.Application.Abstractions.Data;
 namespace SchoolAccount.Collect.Application.Actions.GetAction;
 
 /// <summary>
-/// Works out an action's phases from its dates, and which phase it is in at a given time.
+/// Works out an action's phases from its dates, and which state it is in at a given time.
 /// </summary>
 public static class ActionTimelineCalculator
 {
@@ -11,19 +11,34 @@ public static class ActionTimelineCalculator
     {
         List<TimelinePhase> phases =
         [
-            new("Open", PhaseState.Open, actionDates.OpenDate),
-            new("Due", PhaseState.Open, actionDates.DueDate),
-            new("Closed", PhaseState.Closed, actionDates.CloseDate),
+            new(PhaseKey.Open, actionDates.OpenDate),
+            new(PhaseKey.Due, actionDates.DueDate),
+            new(PhaseKey.Closed, actionDates.CloseDate),
         ];
 
         return new ActionTimeline(phases, GetCurrentState(phases, now));
     }
 
     /// <summary>
-    /// The state of the phase that started most recently. When two phases start at the same
-    /// moment, the later one in the timeline wins.
+    /// The state the action enters when a phase starts. Passing the due date does not close the
+    /// action: it stays open until the close date.
     /// </summary>
-    private static PhaseState GetCurrentState(List<TimelinePhase> phases, DateTimeOffset now)
+    internal static ActionState GetStateFrom(PhaseKey key)
+    {
+        return key switch
+        {
+            PhaseKey.Open => ActionState.Open,
+            PhaseKey.Due => ActionState.Open,
+            PhaseKey.Closed => ActionState.Closed,
+            _ => throw new ArgumentOutOfRangeException(nameof(key), key, "Unknown phase."),
+        };
+    }
+
+    /// <summary>
+    /// The state from the phase that started most recently. When two phases start at the same
+    /// moment, the later one in the timeline wins. Before any phase starts, the action is upcoming.
+    /// </summary>
+    private static ActionState GetCurrentState(List<TimelinePhase> phases, DateTimeOffset now)
     {
         TimelinePhase? currentPhase = null;
 
@@ -38,6 +53,6 @@ public static class ActionTimelineCalculator
             }
         }
 
-        return currentPhase?.State ?? PhaseState.Upcoming;
+        return currentPhase is null ? ActionState.Upcoming : GetStateFrom(currentPhase.Key);
     }
 }

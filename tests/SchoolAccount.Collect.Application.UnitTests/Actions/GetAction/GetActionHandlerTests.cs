@@ -82,21 +82,17 @@ public class GetActionHandlerTests
         result.Value.CurrentState.ShouldBe(expected.CurrentState);
         result.Value.Interested.ShouldBe(expected.Interested);
         result
-            .Value.Timeline.Select(phase => (phase.Key, phase.State, phase.DateFrom.ToString("O")))
-            .ShouldBe(
-                expected.Timeline.Select(phase =>
-                    (phase.Key, phase.State, phase.DateFrom.ToString("O"))
-                )
-            );
+            .Value.Timeline.Select(phase => (phase.Key, phase.DateFrom.ToString("O")))
+            .ShouldBe(expected.Timeline.Select(phase => (phase.Key, phase.DateFrom.ToString("O"))));
     }
 
     [Theory]
-    [InlineData("2026-01-05T08:59:59+00:00", PhaseState.Upcoming)]
-    [InlineData("2026-01-05T09:00:00+00:00", PhaseState.Open)]
-    [InlineData("2026-06-20T22:59:00+00:00", PhaseState.Closed)]
+    [InlineData("2026-01-05T08:59:59+00:00", ActionState.Upcoming)]
+    [InlineData("2026-01-05T09:00:00+00:00", ActionState.Open)]
+    [InlineData("2026-06-20T22:59:00+00:00", ActionState.Closed)]
     public async Task Handler_works_out_the_current_state_from_the_time_provider(
         string now,
-        PhaseState expectedState
+        ActionState expectedState
     )
     {
         // Arrange

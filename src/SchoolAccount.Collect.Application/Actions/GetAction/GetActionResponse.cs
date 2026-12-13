@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Text.Json.Serialization;
 
 namespace SchoolAccount.Collect.Application.Actions.GetAction;
 
@@ -10,16 +11,14 @@ public sealed class GetActionResponse
 
     public Uri? GuidanceUrl { get; init; }
 
-    public PhaseState CurrentState { get; init; }
+    public ActionState CurrentState { get; init; }
 
     public bool Interested { get; init; }
 }
 
 public sealed record Phase
 {
-    public string Key { get; init; }
-
-    public PhaseState State { get; init; }
+    public required PhaseKey Key { get; init; }
 
     [Description(
         "When the phase starts, as an ISO 8601 date and time with its Europe/London offset "
@@ -28,10 +27,26 @@ public sealed record Phase
     public DateTimeOffset DateFrom { get; init; }
 }
 
-public enum PhaseState
+/// <summary>
+/// A milestone on an action's timeline. The set is fixed; the web front end uses it to decide
+/// where and how each phase is shown.
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<PhaseKey>))]
+public enum PhaseKey
 {
-    Upcoming = 1,
-    Familiarisation = 2,
-    Open = 3,
-    Closed = 4,
+    Open,
+    Due,
+    Closed,
+}
+
+/// <summary>
+/// The condition an action is in now, worked out from the milestone that started most recently.
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<ActionState>))]
+public enum ActionState
+{
+    Upcoming,
+    Familiarisation,
+    Open,
+    Closed,
 }

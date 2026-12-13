@@ -64,6 +64,52 @@ public class OpenApiDocumentTests(WebApplicationFactory<Program> factory)
         getActionResponse.TryGetProperty("guidanceUrl", out _).ShouldBeTrue();
     }
 
+    [Theory]
+    [InlineData("GetActionPhase", "key", new[] { "Open", "Due", "Closed" })]
+    [InlineData(
+        "GetActionResponse",
+        "currentState",
+        new[] { "Upcoming", "Familiarisation", "Open", "Closed" }
+    )]
+    public async Task Get_action_enums_are_listed_as_strings(
+        string schemaName,
+        string propertyName,
+        string[] expectedValues
+    )
+    {
+        // Arrange
+        var document = await GetDocument();
+        var schemas = document.GetProperty("components").GetProperty("schemas");
+
+        // Act
+        var property = schemas
+            .GetProperty(schemaName)
+            .GetProperty("properties")
+            .GetProperty(propertyName);
+        var enumSchema = Resolve(schemas, property);
+
+        // Assert
+        enumSchema
+            .GetProperty("enum")
+            .EnumerateArray()
+            .Select(value => value.GetString())
+            .ShouldBe(expectedValues);
+    }
+
+    [Fact]
+    public async Task Get_action_phase_has_no_state()
+    {
+        // Arrange
+        var document = await GetDocument();
+        var schemas = document.GetProperty("components").GetProperty("schemas");
+
+        // Act
+        var phase = schemas.GetProperty("GetActionPhase").GetProperty("properties");
+
+        // Assert
+        phase.TryGetProperty("state", out _).ShouldBeFalse();
+    }
+
     [Fact]
     public async Task Get_action_phase_date_is_described_as_europe_london_time()
     {
@@ -94,6 +140,17 @@ public class OpenApiDocumentTests(WebApplicationFactory<Program> factory)
         // Act & Assert
         schemas.TryGetProperty("User", out _).ShouldBeTrue();
         schemas.TryGetProperty("ProblemDetails", out _).ShouldBeTrue();
+    }
+
+    private static JsonElement Resolve(JsonElement schemas, JsonElement schema)
+    {
+        if (!schema.TryGetProperty("$ref", out var reference))
+        {
+            return schema;
+        }
+
+        var name = reference.GetString()!.Split('/')[^1];
+        return schemas.GetProperty(name);
     }
 
     private async Task<JsonElement> GetDocument()
