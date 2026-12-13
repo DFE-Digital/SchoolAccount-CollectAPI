@@ -31,8 +31,10 @@ Content-Type: application/json
 }
 
 ### Get action that does not exist
-# When CollectionDates:UseDatabase is true, returns 200 with an empty timeline, currentState
-# Upcoming and interested false. The stub returns dates for any action.
+# When CollectionDates:UseDatabase is true, returns 404 problem+json with title
+# "Actions.NotFound". The stub returns dates for any action.
+# A known action that does not apply to the user (no organisation with a LAEstab) returns 200
+# with interested false.
 POST {{API_HostAddress}}/actions/unknown-action
 Accept: application/json
 Content-Type: application/json

@@ -2,6 +2,7 @@ using SchoolAccount.Collect.Api.Extensions;
 using SchoolAccount.Collect.Api.Infrastructure;
 using SchoolAccount.Collect.Application.Abstractions.Messaging;
 using SchoolAccount.Collect.Application.Actions.GetAction;
+using static Microsoft.AspNetCore.Http.StatusCodes;
 
 namespace SchoolAccount.Collect.Api.Endpoints.Actions.GetAction;
 
@@ -29,6 +30,7 @@ public class GetActionEndpoint : IEndpoint
             .WithDescription("Retrieves the details of an action, including its timeline")
             .Produces<GetActionResponse>()
             .ProducesValidationProblem()
+            .ProducesProblem(Status404NotFound)
             .WithTags(Tags.Actions);
     }
 }

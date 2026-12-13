@@ -5,6 +5,7 @@ using SchoolAccount.Collect.Application.Abstractions.Data;
 using SchoolAccount.Collect.Application.Actions.GetAction;
 using SchoolAccount.Collect.Application.Configuration;
 using SchoolAccount.Collect.Application.Shared;
+using SchoolAccount.Collect.SharedKernel;
 using Shouldly;
 
 namespace SchoolAccount.Collect.Application.UnitTests.Actions.GetAction;
@@ -136,23 +137,7 @@ public class GetActionHandlerTests
     }
 
     [Fact]
-    public async Task Handler_returns_interested_when_the_action_has_dates()
-    {
-        // Arrange
-        _actionDatesReader
-            .GetActionDates(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(CreateActionDates());
-
-        // Act
-        var result = await _handler.Handle(CreateQuery(), CancellationToken.None);
-
-        // Assert
-        result.IsSuccess.ShouldBeTrue();
-        result.Value.Interested.ShouldBeTrue();
-    }
-
-    [Fact]
-    public async Task Handler_returns_not_interested_with_an_empty_timeline_when_the_action_has_no_dates()
+    public async Task Handler_returns_not_found_when_the_action_has_no_dates()
     {
         // Arrange
         _actionDatesReader
@@ -163,11 +148,81 @@ public class GetActionHandlerTests
         var result = await _handler.Handle(CreateQuery(), CancellationToken.None);
 
         // Assert
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Type.ShouldBe(ErrorType.NotFound);
+        result.Error.Code.ShouldBe("Actions.NotFound");
+        result.Error.Description.ShouldBe($"The action '{_actionId}' was not found.");
+    }
+
+    [Fact]
+    public async Task Handler_returns_interested_when_an_organisation_is_an_establishment()
+    {
+        // Arrange
+        var query = new GetActionQuery(
+            _actionId,
+            CreateUserDetails(
+                CreateOrganisation(localAuthorityCode: null, establishmentNumber: null),
+                CreateOrganisation(localAuthorityCode: "394", establishmentNumber: "2091")
+            )
+        );
+
+        _actionDatesReader
+            .GetActionDates(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(CreateActionDates());
+
+        // Act
+        var result = await _handler.Handle(query, CancellationToken.None);
+
+        // Assert
         result.IsSuccess.ShouldBeTrue();
-        result.Value.ActionName.ShouldBe(_actionId);
+        result.Value.Interested.ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData("394", null)]
+    [InlineData(null, "2091")]
+    [InlineData("", "")]
+    public async Task Handler_returns_not_interested_with_the_timeline_when_no_organisation_is_an_establishment(
+        string? localAuthorityCode,
+        string? establishmentNumber
+    )
+    {
+        // Arrange
+        var query = new GetActionQuery(
+            _actionId,
+            CreateUserDetails(CreateOrganisation(localAuthorityCode, establishmentNumber))
+        );
+
+        _actionDatesReader
+            .GetActionDates(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(CreateActionDates());
+
+        // Act
+        var result = await _handler.Handle(query, CancellationToken.None);
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
         result.Value.Interested.ShouldBeFalse();
-        result.Value.Timeline.ShouldBeEmpty();
-        result.Value.CurrentState.ShouldBe(PhaseState.Upcoming);
+        result.Value.Timeline.Count.ShouldBe(3);
+    }
+
+    [Fact]
+    public async Task Handler_returns_not_interested_when_the_user_has_no_organisations()
+    {
+        // Arrange
+        var query = new GetActionQuery(_actionId, CreateUserDetails());
+
+        _actionDatesReader
+            .GetActionDates(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(CreateActionDates());
+
+        // Act
+        var result = await _handler.Handle(query, CancellationToken.None);
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.Interested.ShouldBeFalse();
     }
 
     [Theory]
@@ -221,16 +276,37 @@ public class GetActionHandlerTests
 
     private static GetActionQuery CreateQuery()
     {
-        return new GetActionQuery(_actionId, CreateUserDetails());
+        return new GetActionQuery(
+            _actionId,
+            CreateUserDetails(
+                CreateOrganisation(localAuthorityCode: "394", establishmentNumber: "2091")
+            )
+        );
     }
 
-    private static UserDetails CreateUserDetails()
+    private static UserDetails CreateUserDetails(params List<OrgDetails> organisations)
     {
         return new UserDetails
         {
             Id = "test-user-id",
             Email = "test.user@email.com",
-            OrgDetails = [],
+            OrgDetails = organisations,
+        };
+    }
+
+    private static OrgDetails CreateOrganisation(
+        string? localAuthorityCode,
+        string? establishmentNumber
+    )
+    {
+        return new OrgDetails
+        {
+            Id = "test-organisation-id",
+            Name = "test-organisation-name",
+            CategoryId = "001",
+            Ukprn = "test-ukprn",
+            LocalAuthorityCode = localAuthorityCode,
+            EstablishmentNumber = establishmentNumber,
         };
     }
 

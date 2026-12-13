@@ -142,6 +142,31 @@ public class GetActionEndpointTests : IClassFixture<WebApplicationFactory<Progra
             );
     }
 
+    [Fact]
+    public async Task Action_endpoint_should_return_not_found_problem_when_the_action_does_not_exist()
+    {
+        // Arrange
+        HandlerReturns(
+            Result.Failure<GetActionResponse>(
+                Error.NotFound("Actions.NotFound", $"The action '{_actionId}' was not found.")
+            )
+        );
+
+        // Act
+        var response = await PostAction(_actionId);
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        response.Content.Headers.ContentType?.MediaType.ShouldBe("application/problem+json");
+
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(_cancellationToken);
+
+        problem.ShouldNotBeNull();
+        problem.Status.ShouldBe(StatusCodes.Status404NotFound);
+        problem.Title.ShouldBe("Actions.NotFound");
+        problem.Detail.ShouldBe($"The action '{_actionId}' was not found.");
+    }
+
     [Theory]
     [InlineData("%20")]
     [InlineData("%20%20%20")]
