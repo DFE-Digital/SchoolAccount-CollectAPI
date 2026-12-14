@@ -1,7 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using SchoolAccount.Collect.Api.Endpoints.Actions.GetAction;
 using SchoolAccount.Collect.Api.Endpoints.Shared;
-using SchoolAccount.Collect.Api.Endpoints.Status.GetStatuses;
 using SchoolAccount.Collect.Application.Actions.GetAction;
 using Shouldly;
 

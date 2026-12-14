@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace SchoolAccount.Collect.Api.Endpoints.Status.GetStatuses;
+namespace SchoolAccount.Collect.Api.Endpoints.Shared;
 
 public record Organisation
 {

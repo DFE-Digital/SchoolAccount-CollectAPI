@@ -1,5 +1,4 @@
 using SchoolAccount.Collect.Api.Endpoints.Shared;
-using SchoolAccount.Collect.Api.Endpoints.Status.GetStatuses;
 
 namespace SchoolAccount.Collect.Api.IntegrationTests.TestData;
 

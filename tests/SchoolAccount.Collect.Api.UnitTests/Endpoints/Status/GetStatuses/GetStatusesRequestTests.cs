@@ -1,3 +1,4 @@
+using SchoolAccount.Collect.Api.Endpoints.Shared;
 using SchoolAccount.Collect.Api.Endpoints.Status.GetStatuses;
 using SchoolAccount.Collect.Application.Status.GetStatuses;
 using Shouldly;
