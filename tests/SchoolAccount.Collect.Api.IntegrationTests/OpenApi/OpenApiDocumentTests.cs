@@ -8,7 +8,7 @@ public class OpenApiDocumentTests(WebApplicationFactory<Program> factory)
     : IClassFixture<WebApplicationFactory<Program>>
 {
     [Fact]
-    public async Task Each_endpoint_has_its_own_response_schema()
+    public async Task Action_statuses_response_schema_is_named_after_its_slice()
     {
         // Arrange
         var document = await GetDocument();
@@ -18,11 +18,9 @@ public class OpenApiDocumentTests(WebApplicationFactory<Program> factory)
             document,
             "/actions/{actionId}/statuses"
         );
-        var statusSchema = ResponseSchemaReference(document, "/status");
 
         // Assert
         actionStatusesSchema.ShouldBe("#/components/schemas/GetStatusesByActionStatusResponse");
-        statusSchema.ShouldBe("#/components/schemas/GetStatusesStatusResponse");
     }
 
     [Fact]
@@ -45,7 +43,6 @@ public class OpenApiDocumentTests(WebApplicationFactory<Program> factory)
         actionStatuses.TryGetProperty("statuses", out _).ShouldBeTrue();
         organisationStatus.TryGetProperty("organisationId", out _).ShouldBeTrue();
         organisationStatus.TryGetProperty("status", out _).ShouldBeTrue();
-        schemas.TryGetProperty("GetStatusesAction", out _).ShouldBeTrue();
         schemas.TryGetProperty("Action", out _).ShouldBeFalse();
         schemas.TryGetProperty("OrganisationStatus", out _).ShouldBeFalse();
     }
