@@ -33,16 +33,17 @@ The information will be displayed in the Scalar UI and in the Open API documenta
 
 Annotations on request classes can be used to provide descriptions of individual parameters. 
 
-An example can be seen in [GetStatusesRequest](../src/SchoolAccount.Collect.Api/Endpoints/Status/GetStatuses/GetStatusesRequest.cs) which is annotated with a `Required` and a `EmailAddress` annotation.
+An example can be seen in [User](../src/SchoolAccount.Collect.Api/Endpoints/Shared/User.cs), whose `Email` is annotated with a `Required` and an `EmailAddress` annotation.
 
 ```csharp
-    [Description("LAESTAB of the organisation. Must be a seven digit number.")]
-    public string Laestab { get; init; }
+    [Required]
+    [EmailAddress]
+    public string Email { get; init; }
 ```
 
 ## Response types and codes
 
-The `Produces` extension method can be used to specify the response type and status code for an endpoint, i.e. `.Produces<StatusResponse>()`.
+The `Produces` extension method can be used to specify the response type and status code for an endpoint, i.e. `.Produces<GetActionResponse>()`.
 
 The specified type can be annotated in the same way as annotating a request in the previous section.
 
@@ -58,29 +59,29 @@ For validation errors the specific `ProducesValidationProblem` extenstion method
 
 ## Example of documented endpoint
 
-All the recommendations above can be found on the `GetStatuses` endpoint in the [GetStatusesEndpoint](../src/SchoolAccount.Collect.Api/Endpoints/Status/GetStatuses/GetStatusesEndpoint.cs) endpoint.
+All the recommendations above can be found on the `GetAction` endpoint in [GetActionEndpoint](../src/SchoolAccount.Collect.Api/Endpoints/Actions/GetAction/GetActionEndpoint.cs).
 
 ```csharp
 app.MapPost(
-                "status",
-                async (
-                    [FromBody] GetStatusesRequest request,
-                    IQueryHandler<GetStatusesQuery, StatusResponse> handler,
-                    CancellationToken cancellationToken
-                ) =>
-                {
-                    GetStatusesQuery query = request.ToQuery();
+        "actions/{actionId}",
+        async (
+            [AsParameters] GetActionRequest request,
+            IQueryHandler<GetActionQuery, GetActionResponse> handler,
+            CancellationToken cancellationToken
+        ) =>
+        {
+            var query = request.ToQuery();
 
-                    Result<StatusResponse> result = await handler.Handle(query, cancellationToken);
+            var result = await handler.Handle(query, cancellationToken);
 
-                    return result.Match(Results.Ok, CustomResults.Problem);
-                }
-            )
-            .WithName("GetStatus")
-            .WithSummary("Get status of the service")
-            .WithDescription("Retrieves the status of the service")
-            .Produces<StatusResponse>()
-            .ProducesValidationProblem()
-            .ProducesProblem(StatusCodes.Status500InternalServerError)
-            .WithTags(Tags.Status);
+            return result.Match(Results.Ok, CustomResults.Problem);
+        }
+    )
+    .WithName("GetActionDetails")
+    .WithSummary("Get details of an action")
+    .WithDescription("Retrieves the details of an action, including its timeline")
+    .Produces<GetActionResponse>()
+    .ProducesValidationProblem()
+    .ProducesProblem(Status404NotFound)
+    .WithTags(Tags.Actions);
 ```

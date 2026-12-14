@@ -62,6 +62,10 @@ carries both a `[Required]` and a `[EmailAddress]` attribute. Preventing malform
 `GetStatusesQueryHandler`; the endpoint's `.ProducesValidationProblem()` documents the
 response the client gets instead.
 
+The `/status` endpoint and `GetStatusesRequest` were removed in December 2026. The same attributes
+are now on `Email` in [User.cs](../src/SchoolAccount.Collect.Api/Endpoints/Shared/User.cs), which
+the actions endpoints take as their request body.
+
 This covers boundary validation for both queries and commands, checking whether the request is
 well-formed enough to act on at all, and it deliberately does not try to cover business-rule
 validation. Queries need nothing more than this, because a
